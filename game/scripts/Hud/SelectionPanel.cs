@@ -28,7 +28,8 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
 
     public override void _Process(double delta)
     {
-        IReadOnlyList<int> selection = hud.Match.Selection;
+        int[] selection =
+            [.. hud.Match.Selection.Where(id => hud.World.FindUnit(id) is not null || hud.World.FindBuilding(id) is not null)];
         if (!_shown.SequenceEqual(selection))
         {
             _shown.Clear();

@@ -38,14 +38,14 @@ internal partial class StatusBanner(Hud hud) : PanelContainer
     {
         SessionState state = hud.Session.State;
         _waited = state == SessionState.WaitingForPlayers ? _waited + delta : 0;
-        _resume.Visible = state == SessionState.Paused && hud.CanCommand;
+        _resume.Visible = state == SessionState.Paused && hud.CanResume;
         switch (state)
         {
             case SessionState.Paused:
                 Player? pausedBy = hud.World.PausedBy is >= 0 and < MatchSettings.SeatCount ? hud.World.Players[hud.World.PausedBy] : null;
                 Set("pause", Loc.T("hud.pause.title"), pausedBy is null
                     ? ""
-                    : Loc.T("hud.pause.by", pausedBy.Name, pausedBy.PausesLeft));
+                    : hud.IsOnlyHuman ? "" : Loc.T("hud.pause.by", Hud.NameOf(pausedBy), pausedBy.PausesLeft));
                 break;
             case SessionState.WaitingForReconnect:
                 Set("disconnected", Loc.T("hud.reconnect.title", Missing()),
@@ -75,6 +75,6 @@ internal partial class StatusBanner(Hud hud) : PanelContainer
         IReadOnlyList<int> seats = hud.Session.MissingSeats;
         return seats.Count == 0
             ? Loc.T("hud.waiting.someone")
-            : string.Join(", ", seats.Select(seat => hud.World.Players[seat].Name));
+            : string.Join(", ", seats.Select(seat => Hud.NameOf(hud.World.Players[seat])));
     }
 }

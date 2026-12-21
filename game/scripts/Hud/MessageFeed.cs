@@ -3,10 +3,10 @@ using Godot;
 namespace Sandbreaker.Game.Hud;
 
 /// <summary>Lines of text that fade out after a while, newest at the bottom.</summary>
-internal partial class MessageFeed(int maxLines, double seconds) : VBoxContainer
+internal partial class MessageFeed(int maxLines, double seconds, bool alignRight = false) : VBoxContainer
 {
     private const double FadeSeconds = 1;
-    private readonly List<(Control Line, double Left)> _lines = [];
+    private readonly List<(Control Line, double Left, string Text)> _lines = [];
 
     /// <summary>Shows old lines again, for example while writing in the chat.</summary>
     public bool KeepAll { get; set; }
@@ -19,7 +19,13 @@ internal partial class MessageFeed(int maxLines, double seconds) : VBoxContainer
 
     public void Add(string text, Color color, Texture2D? icon = null, int? playerColor = null, string? sender = null)
     {
-        var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        // The same alert again moves down instead of filling the feed.
+        int same = sender is null ? _lines.FindIndex(old => old.Text == text) : -1;
+        if (same >= 0)
+        {
+            Remove(same);
+        }
+        var line = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = alignRight ? SizeFlags.ShrinkEnd : SizeFlags.ShrinkBegin };
         line.AddThemeStyleboxOverride("panel", HudStyle.Box(new Color(HudStyle.Panel, 0.82f), corner: 4, margin: 6));
         var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         line.AddChild(row);
@@ -43,22 +49,28 @@ internal partial class MessageFeed(int maxLines, double seconds) : VBoxContainer
         }
         row.AddChild(label);
         AddChild(line);
-        _lines.Add((line, seconds));
+        _lines.Add((line, seconds, text));
         if (_lines.Count > maxLines)
         {
-            RemoveChild(_lines[0].Line);
-            _lines[0].Line.QueueFree();
-            _lines.RemoveAt(0);
+            Remove(0);
         }
+    }
+
+    private void Remove(int index)
+    {
+        Control line = _lines[index].Line;
+        _lines.RemoveAt(index);
+        RemoveChild(line);
+        line.QueueFree();
     }
 
     public override void _Process(double delta)
     {
         for (int i = 0; i < _lines.Count; i++)
         {
-            (Control line, double left) = _lines[i];
+            (Control line, double left, string text) = _lines[i];
             left = Math.Max(0, left - delta);
-            _lines[i] = (line, left);
+            _lines[i] = (line, left, text);
             float alpha = KeepAll ? 1 : (float)Math.Min(1, left / FadeSeconds);
             line.Visible = alpha > 0;
             line.Modulate = new Color(1, 1, 1, alpha);

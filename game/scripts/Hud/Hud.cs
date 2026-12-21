@@ -59,6 +59,8 @@ public partial class Hud : CanvasLayer
 
     public override void _Ready()
     {
+        // Above the objectives of the campaign, so that menus cover them.
+        Layer = 10;
         HubDef = Sim.Data.Buildings.First(building => building.Role == BuildingRole.FabricationHub);
         Match.ViewSeat = Session.LocalSeat;
         _alerts = new Alerts(this);
@@ -155,6 +157,17 @@ public partial class Hud : CanvasLayer
     internal void TogglePause() => Submit(GameCommand.Simple(CommandType.TogglePause, Session.LocalSeat));
     internal void ToggleMenu() => _menu.Toggle();
     internal void OpenBuildMenuFor(BuildingDef building) => _sidebar.Menu.OpenFor(building);
+
+    /// <summary>The name of a player. Seats of a mission may lack one and show their faction.</summary>
+    internal static string NameOf(Player player) =>
+        player.Name.Length > 0 ? player.Name : App.Loc.T($"faction.{player.Faction.Id}.name");
+
+    /// <summary>Pausing is free when no other person has to wait.</summary>
+    internal bool IsOnlyHuman => World.Players.Count(player => player.IsActive && !player.IsAi) <= 1;
+
+    /// <summary>Only the team that paused may continue.</summary>
+    internal bool CanResume => CanCommand && World.PausedBy >= 0 && World.AreAllies(World.PausedBy, Session.LocalSeat);
+
     internal bool HasRadar(int seat) => Owns(seat, BuildingRole.Radar);
 
     internal bool Owns(int seat, BuildingRole role)
@@ -200,8 +213,12 @@ public partial class Hud : CanvasLayer
         column.AddChild(_chat);
         column.AddChild(new SelectionPanel(this) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin });
 
+        // Next to the sidebar, because the campaign shows its objectives in the left corner.
         _root.AddChild(_alerts.Feed);
-        _alerts.Feed.Position = new Vector2(16, 16);
+        _alerts.Feed.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        _alerts.Feed.GrowHorizontal = Control.GrowDirection.Begin;
+        _alerts.Feed.OffsetTop = 16;
+        _alerts.Feed.OffsetRight = _alerts.Feed.OffsetLeft = -SidebarWidth - 16;
     }
 
     private void AddTopColumn()

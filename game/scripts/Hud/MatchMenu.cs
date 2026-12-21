@@ -61,12 +61,12 @@ internal partial class MatchMenu(Hud hud) : ColorRect
         {
             int left = hud.World.Players[hud.Session.LocalSeat].PausesLeft;
             bool paused = hud.World.PausedBy >= 0;
-            Button pause = Add(paused ? "hud.pause.resume" : "hud.menu.pause", () =>
+            Button pause = Add(paused ? "hud.pause.resume" : hud.IsOnlyHuman ? "hud.menu.pause_free" : "hud.menu.pause", () =>
             {
                 Visible = false;
                 hud.TogglePause();
             }, left);
-            pause.Disabled = !paused && left <= 0;
+            pause.Disabled = paused ? !hud.CanResume : left <= 0 && !hud.IsOnlyHuman;
             Add("hud.menu.surrender", () => Confirm("surrender", () =>
             {
                 Visible = false;

@@ -118,7 +118,7 @@ internal partial class TimelineChart : Control
             DrawMarker(end, player.Color);
             float x = plot.End.X + 14;
             DrawSymbol(new Vector2(x + 8, rows[i]), player.Color);
-            DrawString(font, new Vector2(x + 22, rows[i] + 6), player.Name, HorizontalAlignment.Left, Right - 40, 16, HudStyle.Text);
+            DrawString(font, new Vector2(x + 22, rows[i] + 6), Hud.NameOf(player), HorizontalAlignment.Left, Right - 40, 16, HudStyle.Text);
         }
     }
 
@@ -148,7 +148,7 @@ internal partial class TimelineChart : Control
         {
             Vector2 at = box.Position + new Vector2(12, 30 + (i + 0.5f) * LabelHeight);
             DrawSymbol(at + new Vector2(8, 0), rows[i].Player.Color);
-            DrawString(font, at + new Vector2(22, 6), rows[i].Player.Name, HorizontalAlignment.Left, 168, 16, HudStyle.Text);
+            DrawString(font, at + new Vector2(22, 6), Hud.NameOf(rows[i].Player), HorizontalAlignment.Left, 168, 16, HudStyle.Text);
             DrawString(font, at + new Vector2(192, 6), $"{_value(rows[i].Sample):N0}", HorizontalAlignment.Right, 84, 16, HudStyle.Text);
         }
     }

@@ -57,7 +57,7 @@ internal partial class ChatPanel(Hud hud) : VBoxContainer
     public void Show(ChatMessage message)
     {
         Player sender = hud.World.Players[message.Seat];
-        string name = message.TeamOnly ? Loc.T("hud.chat.from_team", sender.Name) : Loc.T("hud.chat.from", sender.Name);
+        string name = message.TeamOnly ? Loc.T("hud.chat.from_team", Hud.NameOf(sender)) : Loc.T("hud.chat.from", Hud.NameOf(sender));
         _feed.Add(message.Text, HudStyle.Text, playerColor: sender.Color, sender: name);
         hud.Match.Play("ui_chat");
     }

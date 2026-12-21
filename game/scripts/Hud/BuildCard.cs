@@ -101,7 +101,8 @@ internal partial class BuildCard(Hud hud, CardKind kind, Definition definition) 
     {
         CardKind.Building => hud.Sim.IsUnlocked(seat, (BuildingDef)Definition),
         CardKind.Unit => hud.Sim.IsUnlocked(seat, (UnitDef)Definition),
-        _ => hud.Owns(seat, BuildingRole.Spaceport),
+        _ => hud.Owns(seat, BuildingRole.Spaceport)
+            && hud.World.Players[seat].AllowedUnits is var allowed && (allowed.Count == 0 || allowed.Contains(Definition.Index)),
     };
 
     private State Read()

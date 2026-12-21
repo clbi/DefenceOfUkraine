@@ -75,7 +75,7 @@ internal partial class ResultsScreen(Hud hud) : ColorRect
         column.AddChild(title);
 
         string[] winners = world is { Finished: true, WinningTeam: >= 0 }
-            ? [.. Players.Where(player => player.Team == world.WinningTeam).Select(player => player.Name)]
+            ? [.. Players.Where(player => player.Team == world.WinningTeam).Select(Hud.NameOf)]
             : [];
         string length = Loc.T("hud.results.length", HudStyle.Clock(world.Tick));
         Label detail = HudStyle.Label(
@@ -98,7 +98,7 @@ internal partial class ResultsScreen(Hud hud) : ColorRect
         {
             var name = new HBoxContainer { CustomMinimumSize = new Vector2(260, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             name.AddChild(HudStyle.PlayerChip(player.Color));
-            name.AddChild(HudStyle.Label(player.Name, 20));
+            name.AddChild(HudStyle.Label(Hud.NameOf(player), 20));
             if (hud.World.Finished && player.Team == hud.World.WinningTeam)
             {
                 name.AddChild(HudStyle.Picture(HudStyle.Icon("host"), 22, HudStyle.Warning));

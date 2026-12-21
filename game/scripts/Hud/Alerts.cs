@@ -11,10 +11,11 @@ namespace Sandbreaker.Game.Hud;
 internal sealed class Alerts
 {
     /// <summary>Alerts of the same kind closer than this are shown once.</summary>
-    private const int RepeatTicks = 8 * WorldMath.TicksPerSecond;
+    private const int RepeatTicks = 15 * WorldMath.TicksPerSecond;
 
     private readonly Hud _hud;
     private readonly Dictionary<string, int> _lastShown = [];
+    private readonly HashSet<int> _ownBuildings = [];
     private bool _lowPower;
     private bool _radar;
     private bool _started;
@@ -22,7 +23,7 @@ internal sealed class Alerts
     public Alerts(Hud hud)
     {
         _hud = hud;
-        Feed = new MessageFeed(6, 7);
+        Feed = new MessageFeed(6, 7, alignRight: true);
     }
 
     public MessageFeed Feed { get; }
@@ -38,14 +39,21 @@ internal sealed class Alerts
             Handle(simEvent);
         }
         WatchPowerAndRadar();
+        _ownBuildings.Clear();
+        foreach (Building building in _hud.World.Buildings)
+        {
+            if (building.Owner == _hud.Session.LocalSeat)
+            {
+                _ownBuildings.Add(building.Id);
+            }
+        }
     }
 
     public void ShowBeacon(Beacon beacon)
     {
         Player sender = _hud.World.Players[beacon.Seat];
         LastPlace = Hud.ToPixels(beacon.X, beacon.Y);
-        Feed.Add(Loc.T("hud.alert.beacon", sender.Name), HudStyle.Text, HudStyle.Icon("ping"), sender.Color);
-        _hud.Match.Play("ui_map_ping");
+        Feed.Add(Loc.T("hud.alert.beacon", Hud.NameOf(sender)), HudStyle.Text, HudStyle.Icon("ping"), sender.Color);
     }
 
     private void Handle(SimEvent e)
@@ -92,6 +100,10 @@ internal sealed class Alerts
             case SimEventType.BuildingCaptured when mine:
                 Show("building_captured", HudStyle.Good, "capture", null, "voice_building_captured", e);
                 break;
+            case SimEventType.BuildingCaptured when _ownBuildings.Contains(e.EntityId):
+                Show("building_taken", HudStyle.Danger, "capture", "alert_attack", "voice_building_lost", e,
+                    HudStyle.BuildingName(data.Buildings[e.TypeIndex].Id));
+                break;
             case SimEventType.BuildingSold when mine:
                 Sound(null, "voice_building_sold");
                 break;
@@ -124,7 +136,7 @@ internal sealed class Alerts
 
             case SimEventType.PlayerEliminated:
                 Player loser = _hud.World.Players[e.Seat];
-                Feed.Add(Loc.T(mine ? "hud.alert.you_eliminated" : "hud.alert.eliminated", loser.Name),
+                Feed.Add(Loc.T(e.Seat == me ? "hud.alert.you_eliminated" : "hud.alert.eliminated", Hud.NameOf(loser)),
                     HudStyle.Text, HudStyle.Icon("eliminated"), loser.Color);
                 if (!_hud.World.Finished && e.Seat != me)
                 {
@@ -133,7 +145,7 @@ internal sealed class Alerts
                 break;
             case SimEventType.PlayerTakenOver:
                 Player taken = _hud.World.Players[e.Seat];
-                Feed.Add(Loc.T("hud.alert.taken_over", taken.Name), HudStyle.Text, HudStyle.Icon("computer"), taken.Color);
+                Feed.Add(Loc.T("hud.alert.taken_over", Hud.NameOf(taken)), HudStyle.Text, HudStyle.Icon("computer"), taken.Color);
                 Sound("ui_player_left", "voice_computer_takeover");
                 break;
             case SimEventType.Paused:
@@ -200,7 +212,7 @@ internal sealed class Alerts
         }
     }
 
-    private string NameOf(int seat) => _hud.World.Players[seat].Name;
+    private string NameOf(int seat) => Hud.NameOf(_hud.World.Players[seat]);
 
     private bool Sees(SimEvent e) =>
         _hud.Seat < 0 || _hud.Sim.View(_hud.Seat).IsVisible(_hud.World.CellAtWorld(e.X, e.Y));
