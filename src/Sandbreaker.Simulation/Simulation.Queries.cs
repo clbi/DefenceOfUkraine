@@ -1,0 +1,37 @@
+using Sandbreaker.Simulation.Data;
+using Sandbreaker.Simulation.State;
+
+namespace Sandbreaker.Simulation;
+
+// Questions the client and the AI may ask. They never change anything.
+public sealed partial class Simulation
+{
+    /// <summary>True when the producer and all required buildings are owned and the campaign allows it.</summary>
+    public bool IsUnlocked(int seat, UnitDef unit) => Production.IsUnlocked(World.Players[seat], unit);
+    public bool IsUnlocked(int seat, BuildingDef building) => Production.IsUnlocked(World.Players[seat], building);
+
+    /// <summary>Price for this player, with faction modifiers.</summary>
+    public int CostOf(int seat, UnitDef unit) => Production.CostOf(World.Players[seat], unit);
+    public int CostOf(int seat, BuildingDef building) => building.Cost;
+    public int SpaceportPrice(int seat, UnitDef unit) => Production.SpaceportPrice(World.Players[seat], unit);
+
+    /// <summary>Ticks to build with the current factories and power.</summary>
+    public int BuildTicksOf(int seat, UnitDef unit) => Production.BuildTicksOf(World.Players[seat], unit);
+    public int BuildTicksOf(int seat, BuildingDef building) => Production.BuildTicksOf(World.Players[seat], building);
+
+    /// <summary>The queue where this producer's items go.</summary>
+    public ProductionQueue QueueOf(int seat, BuildingDef producer) =>
+        World.Players[seat].Queues.First(queue => queue.ProducerIndex == producer.Index);
+
+    /// <summary>Progress of the first item in a queue, 0..1000.</summary>
+    public int QueuePermille(int seat, ProductionQueue queue) => Production.QueuePermille(World.Players[seat], queue);
+
+    public bool CanPlace(int seat, BuildingDef building, int tileX, int tileY) =>
+        Production.CanPlace(seat, building, tileX, tileY);
+
+    /// <summary>Cloaked units are only seen up close.</summary>
+    public bool IsDetected(Unit unit, int seat) => Vision.IsDetected(unit, seat);
+
+    public bool CanEnter(UnitDef unit, int tileX, int tileY) => Movement.CanEverEnter(unit, tileX, tileY);
+    public bool IsCrystal(int cell) => World.Crystal[cell] > 0;
+}

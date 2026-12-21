@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Sandbreaker.Game</RootNamespace>
+    <AssemblyName>Sandbreaker</AssemblyName>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/Sandbreaker.Simulation/Sandbreaker.Simulation.csproj" />
+    <ProjectReference Include="../src/Sandbreaker.Net/Sandbreaker.Net.csproj" />
+  </ItemGroup>
+</Project>
