@@ -6,5 +6,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Sandbreaker.Simulation.Tests" />
     <InternalsVisibleTo Include="Sandbreaker.Net.Tests" />
+    <InternalsVisibleTo Include="Sandbreaker.Headless" />
   </ItemGroup>
 </Project>
