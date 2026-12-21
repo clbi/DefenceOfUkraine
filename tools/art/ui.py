@@ -5,7 +5,6 @@ import numpy as np
 from PIL import Image
 
 import palette as P
-import terrain
 from canvas import Sprite, darken, mix, polar
 
 W = (255, 255, 255)
@@ -445,49 +444,6 @@ def app_icon():
     s.poly([(-8, -4), (-1.5, -2), (-4.5, 13)], P.CRYSTAL_LIGHT)
     s.poly([(8, -4), (-1.5, -2), (4.5, 13)], P.CRYSTAL_DARK)
     return s
-
-
-def menu_background(width=1920, height=1080):
-    """Layered dunes at dusk, with calm space for a menu on the left."""
-    y, x = np.mgrid[0:height, 0:width].astype(np.float32)
-    t = np.clip(y / (height * 0.62), 0, 1)[..., None]
-    sky = np.array([52, 30, 66], np.float32) * (1 - t) + np.array([246, 150, 84], np.float32) * t
-    sun = np.hypot(x - width * 0.72, y - height * 0.43)
-    sky += np.array([90, 70, 40], np.float32) * np.exp(-(sun / 330) ** 2)[..., None]
-    image = np.where((sun < 92)[..., None], np.array([255, 226, 160], np.float32), sky)
-    moon = np.hypot(x - width * 0.87, y - height * 0.16) < 34
-    image[moon] = image[moon] * 0.35 + np.array([214, 190, 200]) * 0.65
-    px = np.arange(width)
-    for i, (base, amp, tone) in enumerate(((0.56, 26, (176, 92, 74)), (0.63, 44, (146, 72, 62)),
-                                           (0.73, 60, (108, 52, 52)), (0.86, 70, (62, 32, 40)))):
-        rng = np.random.default_rng(900 + i)
-        crest = np.full(width, base * height)
-        for k in range(1, 5):  # Sharp-topped sums make wind-cut crests
-            wave = np.abs(np.sin(px / width * np.pi * (k * 1.3 + 0.4 + i * 0.3) + rng.uniform(0, 6)))
-            crest -= amp * wave / k
-        depth = y - crest[None, :]
-        cover = np.clip(depth, 0, 1)[..., None]
-        light = 1 + 0.38 * np.exp(-np.clip(depth, 0, None) / 26) * np.exp(-((px - width * 0.72) / 620) ** 2)
-        light *= 1 - 0.25 * np.clip(depth / 300, 0, 1)
-        image = image * (1 - cover) + np.array(tone, np.float32) * light[..., None] * cover
-    image += np.random.default_rng(7).normal(0, 1.4, (height, width, 1))
-    return Image.fromarray(np.clip(image, 0, 255).astype(np.uint8))
-
-
-def cameo(images, size=(96, 72)):
-    """Build-menu picture: unit or building on a sand card."""
-    w, h = size
-    sand = terrain.sand_texture()[:h, :w] * np.linspace(0.98, 0.62, h)[:, None, None]
-    card = Image.fromarray(np.clip(sand, 0, 255).astype(np.uint8)).convert("RGBA")
-    for image, (x, y) in images:
-        spot = (round(w / 2 + x - image.width / 2), round(h / 2 + y - image.height / 2))
-        layer = Image.new("RGBA", card.size)
-        layer.paste(image, spot)
-        card.alpha_composite(layer)
-    a = np.asarray(card).copy()
-    a[[0, -1], :, :3] = P.OUTLINE
-    a[:, [0, -1], :3] = P.OUTLINE
-    return Image.fromarray(a, "RGBA")
 
 
 FACTIONS = {"halcyon": halcyon, "sirocco": sirocco, "korrath": korrath}

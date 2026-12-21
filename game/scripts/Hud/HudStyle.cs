@@ -48,6 +48,7 @@ internal static class HudStyle
         CustomMinimumSize = new Vector2(size, size),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
         SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
         Modulate = tint ?? Colors.White,
         MouseFilter = Control.MouseFilterEnum.Ignore,

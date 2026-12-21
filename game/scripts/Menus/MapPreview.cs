@@ -11,10 +11,10 @@ public partial class MapPreview : Control
 {
     private static readonly Dictionary<Terrain, Color> TerrainColors = new()
     {
-        [Terrain.Sand] = new Color("d9a562"),
-        [Terrain.Rock] = new Color("8a7566"),
-        [Terrain.Dunes] = new Color("c08a4c"),
-        [Terrain.Mountain] = new Color("4a3a38"),
+        [Terrain.Sand] = new Color("a8835a"),
+        [Terrain.Rock] = new Color("6a5b51"),
+        [Terrain.Dunes] = new Color("b89060"),
+        [Terrain.Mountain] = new Color("2e2725"),
         [Terrain.Crystal] = new Color("a45fd8"),
         [Terrain.RichCrystal] = new Color("b4fff2"),
     };
