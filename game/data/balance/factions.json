@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "factions": [
+    {
+      "id": "halcyon",
+      "costPercent": 100,
+      "buildTimePercent": 100,
+      "healthPercent": 100,
+      "speedPercent": 100,
+      "damagePercent": 100,
+      "specialUnit": "resonance_tank",
+      "palacePower": {
+        "type": "summonUnits",
+        "unit": "oathguard",
+        "count": 6,
+        "weapon": null,
+        "chargeTicks": 6000
+      }
+    },
+    {
+      "id": "sirocco",
+      "costPercent": 90,
+      "buildTimePercent": 85,
+      "healthPercent": 85,
+      "speedPercent": 115,
+      "damagePercent": 95,
+      "specialUnit": "turncoat_truck",
+      "palacePower": {
+        "type": "summonUnits",
+        "unit": "shade",
+        "count": 1,
+        "weapon": null,
+        "chargeTicks": 4800
+      }
+    },
+    {
+      "id": "korrath",
+      "costPercent": 115,
+      "buildTimePercent": 115,
+      "healthPercent": 125,
+      "speedPercent": 85,
+      "damagePercent": 110,
+      "specialUnit": "colossus_tank",
+      "palacePower": {
+        "type": "missile",
+        "unit": null,
+        "count": 0,
+        "weapon": "hammerfall_warhead",
+        "chargeTicks": 9600
+      }
+    }
+  ]
+}
