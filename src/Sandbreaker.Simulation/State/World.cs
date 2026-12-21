@@ -1,5 +1,6 @@
 using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
+using Sandbreaker.Simulation.Scenario;
 
 namespace Sandbreaker.Simulation.State;
 
@@ -38,6 +39,9 @@ public sealed class World
     public bool Finished;
     /// <summary>Winning team when <see cref="Finished"/>, or -1 for a draw.</summary>
     public int WinningTeam = -1;
+
+    /// <summary>State of the campaign mission. Empty in a skirmish.</summary>
+    public ScenarioState Scenario = new();
 
     // Lookups derived from the lists above. Never iterate the dictionaries.
     private readonly Dictionary<int, Unit> _unitsById = [];
@@ -128,6 +132,7 @@ public sealed class World
         s.ObjectList(Buildings, () => new Building(), (item, sync) => item.Sync(sync));
         s.ObjectList(Projectiles, () => new Projectile(), (item, sync) => item.Sync(sync));
         s.ObjectList(Beasts, () => new SandBeast(), (item, sync) => item.Sync(sync));
+        Scenario.Sync(s);
         if (s.IsReading)
         {
             Rebuild(data);

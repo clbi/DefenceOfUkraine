@@ -20,6 +20,7 @@ dotnet test Sandbreaker.sln                 # all unit tests
 dotnet build game/Sandbreaker.csproj        # build the game scripts
 dotnet run -c Release --project tools/Sandbreaker.Headless -- --matches 3   # computer opponents without graphics
 godot --path game                           # start the game
+godot --path game -- --skirmish             # straight into a match; also --map ID --ais 0-3 --faction ID --watch
 godot --path game --editor                  # open the editor
 
 mkdir -p build/windows                      # Windows build, a single .exe
@@ -39,6 +40,18 @@ godot --headless --path game --export-release Windows ../build/windows/Sandbreak
 | `game/locale/en.json` | Every text the player sees. |
 | `tests/` | xUnit tests. |
 | `tools/Sandbreaker.Headless` | Plays computer opponents without graphics. Add `--verify` to compare two runs. |
+
+## How network play works
+
+- The host gives every command a step and sends each step to everyone (`HostSession`). All computers
+  run the same steps, so a match is only commands plus one checksum per second.
+- Clients keep a few steps waiting, more on an uneven connection (`ClientSession`).
+- A lost player has 60 seconds to return. The game reconnects by itself, or with the ticket from
+  `ClientLobby` after a crash. Then a computer opponent takes over.
+- If two computers disagree, the match stops and each saves a log in `logs/`. Compare two logs with
+  any diff tool: the first differing line under "State after the step" is the field that went wrong.
+- Ports: UDP 47624 for the match and 47625 for finding games on the local network. The host has to
+  let both through the firewall. For play over the internet, forward 47624 in the router.
 
 ## Rules for the simulation
 

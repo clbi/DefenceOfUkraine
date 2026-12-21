@@ -8,6 +8,7 @@ namespace Sandbreaker.Simulation.Systems;
 internal sealed class ProductionSystem(Simulation sim)
 {
     private const int ProgressPerTick = 100;
+    private const int DeployPatienceTicks = 120;
     private World World => sim.World;
     private Rules Rules => sim.Data.Rules;
 
@@ -169,6 +170,7 @@ internal sealed class ProductionSystem(Simulation sim)
             Deliver(player);
             ChargePalace(player);
         }
+        UpdateDeploying();
         if (World.Tick % Rules.Spaceport.PriceChangeTicks == 0)
         {
             RollSpaceportPrices();
@@ -367,14 +369,47 @@ internal sealed class ProductionSystem(Simulation sim)
         return true;
     }
 
-    public bool Deploy(Unit unit)
+    /// <summary>Starts unfolding. Own units in the way get some time to leave first.</summary>
+    public bool OrderDeploy(Unit unit)
     {
-        BuildingDef? def = unit.Def.DeployDef;
-        if (def is null || unit.IsCarried || unit.NextCell >= 0)
+        if (!HasRoomToDeploy(unit))
         {
             return false;
         }
-        int tileX = World.CellX(unit.Cell) - def.Width / 2, tileY = World.CellY(unit.Cell) - def.Height / 2;
+        unit.Order = UnitOrder.Deploy;
+        unit.OrderTarget = World.Tick + DeployPatienceTicks;
+        TryDeploy(unit);
+        return true;
+    }
+
+    private void UpdateDeploying()
+    {
+        // Deploying adds a building, never a unit, so the list is safe to walk.
+        foreach (Unit unit in World.Units)
+        {
+            if (unit.Order == UnitOrder.Deploy && !unit.IsDead && unit.NextCell < 0 && (World.Tick + unit.Id) % 4 == 0)
+            {
+                if (World.Tick > unit.OrderTarget || !HasRoomToDeploy(unit))
+                {
+                    unit.Order = UnitOrder.Idle;
+                    unit.OrderTarget = 0;
+                    sim.Raise(SimEventType.CommandRejected, unit.Owner, unit.Id, (int)Commands.CommandType.Deploy, unit.X, unit.Y);
+                    continue;
+                }
+                TryDeploy(unit);
+            }
+        }
+    }
+
+    private bool HasRoomToDeploy(Unit unit)
+    {
+        BuildingDef? def = unit.Def.DeployDef;
+        if (def is null || unit.IsCarried)
+        {
+            return false;
+        }
+        int cell = unit.NextCell >= 0 ? unit.NextCell : unit.Cell;
+        int tileX = World.CellX(cell) - def.Width / 2, tileY = World.CellY(cell) - def.Height / 2;
         for (int y = tileY; y < tileY + def.Height; y++)
         {
             for (int x = tileX; x < tileX + def.Width; x++)
@@ -385,8 +420,18 @@ internal sealed class ProductionSystem(Simulation sim)
                 }
             }
         }
+        return true;
+    }
+
+    private void TryDeploy(Unit unit)
+    {
+        if (unit.NextCell >= 0)
+        {
+            return;
+        }
+        BuildingDef def = unit.Def.DeployDef!;
+        int tileX = World.CellX(unit.Cell) - def.Width / 2, tileY = World.CellY(unit.Cell) - def.Height / 2;
         sim.Movement.Release(unit);
-        // Own idle units in the way hold the deployment back until they have moved.
         for (int y = tileY; y < tileY + def.Height; y++)
         {
             for (int x = tileX; x < tileX + def.Width; x++)
@@ -395,7 +440,7 @@ internal sealed class ProductionSystem(Simulation sim)
                 {
                     sim.Movement.PlaceAt(unit, unit.Cell);
                     sim.Movement.ClearArea(unit.Owner, tileX, tileY, def.Width, def.Height, unit);
-                    return false;
+                    return;
                 }
             }
         }
@@ -406,7 +451,6 @@ internal sealed class ProductionSystem(Simulation sim)
         building.Health = Math.Max(1, (int)((long)building.MaxHealth * health / unit.MaxHealth));
         World.Players[unit.Owner].BuildingCounts[def.Index]++;
         sim.Raise(SimEventType.BuildingPlaced, unit.Owner, building.Id, def.Index, building.CenterX, building.CenterY);
-        return true;
     }
 
     // ---- Spaceport and palace
@@ -438,7 +482,8 @@ internal sealed class ProductionSystem(Simulation sim)
 
     public bool OrderFromSpaceport(Player player, UnitDef unit)
     {
-        if (!unit.SpaceportStock || !IsAllowed(player.AllowedUnits, unit.Index) || FirstOf(player.Seat, BuildingRole.Spaceport) is null
+        if (!unit.SpaceportStock || !IsAllowed(player.AllowedUnits, unit.Index)
+            || FirstOf(player.Seat, BuildingRole.Spaceport) is not { } spaceport || !IsAllowed(player.AllowedBuildings, spaceport.TypeIndex)
             || player.Deliveries.Count >= Rules.Construction.QueueLimit || !EconomySystem.Spend(player, SpaceportPrice(player, unit)))
         {
             return false;

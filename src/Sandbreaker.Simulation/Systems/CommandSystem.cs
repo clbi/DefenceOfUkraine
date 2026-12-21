@@ -156,7 +156,7 @@ internal sealed class CommandSystem(Simulation sim)
                     if (unit.Def.DeployDef is not null)
                     {
                         Interrupt(unit);
-                        deployed |= sim.Production.Deploy(unit);
+                        deployed |= sim.Production.OrderDeploy(unit);
                     }
                 }
                 return deployed;

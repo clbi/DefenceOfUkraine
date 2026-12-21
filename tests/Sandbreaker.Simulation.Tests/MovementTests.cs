@@ -36,17 +36,19 @@ public class MovementTests
         Unit trooper = sim.Unit(0, "trooper", 20, 14);
         sim.Order(CommandType.Move, scout, 28, 10);
         sim.Order(CommandType.Move, trooper, 28, 14);
-        bool vehicleOnMountain = false, infantryOnMountain = false;
+        bool vehicleOnMountain = false, infantryOnMountain = false, trooperArrived = false;
         for (int i = 0; i < 900; i++)
         {
             sim.Step([]);
             vehicleOnMountain |= sim.World.Terrain[scout.Cell] == Terrain.Mountain;
+            // It may step aside for the scout later, so only the arrival counts.
+            trooperArrived |= trooper.Tile(sim) == (28, 14);
             infantryOnMountain |= sim.World.Terrain[trooper.Cell] == Terrain.Mountain;
         }
         Assert.False(vehicleOnMountain);
         Assert.True(infantryOnMountain);
         Assert.Equal((28, 10), scout.Tile(sim));
-        Assert.Equal((28, 14), trooper.Tile(sim));
+        Assert.True(trooperArrived);
     }
 
     [Fact]

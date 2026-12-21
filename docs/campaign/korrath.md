@@ -78,7 +78,7 @@ Advisor: **Brannoch Dray**, Shift Overseer. See [the campaign design](README.md)
 |---|---|
 | Group | B |
 | Region | `singing_basin` |
-| Start | `base` on the south rim, 2500 credits, 8 `trooper`, 2 `armored_car`; 5 stranded `armored_car` on a rock in the middle, under player control when reached |
+| Start | `base` on the south rim, 2500 credits, 8 `trooper`, 2 `armored_car`; 5 stranded `armored_car` on a rock in the middle |
 | Enemies | `sirocco` `garrison`: 6 `scout` and 2 `armored_car` circling the basin |
 | Maw | on |
 | Fails on | fewer than 3 stranded `armored_car` left |
@@ -138,8 +138,8 @@ Advisor: **Brannoch Dray**, Shift Overseer. See [the campaign design](README.md)
 |---|---|
 | Group | C |
 | Region | `long_furrow` |
-| Start | `base` in the southwest, 3000 credits, a second `refinery` with a `harvester` at the north end, 4 `battle_tank`, 6 `trooper` |
-| Enemies | `sirocco` `easy`, base in the northeast, raids Harvesters only |
+| Start | `base` in the southwest with a `barracks` and a second `power_plant`, 4000 credits, a second `refinery` with a `harvester` at the north end, 4 `battle_tank`, 6 `trooper` |
+| Enemies | `sirocco` `easy`, base in the northeast, with a raid every 4 minutes from the third |
 | Maw | on |
 | Fails on | `lose(player_refinery, both)` |
 | If left | Sirocco raids have 2 more units |
@@ -196,7 +196,7 @@ Advisor: **Brannoch Dray**, Shift Overseer. See [the campaign design](README.md)
 |---|---|
 | Group | D |
 | Region | `cairn_steps` |
-| Start | `base` in the south, 4500 credits, 6 `battle_tank`, 2 `siege_vehicle`, 8 `trooper` |
+| Start | `advanced` base in the south, 4500 credits, 6 `battle_tank`, 2 `siege_vehicle`, 8 `trooper` |
 | Enemies | `halcyon` `normal`, base at the top of the steps, with 6 `cannon_turret` and 2 `rocket_turret` in three lines |
 | Maw | off |
 | Fails on | nothing extra |
@@ -225,7 +225,7 @@ Advisor: **Brannoch Dray**, Shift Overseer. See [the campaign design](README.md)
 |---|---|
 | Group | D |
 | Region | `meridian` |
-| Start | `base` in the south, 5000 credits, 6 `battle_tank`, 2 `rocket_truck`, 10 `trooper` |
+| Start | `advanced` base in the south, 5000 credits, 6 `battle_tank`, 2 `rocket_truck`, 10 `trooper` |
 | Enemies | `halcyon` `normal`, base in the northwest; `sirocco` `normal`, base in the northeast; both hostile to each other |
 | Maw | on |
 | Fails on | nothing extra |
@@ -255,7 +255,7 @@ Advisor: **Brannoch Dray**, Shift Overseer. See [the campaign design](README.md)
 |---|---|
 | Group | E |
 | Region | `high_vigil` |
-| Start | `base` in the southeast, 6000 credits, 6 `battle_tank`, 2 `colossus_tank`, 2 `siege_vehicle`, 10 `trooper` |
+| Start | `advanced` base in the southeast, 6000 credits, 6 `battle_tank`, 2 `colossus_tank`, 2 `siege_vehicle`, 10 `trooper` |
 | Enemies | `halcyon` `hard`, base on the plateau with a `palace`; `sirocco` `normal`, lands in the northeast with a `base_crawler` after 12 minutes, hostile to everyone |
 | Maw | on |
 | Fails on | nothing extra |

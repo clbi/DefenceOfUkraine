@@ -18,7 +18,9 @@ public class ProductionTests
     {
         Simulation sim = TestWorld.Create();
         Unit crawler = sim.World.Units.First(unit => unit.Owner == 0 && unit.Def.DeployDef is not null);
-        sim.RunUntil(() => sim.World.Buildings.Any(b => b.Owner == 0) || sim.Order(CommandType.Deploy, crawler) , 100);
+        // One order is enough, although the escort stands in the way at the start.
+        Assert.True(sim.Order(CommandType.Deploy, crawler));
+        sim.RunUntil(() => sim.World.Buildings.Count > 0, 100);
         Building hub = Assert.Single(sim.World.Buildings);
         Assert.Equal(BuildingRole.FabricationHub, hub.Def.Role);
         Assert.Equal(0, hub.UnsupportedTiles);

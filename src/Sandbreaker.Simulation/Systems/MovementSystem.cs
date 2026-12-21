@@ -14,8 +14,9 @@ internal sealed class MovementSystem(Simulation sim)
     private const int SlotOffset = 230;
     private const int GroupSize = 8;
     private const int FlowHandoverTiles = 6;
-    private const int SearchBudget = 40000;
+    private const int SearchBudget = 12000;
     private const int RepathAfter = 12;
+    private const int LeaveFlowAfter = 48;
     private const int GiveUpAfter = 240;
     private const int CrowdTiles = 8;
 
@@ -532,9 +533,10 @@ internal sealed class MovementSystem(Simulation sim)
     {
         unit.BlockedTicks++;
         Unit? blocker = VehicleAt(cell) ?? FirstInfantryAt(cell);
-        bool goalIsTaken = cell == unit.GoalCell
-            || _paths.CellDistanceSquared(unit.Cell, unit.GoalCell) <= 4 && !HasRoom(unit.Def, unit.Owner, unit.GoalCell);
-        if (goalIsTaken && unit.BlockedTicks > 6 && (blocker is null or { NextCell: < 0 })
+        Unit? atGoal = VehicleAt(unit.GoalCell) ?? FirstInfantryAt(unit.GoalCell);
+        bool goalIsTaken = atGoal is { NextCell: < 0, GoalCell: < 0 } && !HasRoom(unit.Def, unit.Owner, unit.GoalCell)
+            && _paths.CellDistanceSquared(unit.Cell, unit.GoalCell) <= 4;
+        if (goalIsTaken && unit.BlockedTicks > 6
             && unit.Order is (UnitOrder.Move or UnitOrder.AttackMove or UnitOrder.Idle))
         {
             Arrive(unit);
@@ -545,7 +547,8 @@ internal sealed class MovementSystem(Simulation sim)
         {
             StepAside(blocker, unit);
         }
-        if (unit.BlockedTicks % RepathAfter == RepathAfter - 1 - unit.Id % 4)
+        int patience = unit.FlowGoal >= 0 ? LeaveFlowAfter : RepathAfter;
+        if (unit.BlockedTicks % patience == patience - 1 - unit.Id % 4)
         {
             unit.FlowGoal = -1;
             unit.Path.Clear();

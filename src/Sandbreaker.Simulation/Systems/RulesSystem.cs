@@ -1,4 +1,5 @@
 using Sandbreaker.Simulation.Core;
+using Sandbreaker.Simulation.Scenario;
 using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Simulation.Systems;
@@ -9,6 +10,9 @@ internal sealed class RulesSystem(Simulation sim)
     private const int CheckInterval = 10;
     private const int SampleInterval = 30 * WorldMath.TicksPerSecond;
 
+    /// <summary>A mission has its own rules for victory and defeat.</summary>
+    private readonly ScenarioSystem? _scenario = sim.Mission is null ? null : new ScenarioSystem(sim, sim.Mission);
+
     private World World => sim.World;
 
     public void Update()
@@ -16,6 +20,11 @@ internal sealed class RulesSystem(Simulation sim)
         if (World.Tick % SampleInterval == 0)
         {
             Sample();
+        }
+        if (_scenario is not null)
+        {
+            _scenario.Update();
+            return;
         }
         if (World.Tick % CheckInterval != 0)
         {

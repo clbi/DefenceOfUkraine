@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
@@ -193,6 +194,7 @@ internal sealed class Pathfinder(World world, TerrainSpeedRules speeds)
     /// Fills <paramref name="path"/> with the way to the goal, last step first. The goal must be
     /// connected to the start. Returns how many cells were examined.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public int FindPath(int kind, int start, int goal, List<int> path, Func<int, bool> standingUnitAt)
     {
         Refresh();
@@ -261,13 +263,18 @@ internal sealed class Pathfinder(World world, TerrainSpeedRules speeds)
         return examined;
     }
 
+    /// <summary>
+    /// Slightly too high on purpose. The search then looks at far fewer tiles, and the way it
+    /// finds is at most a quarter longer than the best one.
+    /// </summary>
     private int Estimate(int x, int y, int goal)
     {
         int dx = Math.Abs(x - world.CellX(goal)), dy = Math.Abs(y - world.CellY(goal));
-        return Math.Max(dx, dy) * StraightCost + Math.Min(dx, dy) * (DiagonalCost - StraightCost);
+        return (Math.Max(dx, dy) * StraightCost + Math.Min(dx, dy) * (DiagonalCost - StraightCost)) * 5 / 4;
     }
 
     /// <summary>Travel cost from every cell to the goal. Shared by all units of a group.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public int[] FlowField(int kind, int goal)
     {
         Refresh();

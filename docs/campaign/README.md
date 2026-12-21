@@ -1,12 +1,21 @@
 # Campaign design
 
-Nine single-player missions for each of the three factions, 27 in all. This folder is the written design: story, regions, technology order, objectives and all player-facing text. The game reads its text from `game/locale/en.json`, under the keys listed below. Campaign code and mission maps come later and take their content from here.
+Nine single-player missions for each of the three factions, 27 in all. This folder is the written design. The game itself reads these files, and they win where a number here differs:
+
+| File | Contents |
+|---|---|
+| `game/data/campaign/campaign.json` | Mission groups, starting bases and technology order |
+| `game/data/campaign/<faction>.json` | The nine missions of a faction. Every key is explained in `src/Sandbreaker.Simulation/Scenario/Mission.cs` |
+| `game/data/campaign/regions.json`, `game/data/maps/campaign/` | Regions and battlefields. Built by `python3 tools/campaign/regions.py`, never edited by hand |
+| `game/locale/en.json` | All texts, under the keys listed below |
+
+`CampaignDataTests` starts every mission at every step it can be played and checks texts, power, Solite, routes and technology.
 
 - [Halcyon Order](halcyon.md)
 - [Sirocco Consortium](sirocco.md)
 - [Korrath Dominion](korrath.md)
 
-All credits, times and unit counts are starting values, to be tuned once the missions can be played. Harvest targets assume that one Harvester brings in roughly 700 credits a minute from a nearby field, which follows from the first balance data.
+Harvest targets assume that one Harvester brings in roughly 700 credits a minute from a nearby field.
 
 ## Premise
 
@@ -53,7 +62,7 @@ The map is a grid of 18 regions. Regions touch if they are neighbours, including
 | **B** | Cairn Steps | Broken Causeway | The Meridian | Singing Basin | Thornback Ridge | Veil Market |
 | **C** | Tallow Fields | Rustwater | Anvil Gate | Slagfall | Long Furrow | Dry Anchorage |
 
-The seats of power, held from the start, are High Vigil (Halcyon), Quiet Harbor (Sirocco) and Anvil Gate (Korrath). When the player wins a region it takes the player's color on the map.
+The seats of power, held from the start, are High Vigil (Halcyon), Quiet Harbor (Sirocco) and Anvil Gate (Korrath). When the player wins a region it takes the faction's color on the map. Halcyon is always blue, Korrath red and Sirocco lime.
 
 A region has one battlefield, reused by every campaign that fights there with different starting positions and objectives. The 27 missions need 17 maps. Quiet Harbor is never fought over.
 
@@ -118,6 +127,7 @@ Mission ids are `<faction>_<two digits>`. Each mission has a setup table and the
 **Start** is one of:
 
 - `base`: a Fabrication Hub, a Power Plant, a Refinery with its Harvester, and the listed units
+- `advanced` base: the same with two Refineries, all factories, a Radar Station and two Cannon Turrets
 - `crawler`: a Base Crawler and the listed units
 - `squad`: only the listed units, with no base and no way to build one
 
@@ -125,28 +135,29 @@ Mission ids are `<faction>_<two digits>`. Each mission has a setup table and the
 
 **Objective types:**
 
-| Type | Done when | Scenario format |
-|---|---|---|
-| `bank(credits)` | The player has this many credits in store at one moment | new |
-| `deliver(credits)` | The player's Harvesters have unloaded this much in total | `harvestCredits` |
-| `destroy_all(faction)` | That faction has no buildings and no Base Crawlers left | `destroyPlayer` |
-| `destroy(target, count)` | This many of the target are gone, whoever destroyed them | `destroyBuildings`; new for units |
-| `capture(target)` | An Engineer has taken the target | `captureBuilding` |
-| `reach(zone, count)` | This many of the player's units, or the listed ones, are inside the zone | new |
-| `hold(zone, minutes)` | The player has had units in the zone, and no enemy has, for this long in total | new |
-| `survive(minutes)` | This much time has passed | `survive` |
+| Type | Done when |
+|---|---|
+| `bank(credits)` | The player has this many credits in store at one moment |
+| `deliver(credits)` | The player's Harvesters have unloaded this much in total |
+| `destroy_all(faction)` | That faction has no buildings and no Base Crawlers left |
+| `destroy(target, count)` | This many of the target are gone, whoever destroyed them |
+| `capture(target)` | An Engineer has taken the target |
+| `reach(zone, count)` | This many of the player's units, or the listed ones, are inside the zone |
+| `hold(zone, minutes)` | The player has had units in the zone, and no enemy has, for this long in total |
+| `survive(minutes)` | This much time has passed |
 
-The last column names the matching objective type in the planned mission files, `game/data/campaign/<faction>.json`. "new" means that the format does not have it yet.
+In the mission files the types are written in camelCase, and `IfLeft` values hold the *If left* effects.
 
-**Failure conditions** are `lose(target)` (`keepBuilding` in the mission files), `time(minutes)` and `rival(faction, credits)`, where the rival delivers that much first. A `base` or `crawler` mission is always lost when the player has no buildings and no Base Crawler left, and a `squad` mission when no units are left. One minute is 1,200 simulation ticks.
+**Failure conditions** are `lose(target)`, `time(minutes)` and `rival(faction, credits)`, where the rival delivers that much first. A `base` or `crawler` mission is always lost when the player has no buildings and no Base Crawler left, and a `squad` mission when no units are left. One minute is 1,200 simulation ticks.
 
 A mission is won when all its primary objectives are done. Optional objectives give the listed starting credits in the next mission.
 
-## Rules the campaign needs
+## Rules of the campaign
 
-- **Enough Solite.** The fields a player can reach must hold at least twice the mission's harvest target.
+- **Enough Solite.** The fields hold at least twice the harvest target of the mission.
 - **No dead ends without a Harvester.** Until `heavy_factory` is unlocked, a player with a Refinery and no Harvester gets a free one after 60 seconds.
-- **The Maw** is on or off per mission, as the setup table says.
-- **Triggers** are needed for time passed, objective done, zone entered, building lost and first sight of an enemy or of the Maw.
-- **Saved progress** needs the faction, the won missions in order, and the bonus credits waiting for the next mission. Step, technology, map colors and *If left* effects all follow from those.
+- **A computer opponent that arrives late** cannot be defeated before it has arrived.
+- **Optional objectives** never decide a mission.
+- **Progress** is saved per faction as the won missions in order and the bonus credits for the next mission. Step, technology, map colors and *If left* effects all follow from those.
+- **A running mission** is saved every two minutes and with F5. The planet map offers to resume it.
 - **Retry** restarts the mission with the same step, technology and bonus.
