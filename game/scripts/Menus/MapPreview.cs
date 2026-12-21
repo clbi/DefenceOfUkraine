@@ -15,7 +15,7 @@ public partial class MapPreview : Control
         [Terrain.Rock] = new Color("8a7566"),
         [Terrain.Dunes] = new Color("c08a4c"),
         [Terrain.Mountain] = new Color("4a3a38"),
-        [Terrain.Crystal] = new Color("4fc7c0"),
+        [Terrain.Crystal] = new Color("a45fd8"),
         [Terrain.RichCrystal] = new Color("b4fff2"),
     };
 
