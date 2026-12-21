@@ -193,10 +193,11 @@ public class AiTests
         sim.World.Tick = LateTick;
         Think(sim);
         Assert.Equal(WavePhase.Gathering, memory.WavePhase);
-        Assert.Equal(tanks.Select(unit => unit.Id), memory.Wave);
+        AiProfile profile = AiProfile.For(level);
+        // Easy keeps the rest at home. The first tanks already cover what the wave asks for.
+        Assert.Equal(tanks.Take(profile.AttacksWithAll ? tanks.Count : 2).Select(unit => unit.Id), memory.Wave);
         Assert.Equal(1, memory.WaveSeat);
 
-        AiProfile profile = AiProfile.For(level);
         Assert.True(profile.NeededFor(1) > profile.NeededFor(0));
     }
 
@@ -305,7 +306,7 @@ public class AiTests
         });
         GameCommand dodge = Assert.Single(Think(sim), command => command.UnitIds.Contains(harvester.Id));
         Assert.Equal(CommandType.Move, dodge.Type);
-        Assert.True(dodge.X < 31);
+        Assert.True(Situation.Distance(new TilePoint(dodge.X, dodge.Y), new TilePoint(32, 31)) >= 4);
     }
 
     [Fact]
