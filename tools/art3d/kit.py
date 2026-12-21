@@ -14,6 +14,8 @@ from PIL import Image, ImageFilter
 RISE = 0.75
 TILT = math.atan(RISE)
 DENSITY = 64  # Image pixels per tile
+SOFTNESS = 2.2  # How much every edge is rounded
+PAINT = 0.86  # Strength of the player color; the rest is faded metal
 
 _materials = {}
 _root = [None]
@@ -38,9 +40,9 @@ def reset(samples=48):
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (0.50, 0.56, 0.75, 1)
-    bg.inputs[1].default_value = 0.42
-    _light("Sun", (-0.80, 0.30, 1.05), 4.3, (1.0, 0.87, 0.70), 2)
-    _light("Fill", (0.35, -1.0, 0.55), 0.75, (0.72, 0.80, 1.0), 25)
+    bg.inputs[1].default_value = 0.27
+    _light("Sun", (-0.80, 0.30, 1.05), 4.9, (1.0, 0.85, 0.66), 1.5)
+    _light("Fill", (0.35, -1.0, 0.55), 0.5, (0.62, 0.74, 1.0), 25)
     cam = bpy.data.cameras.new("Camera")
     cam.type = "ORTHO"
     cam.sensor_fit = "HORIZONTAL"
@@ -68,7 +70,7 @@ def srgb(hex_color):
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
-def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.0, team=False, panels=0.0):
+def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.0, team=False, panels=0.0, rust=0.45):
     """Painted metal: chipped bright edges, grime in corners, dust near the ground."""
     if name in _materials:
         return _materials[name]
@@ -134,6 +136,21 @@ def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.
 
         c = mix(base, tuple(v * 0.42 for v in base[:3]) + (1,), ramp(noise(6, 8), 0.38, 0.72))
         c = mix(c, tuple(v * 0.30 for v in base[:3]) + (1,), mul(ramp(noise(26, 3), 0.56, 0.70), 0.7))
+        if team:
+            spots, broad = ramp(noise(11, 8), 0.66, 0.50), ramp(noise(2.6, 3), 0.72, 0.38)
+            keep = n.new("ShaderNodeMapRange")
+            link(mul(spots, broad), keep.inputs[0])
+            keep.inputs[3].default_value, keep.inputs[4].default_value = 0.30, 1.0
+            paint = keep.outputs[0]
+            c = mix(tuple(v * 0.45 for v in base[:3]) + (1,), c, paint)
+        if not team:  # Rust blooms and streaks that run down the sides
+            c = mix(c, (*srgb("#5a3320"), 1), mul(ramp(noise(4.3, 7), 0.55, 0.68), 0.8 * rust))
+            squash = n.new("ShaderNodeMapping")
+            link(coord, squash.inputs[0])
+            squash.inputs["Scale"].default_value = (30, 30, 2.5)
+            streak = n.new("ShaderNodeTexNoise")
+            link(squash.outputs[0], streak.inputs["Vector"])
+            c = mix(c, (0.012, 0.010, 0.009, 1), mul(ramp(streak.outputs[0], 0.56, 0.72), 0.55 * min(1, rust * 2)))
         if panels:
             brick = n.new("ShaderNodeTexBrick")
             link(coord, brick.inputs["Vector"])
@@ -144,7 +161,7 @@ def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.
             brick.inputs["Color2"].default_value = (0.80, 0.80, 0.80, 1)
             brick.inputs["Mortar"].default_value = (0.22, 0.22, 0.22, 1)
             c = mix(c, brick.outputs[0], 0.85, "MULTIPLY")
-        bright = (0.62, 0.62, 0.62, 1) if team else tuple(min(1, v * 1.7 + 0.20) for v in base[:3]) + (1,)
+        bright = (0.62, 0.62, 0.62, 1) if team else tuple(min(1, v * 1.6 + 0.26) for v in base[:3]) + (1,)
         c = mix(c, bright, mul(edge, wear))
         c = mix(c, (0.10, 0.10, 0.10, 1) if team else (0.018, 0.013, 0.010, 1), mul(corner, dirt))
         if not team:
@@ -161,6 +178,10 @@ def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.
     flat = n.new("ShaderNodeEmission")  # Mask render: red = team color, green = glow
     flat.name = "Mask"
     flat.inputs[0].default_value = (float(team), float(bool(glow)), 0, 1)
+    if team:  # Paint that has flaked and faded lets the metal through
+        shade = n.new("ShaderNodeCombineColor")
+        link(mul(paint, PAINT), shade.inputs[0])
+        link(shade.outputs[0], flat.inputs[0])
     _materials[name] = mat
     return mat
 
@@ -168,28 +189,48 @@ def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.
 def std(name):
     """The shared set of materials."""
     return material(name, **{
-        "hull": dict(color="#747a80", metallic=0.45, panels=0),
-        "plate": dict(color="#5d636b", metallic=0.45, panels=2),
-        "dark": dict(color="#3a3e45", metallic=0.5, rough=0.5),
-        "black": dict(color="#1d1e21", metallic=0.2, rough=0.7, wear=0.25),
-        "steel": dict(color="#a3a6ab", metallic=0.8, rough=0.35),
-        "rust": dict(color="#7d5136", metallic=0.4, rough=0.7),
-        "tan": dict(color="#94836a", metallic=0.2, panels=2),
-        "concrete": dict(color="#76736d", metallic=0.0, rough=0.9, wear=0.3, panels=1),
-        "hazard": dict(color="#d99a1c", metallic=0.2),
-        "cloth": dict(color="#6b6350", metallic=0.0, rough=0.9, wear=0.2),
-        "skin": dict(color="#c0906c", metallic=0.0, rough=0.8, wear=0.0),
-        "team": dict(color="#cfcfcf", metallic=0.25, rough=0.42, team=True, wear=0.6, dirt=1.0),
-        "lamp": dict(color="#ffd27a", glow=1.6),
-        "cyan": dict(color="#3fc4f0", glow=1.15),
-        "red_lamp": dict(color="#ff3a20", glow=1.3),
-        "furnace": dict(color="#ff7a1e", glow=1.3),
-        "violet": dict(color="#a040ff", glow=1.3),
+        "hull": dict(color="#5b6066", metallic=0.45, panels=0),
+        "plate": dict(color="#484d55", metallic=0.45, panels=2),
+        "dark": dict(color="#2c2f35", metallic=0.5, rough=0.5),
+        "black": dict(color="#141517", metallic=0.2, rough=0.7, wear=0.25),
+        "steel": dict(color="#8b8e93", metallic=0.8, rough=0.35),
+        "rust": dict(color="#64402b", metallic=0.4, rough=0.7),
+        "tan": dict(color="#6f624f", metallic=0.2, panels=2),
+        "concrete": dict(rust=0.15, color="#57544f", metallic=0.0, rough=0.9, wear=0.3, panels=1),
+        "hazard": dict(color="#c08414", metallic=0.2),
+        "cloth": dict(rust=0.1, color="#4e4839", metallic=0.0, rough=0.9, wear=0.2),
+        "skin": dict(color="#a87a5a", rust=0.0, metallic=0.0, rough=0.8, wear=0.0),
+        "team": dict(color="#c4c4c4", metallic=0.25, rough=0.42, team=True, wear=0.6, dirt=1.0),
+        "lamp": dict(color="#ffd27a", glow=1.9),
+        "cyan": dict(color="#3fc4f0", glow=1.35),
+        "red_lamp": dict(color="#ff3a20", glow=1.6),
+        "furnace": dict(color="#ff7a1e", glow=1.6),
+        "furnace_dim": dict(color="#b8430c", glow=0.8),
+        "toxic_glow": dict(color="#7dff4a", glow=0.9),
+        "plasma": dict(color="#3f7dff", glow=1.1),
+        "violet": dict(color="#a040ff", glow=1.6),
         "warhead": dict(color="#b8371f", metallic=0.2),
     }[name])
 
 
 # Shapes -----------------------------------------------------------------------
+
+class group:
+    """Everything built inside the with block moves and turns together."""
+
+    def __init__(self, loc=(0, 0, 0), rot=(0, 0, 0)):
+        self.loc, self.rot = loc, rot
+
+    def __enter__(self):
+        obj = bpy.data.objects.new("Group", None)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.parent, self.outer = _root[0], _root[0]
+        obj.location, obj.rotation_euler = self.loc, [math.radians(a) for a in self.rot]
+        _root[0] = obj
+
+    def __exit__(self, *_):
+        _root[0] = self.outer
+
 
 def _mesh(verts, faces, mat, bevel=0.0, smooth=False, parent=None, loc=(0, 0, 0), rot=(0, 0, 0)):
     me = bpy.data.meshes.new("m")
@@ -210,7 +251,12 @@ def _mesh(verts, faces, mat, bevel=0.0, smooth=False, parent=None, loc=(0, 0, 0)
     obj.location, obj.rotation_euler = loc, [math.radians(a) for a in rot]
     if bevel:
         b = obj.modifiers.new("b", "BEVEL")
-        b.width, b.segments, b.limit_method = bevel, 2, "ANGLE"
+        size = min(max(v[k] for v in verts) - min(v[k] for v in verts) for k in range(3))
+        b.width, b.segments, b.limit_method = min(max(bevel * SOFTNESS, size * 0.22), size * 0.45), 4, "ANGLE"
+        b.use_clamp_overlap = True
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        w = obj.modifiers.new("w", "WEIGHTED_NORMAL")
+        w.keep_sharp = False
     return obj
 
 
@@ -292,9 +338,9 @@ def _shoot(width, height, path):
 def _crisp(image):
     """Sharpen, and darken the silhouette so units stand out from the sand."""
     alpha = image.getchannel("A")
-    sharp = image.convert("RGB").filter(ImageFilter.UnsharpMask(1.2, 90, 0))
+    sharp = image.convert("RGB").filter(ImageFilter.UnsharpMask(1.2, 60, 0))
     inner = np.asarray(alpha.filter(ImageFilter.MinFilter(3)), np.float32) / 255
-    rgb = np.asarray(sharp, np.float32) * (0.5 + 0.5 * inner)[..., None]
+    rgb = np.asarray(sharp, np.float32) * (0.68 + 0.32 * inner)[..., None]
     out = Image.fromarray(rgb.astype(np.uint8)).convert("RGBA")
     out.putalpha(alpha)
     return out
