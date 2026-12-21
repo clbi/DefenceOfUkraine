@@ -155,6 +155,7 @@ A mission is won when all its primary objectives are done. Optional objectives g
 ## Rules of the campaign
 
 - **Enough Solite.** The fields hold at least twice the harvest target of the mission.
+- **No mission wins itself.** The Harvester works without orders until the storage is full, so a credit goal is higher than that. A test plays every mission without commands.
 - **No dead ends without a Harvester.** Until `heavy_factory` is unlocked, a player with a Refinery and no Harvester gets a free one after 60 seconds.
 - **A computer opponent that arrives late** cannot be defeated before it has arrived.
 - **Optional objectives** never decide a mission.

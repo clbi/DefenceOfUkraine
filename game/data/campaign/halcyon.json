@@ -10,7 +10,7 @@
         {"controller": "passive", "faction": "korrath", "team": 1, "start": "survey", "buildings": [{"building": "silo", "count": 1, "tag": "korrath_survey_post"}], "units": [{"unit": "trooper", "count": 5}]}
       ],
       "objectives": [
-        {"type": "bank", "amount": 4000},
+        {"type": "bank", "amount": 5000},
         {"type": "destroy", "amount": 1, "target": "korrath_survey_post", "bonus": 500}
       ],
       "triggers": [
