@@ -14,9 +14,12 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
 
     public void Run(int savings)
     {
-        List<UnitDef> essentials = Essentials();
-        int free = situation.Player.Credits - savings - (situation.Threats.Count == 0 ? situation.Profile.Reserve : 0);
-        int armyLimit = IsOpening() && situation.Threats.Count == 0 ? OpeningArmyValue : situation.Profile.MaxArmyValue;
+        // In a last stand there is nothing left to save for: every credit becomes a soldier.
+        bool isLastStand = situation.Memory.BankruptTick >= 0;
+        List<UnitDef> essentials = isLastStand ? [] : Essentials();
+        int reserve = isLastStand || situation.Threats.Count > 0 ? 0 : situation.Profile.Reserve;
+        int free = situation.Player.Credits - (isLastStand ? 0 : savings) - reserve;
+        int armyLimit = !isLastStand && IsOpening() && situation.Threats.Count == 0 ? OpeningArmyValue : situation.Profile.ArmyLimitAt(situation.Tick);
         bool armyIsFull = situation.ValueOf(situation.Army) + QueuedValue() >= armyLimit;
         foreach (ProductionQueue queue in situation.Player.Queues)
         {

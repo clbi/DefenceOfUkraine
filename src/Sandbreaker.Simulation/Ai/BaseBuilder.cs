@@ -9,9 +9,8 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
 {
     private const int BlockedTicks = 600;
     private const int MaxSilos = 4;
-    private const int ConcedeTicks = 2400;
-    /// <summary>Nobody gives up early, so that a human still gets to win.</summary>
-    private const int EarliestConcedeTick = 18000;
+    /// <summary>A bankrupt opponent sells buildings while it has less than this for soldiers.</summary>
+    private const int LastStandCredits = 120;
     /// <summary>Ticks to wait for units that stand in the way of the hub.</summary>
     private const int DeployPatience = 200;
 
@@ -68,8 +67,8 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         List<Building> sellable = [.. SellOrder(viaFactory ? harvester.ProducerDef : null)];
         if (missing > sellable.Sum(RefundOf))
         {
-            GiveUp();
-            return null;
+            FightToTheEnd(queue);
+            return 0;
         }
         situation.Memory.BankruptTick = -1;
         if (price > situation.Player.Credits)
@@ -87,7 +86,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         return price;
     }
 
-    private void DropAllBut(Definition wanted, ProductionQueue buildingQueue)
+    private void DropAllBut(Definition? wanted, ProductionQueue buildingQueue)
     {
         foreach (ProductionQueue queue in situation.Player.Queues)
         {
@@ -105,19 +104,29 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
     }
 
     /// <summary>
-    /// There is no way back to an income. The last credits go to soldiers and the last soldiers attack,
-    /// and with nobody left to send the match is conceded instead of dragged out.
+    /// There is no way back to an income, but nobody gives up: the base is turned into soldiers, and
+    /// they attack until the base or the last enemy is gone.
     /// </summary>
-    private void GiveUp()
+    private void FightToTheEnd(ProductionQueue queue)
     {
         AiMemory memory = situation.Memory;
         if (memory.BankruptTick < 0)
         {
             memory.BankruptTick = situation.Tick;
+            DropAllBut(null, queue);
         }
-        else if (situation.Army.Count == 0 && situation.Tick >= EarliestConcedeTick && situation.Tick - memory.BankruptTick > ConcedeTicks)
+        if (queue.Ready)
         {
-            orders.Surrender();
+            Build(queue, null);
+        }
+        Building? barracks = situation.Buildings.Find(building => situation.Data.Units.Any(unit => unit.ProducerDef == building.Def && unit.IsInfantry));
+        if (barracks is null || situation.Player.Credits >= LastStandCredits)
+        {
+            return;
+        }
+        if (SellOrder(barracks.Def).FirstOrDefault() is { } sold)
+        {
+            orders.Use(CommandType.SellBuilding, sold);
         }
     }
 

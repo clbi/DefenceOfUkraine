@@ -27,8 +27,6 @@ internal sealed class Orders(int seat, List<GameCommand> output)
     public void Use(CommandType type, Building building, TilePoint tile = default) =>
         output.Add(GameCommand.Building(type, seat, building.Id, tile.X, tile.Y));
 
-    public void Surrender() => output.Add(GameCommand.Simple(CommandType.Surrender, seat));
-
     public void FirePalace(TilePoint tile) =>
         output.Add(new GameCommand { Type = CommandType.FirePalace, Seat = seat, X = tile.X, Y = tile.Y });
 }
