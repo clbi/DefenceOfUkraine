@@ -57,7 +57,21 @@ internal sealed record AiProfile
     /// <summary>Buys from the spaceport at or below this price. 0 never buys.</summary>
     public required int SpaceportPricePercent { get; init; }
 
-    /// <summary>Army value the attack after <paramref name="wavesSent"/> others waits for.</summary>
+    /// <summary>
+    /// From here on every level attacks with all it has and sends everyone new after them, so that even
+    /// matches between equals come to an end.
+    /// </summary>
+    public const int LateGameTick = 42000;
+    /// <summary>The army limit grows by its normal size once per this time in the late game.</summary>
+    private const int LateGrowthTicks = 18000;
+
+    public int ArmyLimitAt(int tick) =>
+        (int)(MaxArmyValue + (long)MaxArmyValue * Math.Max(0, tick - LateGameTick) / LateGrowthTicks);
+
+    /// <summary>
+    /// Army value the attack after <paramref name="wavesSent"/> others waits for. It does not grow with
+    /// the match: armies that wait for more sit at home for good.
+    /// </summary>
     public int NeededFor(int wavesSent) => Math.Min(MaxWaveValue, WaveValue + WaveGrowth * wavesSent);
 
     public static AiProfile For(Controller controller) => controller switch

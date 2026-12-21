@@ -195,6 +195,8 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
         Assault();
     }
 
+    private bool IsLate => situation.Tick >= AiProfile.LateGameTick;
+
     private bool HasFactory() => situation.Buildings.Any(building => building.Def.Role == BuildingRole.Factory);
 
     private void SetPhase(WavePhase phase)
@@ -231,7 +233,7 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             return;
         }
         _memory.WaveSeat = enemy;
-        int wanted = _profile.AttacksWithAll || _memory.BankruptTick >= 0 ? value : _profile.NeededFor(_memory.WaveCount);
+        int wanted = _profile.AttacksWithAll || IsLate || _memory.BankruptTick >= 0 ? value : _profile.NeededFor(_memory.WaveCount);
         foreach (Unit unit in _home)
         {
             if (wanted > 0)
@@ -301,7 +303,7 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             Advance(Idle(_wave));
         }
 
-        if (_profile.Experienced && situation.ValueOf(_home) * 3 >= _memory.WaveStartValue && situation.Threats.Count == 0)
+        if ((_profile.Experienced || IsLate) && situation.ValueOf(_home) * 3 >= _memory.WaveStartValue && situation.Threats.Count == 0)
         {
             Advance(_home);
             _memory.WaveStartValue = situation.ValueOf(_wave) + situation.ValueOf(_home);

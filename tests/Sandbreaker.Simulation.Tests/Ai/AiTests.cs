@@ -254,23 +254,20 @@ public class AiTests
 
     [Theory]
     [MemberData(nameof(Levels))]
-    public void ConcedesOnlyWithoutIncomeAndArmy(Controller level)
+    public void NeverGivesUpAndSellsTheBaseForSoldiers(Controller level)
     {
-        foreach (bool hasArmy in new[] { true, false })
-        {
-            Simulation sim = Create(level);
-            Build(sim, 0, "fabrication_hub", 5, 5);
-            Build(sim, 0, "power_plant", 10, 5);
-            sim.Economy.UpdateTotals();
-            sim.World.Players[0].Cash = 10;
-            if (hasArmy)
-            {
-                Spawn(sim, 0, "trooper", 15, 15);
-            }
-            Assert.DoesNotContain(Think(sim), command => command.Type == CommandType.Surrender);
-            sim.World.Tick = LateTick;
-            Assert.Equal(!hasArmy, Think(sim).Any(command => command.Type == CommandType.Surrender));
-        }
+        Simulation sim = Create(level);
+        Build(sim, 0, "fabrication_hub", 5, 5);
+        Build(sim, 0, "power_plant", 10, 5);
+        Building barracks = Build(sim, 0, "barracks", 10, 10);
+        Building radar = Build(sim, 0, "radar", 13, 10);
+        sim.Economy.UpdateTotals();
+        sim.World.Players[0].Cash = 10;
+        sim.World.Tick = LateTick;
+        List<GameCommand> commands = [.. Think(sim), .. Think(sim)];
+        Assert.DoesNotContain(commands, command => command.Type == CommandType.Surrender);
+        Assert.Contains(commands, command => command.Type == CommandType.SellBuilding && command.TargetId == radar.Id);
+        Assert.DoesNotContain(commands, command => command.Type == CommandType.SellBuilding && command.TargetId == barracks.Id);
     }
 
     [Fact]
