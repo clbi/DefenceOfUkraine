@@ -16,6 +16,7 @@ using Sandbreaker.Simulation.State;
 //   --credits <n>       starting credits
 //   --verify            run every match twice in step and compare the state every tick
 //   --quiet             only the summary
+//   --stress <n>        instead of matches: n units per map marching and fighting, to time the steps
 
 var options = ParseOptions(args);
 string root = FindRoot();
@@ -27,6 +28,12 @@ string[] mapIds = options.TryGetValue("map", out string? mapOption)
 MapData[] maps = [.. mapIds.Select(id => MapData.Parse(File.ReadAllText(Path.Combine(mapFolder, id + ".json"))))];
 int matches = Number("matches", 1), firstSeed = Number("seed", 1), limit = Number("minutes", 90) * 60 * WorldMath.TicksPerSecond;
 bool verify = options.ContainsKey("verify"), quiet = options.ContainsKey("quiet");
+
+if (options.ContainsKey("stress"))
+{
+    Stress.Run(data, maps[0], MakeSettings(maps[0], (ulong)firstSeed), Number("stress", 600));
+    return 0;
+}
 
 var results = new MatchResult?[matches * maps.Length];
 int failures = 0;

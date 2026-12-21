@@ -55,6 +55,9 @@ public partial class Hud : CanvasLayer
     internal bool IsSpectator => Session.LocalSeat < 0 || World.Players[Session.LocalSeat].Eliminated;
     internal bool CanCommand => !IsSpectator && !World.Finished;
 
+    /// <summary>Somebody has won, or a replay has reached its end.</summary>
+    private bool IsOver => World.Finished || (Session is IReplaySession && Session.State == SessionState.Ended);
+
     internal bool RadarOnline => Seat < 0 || IsSpectator || (HasRadar(Seat) && !World.Players[Seat].LowPower);
 
     public override void _Ready()
@@ -102,7 +105,7 @@ public partial class Hud : CanvasLayer
         }
         _players.Visible = Input.IsKeyPressed(Key.Tab) && !IsModal && !IsTyping;
 
-        if (World.Finished && _results is null)
+        if (IsOver && _results is null)
         {
             Announce();
             _sinceFinished += delta;

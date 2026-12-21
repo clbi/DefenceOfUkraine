@@ -96,12 +96,18 @@ internal partial class MatchMenu(Hud hud) : ColorRect
     private void ShowBroken(SessionState state)
     {
         bool desynced = state == SessionState.Desynced;
-        string detail = Loc.T(desynced ? "hud.desync.detail" : "hud.host_lost.detail");
+        string reason = desynced ? "hud.desync" : hud.Session.CloseReason switch
+        {
+            NetError.HostLeft => "hud.host_lost",
+            NetError.MatchInProgress => "hud.seat_taken",
+            _ => "hud.connection_lost",
+        };
+        string detail = Loc.T($"{reason}.detail");
         if (desynced && hud.Session.DesyncLogPath is string log)
         {
             detail += "\n\n" + Loc.T("hud.desync.log", ProjectSettings.GlobalizePath($"user://{log}"));
         }
-        Show(Loc.T(desynced ? "hud.desync.title" : "hud.host_lost.title"), detail);
+        Show(Loc.T($"{reason}.title"), detail);
         Add("hud.menu.statistics", () =>
         {
             Visible = false;

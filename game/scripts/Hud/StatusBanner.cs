@@ -48,8 +48,12 @@ internal partial class StatusBanner(Hud hud) : PanelContainer
                     : hud.IsOnlyHuman ? "" : Loc.T("hud.pause.by", Hud.NameOf(pausedBy), pausedBy.PausesLeft));
                 break;
             case SessionState.WaitingForReconnect:
-                Set("disconnected", Loc.T("hud.reconnect.title", Missing()),
-                    Loc.T("hud.reconnect.detail", Math.Ceiling(hud.Session.ReconnectSecondsLeft)));
+                // The seats include our own when this is the computer that lost the connection.
+                bool self = hud.Session.MissingSeats.Contains(hud.Session.LocalSeat);
+                double seconds = Math.Ceiling(hud.Session.ReconnectSecondsLeft);
+                Set("disconnected",
+                    self ? Loc.T("hud.reconnect.self") : Loc.T("hud.reconnect.title", Missing()),
+                    Loc.T(self ? "hud.reconnect.self_detail" : "hud.reconnect.detail", seconds));
                 break;
             case SessionState.WaitingForPlayers when _waited > WaitBeforeShowing:
                 Set("waiting", Loc.T("hud.waiting.title"), Missing());

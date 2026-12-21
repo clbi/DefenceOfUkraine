@@ -7,7 +7,7 @@ namespace Sandbreaker.Game.Hud;
 /// <summary>Pause, speed and position of a replay.</summary>
 internal partial class ReplayBar(Hud hud, IReplaySession replay) : PanelContainer
 {
-    private static readonly int[] Speeds = [100, 200, 400, 800];
+    private static readonly int[] Speeds = [100, 200, 400, 800, 1600];
 
     private readonly List<Button> _speeds = [];
     private readonly Meter _position = new()
@@ -43,8 +43,10 @@ internal partial class ReplayBar(Hud hud, IReplaySession replay) : PanelContaine
     public override void _Process(double delta)
     {
         _pause.Icon = HudStyle.Icon(replay.Paused ? "play" : "pause");
-        _position.Set(hud.World.Tick / (float)Math.Max(1, replay.LengthTicks), HudStyle.Accent);
-        _time.Text = $"{HudStyle.Clock(hud.World.Tick)} / {HudStyle.Clock(replay.LengthTicks)}";
+        // The replay counts steps, which also run while the match was paused.
+        int position = replay is ReplaySession file ? file.PositionTicks : hud.World.Tick;
+        _position.Set(position / (float)Math.Max(1, replay.LengthTicks), HudStyle.Accent);
+        _time.Text = $"{HudStyle.Clock(position)} / {HudStyle.Clock(replay.LengthTicks)}";
         for (int i = 0; i < Speeds.Length; i++)
         {
             _speeds[i].SetPressedNoSignal(replay.SpeedPercent == Speeds[i]);
