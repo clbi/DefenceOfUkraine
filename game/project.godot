@@ -12,6 +12,7 @@ boot_splash/show_image=false
 
 [autoload]
 
+Audio="*res://scripts/Audio/GameAudio.cs"
 App="*res://scripts/App/App.cs"
 
 [display]
