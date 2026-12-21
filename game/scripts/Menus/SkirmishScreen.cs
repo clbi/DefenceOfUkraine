@@ -30,6 +30,6 @@ public partial class SkirmishScreen : MenuScreen
     {
         MatchSettings settings = _setup.Finish();
         var simulation = new Simulation.Simulation(App.App.Instance.Content.Data, _setup.Map, settings);
-        App.App.Instance.StartMatch(new LocalSession(simulation, _setup.LocalSeat));
+        App.App.Instance.StartMatch(new LocalSession(simulation, _setup.LocalSeat, App.App.Instance.Context));
     }
 }

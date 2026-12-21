@@ -1,4 +1,5 @@
 using Sandbreaker.Game.App;
+using Sandbreaker.Net;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
@@ -41,9 +42,9 @@ public sealed class SkirmishSetup : IMatchSetup
 
     public bool CanEditSeat(int seat) => Settings.Seats[seat].Controller != Controller.Empty;
 
-    public SeatKind KindOf(int seat) => Settings.Seats[seat].Controller switch
+    public SeatKind? KindOf(int seat) => Settings.Seats[seat].Controller switch
     {
-        Controller.Human => SeatKind.Human,
+        Controller.Human => null,
         Controller.AiEasy => SeatKind.AiEasy,
         Controller.AiNormal => SeatKind.AiNormal,
         Controller.AiHard => SeatKind.AiHard,
@@ -51,6 +52,9 @@ public sealed class SkirmishSetup : IMatchSetup
     };
 
     public IReadOnlyList<SeatKind> KindChoices(int seat) => seat == LocalSeat ? [] : OpponentKinds;
+
+    public bool CanKick(int seat) => false;
+    public void Kick(int seat) { }
 
     public void SetKind(int seat, SeatKind kind) => Change(() => Settings.Seats[seat].Controller = kind switch
     {

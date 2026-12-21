@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "missions": [
+    {
+      "id": "korrath_01",
+      "region": "slagfall",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "center", "credits": 1500, "base": "player", "units": [{"unit": "trooper", "count": 8}]},
+        {"controller": "passive", "faction": "sirocco", "team": 1, "start": "outer_field", "units": [{"unit": "trooper", "count": 6, "tag": "sirocco_squad"}]}
+      ],
+      "objectives": [
+        {"type": "deliver", "amount": 6000},
+        {"type": "destroy", "amount": 6, "target": "sirocco_squad", "bonus": 500}
+      ],
+      "failures": [
+        {"type": "time", "amount": 21600}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 1200}},
+        {"when": {"type": "lowPower"}},
+        {"when": {"type": "timeLeft", "amount": 12000}}
+      ]
+    },
+    {
+      "id": "korrath_02",
+      "region": "rustwater",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "south", "credits": 2500, "base": "player", "units": [{"unit": "trooper", "count": 10}, {"unit": "armored_car", "count": 2}]},
+        {"controller": "passive", "faction": "halcyon", "team": 1, "start": "outpost_center", "buildings": [{"building": "barracks", "count": 1, "at": "outpost_west", "tag": "halcyon_outpost_west"}, {"building": "barracks", "count": 1, "at": "outpost_center", "tag": "halcyon_outpost_center"}, {"building": "barracks", "count": 1, "at": "outpost_east", "tag": "halcyon_outpost_east"}], "units": [{"unit": "trooper", "count": 6, "ifLeft": 3, "at": "outpost_west"}, {"unit": "armored_car", "count": 1, "at": "outpost_west"}, {"unit": "trooper", "count": 6, "ifLeft": 3, "at": "outpost_center"}, {"unit": "armored_car", "count": 1, "at": "outpost_center"}, {"unit": "trooper", "count": 6, "ifLeft": 3, "at": "outpost_east"}, {"unit": "armored_car", "count": 1, "at": "outpost_east"}]}
+      ],
+      "objectives": [
+        {"type": "destroy", "amount": 1, "target": "halcyon_outpost_west"},
+        {"type": "destroy", "amount": 1, "target": "halcyon_outpost_center"},
+        {"type": "destroy", "amount": 1, "target": "halcyon_outpost_east"}
+      ],
+      "triggers": [
+        {"when": {"type": "objectivesDone", "amount": 1, "objectives": [0, 1, 2]}},
+        {"when": {"type": "objectivesDone", "amount": 2, "objectives": [0, 1, 2]}, "attackSeat": 1, "attackTo": "south"},
+        {"when": {"type": "seen", "seat": 1}}
+      ]
+    },
+    {
+      "id": "korrath_03",
+      "region": "singing_basin",
+      "maw": true,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "south", "credits": 2500, "base": "player", "units": [{"unit": "trooper", "count": 8, "tag": "rescuers"}, {"unit": "armored_car", "count": 2, "tag": "rescuers"}, {"unit": "armored_car", "count": 5, "at": "stranded", "tag": "stranded"}]},
+        {"controller": "passive", "faction": "sirocco", "team": 1, "start": "circle_north", "units": [{"unit": "scout", "count": 2, "at": "circle_north"}, {"unit": "scout", "count": 2, "at": "circle_west"}, {"unit": "scout", "count": 2, "at": "circle_east"}, {"unit": "armored_car", "count": 1, "ifLeft": 2, "at": "circle_west"}, {"unit": "armored_car", "count": 1, "at": "circle_east"}]}
+      ],
+      "zones": [
+        {"id": "rock", "at": "stranded", "radius": 5},
+        {"id": "rim", "at": "south_rim", "radius": 11}
+      ],
+      "objectives": [
+        {"type": "reach", "amount": 1, "zone": "rock", "target": "rescuers"},
+        {"type": "reach", "amount": 3, "zone": "rim", "target": "stranded", "after": [0]},
+        {"type": "deliver", "amount": 4000}
+      ],
+      "failures": [
+        {"type": "lose", "amount": 3, "target": "stranded", "until": 1}
+      ],
+      "triggers": [
+        {"when": {"type": "objectivesDone", "amount": 1, "objectives": [0]}},
+        {"when": {"type": "beastSeen"}},
+        {"when": {"type": "lost", "amount": 1, "target": "stranded"}},
+        {"when": {"type": "zoneEntered", "amount": 5, "zone": "rim", "target": "stranded"}}
+      ]
+    },
+    {
+      "id": "korrath_04",
+      "region": "broken_causeway",
+      "maw": true,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "east", "credits": 3000, "base": "player", "units": [{"unit": "battle_tank", "count": 3}, {"unit": "trooper", "count": 6}]},
+        {"controller": "aiEasy", "faction": "halcyon", "team": 1, "start": "west", "credits": 3000, "base": "easy"},
+        {"controller": "passive", "faction": "halcyon", "team": 1, "start": "turrets", "buildings": [{"building": "power_plant", "count": 1, "at": "west"}, {"building": "wall", "to": "wall_bottom", "at": "wall_top", "tag": "causeway_wall"}, {"building": "cannon_turret", "count": 3, "ifLeft": 2, "at": "turrets", "tag": "causeway_turret"}], "units": [{"unit": "trooper", "count": 5, "at": "turrets"}]}
+      ],
+      "objectives": [
+        {"type": "destroyAll", "seat": 1},
+        {"type": "destroy", "amount": 3, "target": "causeway_turret", "bonus": 1000}
+      ],
+      "triggers": [
+        {"when": {"type": "seen", "target": "causeway_turret"}},
+        {"when": {"type": "lost", "amount": 1, "target": "causeway_wall"}},
+        {"when": {"type": "lost", "amount": 1, "seat": 1, "building": "power_plant"}}
+      ]
+    },
+    {
+      "id": "korrath_05",
+      "region": "long_furrow",
+      "maw": true,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "southwest", "credits": 4000, "reliefHarvesters": 2, "buildings": [{"building": "fabrication_hub", "count": 1}, {"building": "power_plant", "count": 2}, {"building": "barracks", "count": 1}, {"building": "refinery", "count": 1, "tag": "player_refinery"}, {"building": "refinery", "count": 1, "at": "north", "tag": "player_refinery"}], "units": [{"unit": "battle_tank", "count": 4}, {"unit": "trooper", "count": 6}]},
+        {"controller": "aiEasy", "faction": "sirocco", "team": 1, "start": "northeast", "credits": 3000, "base": "easy", "units": [{"unit": "trooper", "count": 4}]}
+      ],
+      "objectives": [
+        {"type": "deliver", "amount": 25000},
+        {"type": "destroyAll", "seat": 1, "bonus": 1500}
+      ],
+      "failures": [
+        {"type": "lose", "amount": 1, "target": "player_refinery"}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 3600}},
+        {"when": {"type": "lost", "amount": 1, "seat": 0, "unit": "harvester"}},
+        {"when": {"type": "delivered", "amount": 12500, "seat": 0}}
+      ],
+      "waves": [
+        {"seat": 1, "first": 3600, "every": 4800, "size": 2, "growth": 1, "maxSize": 5, "ifLeft": 2, "from": ["northeast"], "to": "southwest", "units": ["armored_car", "scout"], "needsBase": true}
+      ]
+    },
+    {
+      "id": "korrath_06",
+      "region": "tallow_fields",
+      "maw": true,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "east", "credits": 3500, "base": "player", "units": [{"unit": "battle_tank", "count": 4}, {"unit": "armored_car", "count": 2}, {"unit": "trooper", "count": 8}]},
+        {"controller": "aiEasy", "faction": "sirocco", "team": 1, "start": "west", "credits": 3000, "base": "easy", "buildings": [{"building": "silo", "count": 2, "at": "silos_north", "tag": "sirocco_silo"}, {"building": "silo", "count": 2, "at": "silos_center", "tag": "sirocco_silo"}, {"building": "silo", "count": 2, "at": "silos_south", "tag": "sirocco_silo"}, {"building": "cannon_turret", "count": 1, "at": "silos_north"}, {"building": "cannon_turret", "count": 1, "at": "silos_south"}], "units": [{"unit": "trooper", "count": 4, "at": "silos_north"}, {"unit": "armored_car", "count": 1, "at": "silos_north"}, {"unit": "trooper", "count": 4, "at": "silos_center"}, {"unit": "armored_car", "count": 1, "at": "silos_center"}, {"unit": "trooper", "count": 4, "at": "silos_south"}, {"unit": "armored_car", "count": 1, "at": "silos_south"}]}
+      ],
+      "objectives": [
+        {"type": "destroy", "amount": 6, "target": "sirocco_silo"},
+        {"type": "destroyAll", "seat": 1, "bonus": 1500}
+      ],
+      "failures": [
+        {"type": "time", "amount": 36000, "ifLeft": -3600, "until": 0}
+      ],
+      "triggers": [
+        {"when": {"type": "lost", "amount": 2, "target": "sirocco_silo"}},
+        {"when": {"type": "timeLeft", "amount": 12000}},
+        {"when": {"type": "lost", "amount": 5, "target": "sirocco_silo"}}
+      ]
+    },
+    {
+      "id": "korrath_07",
+      "region": "cairn_steps",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "south", "credits": 4500, "base": "advanced", "units": [{"unit": "battle_tank", "count": 6}, {"unit": "siege_vehicle", "count": 2}, {"unit": "trooper", "count": 8}]},
+        {"controller": "aiNormal", "faction": "halcyon", "team": 1, "start": "north", "credits": 5000, "base": "normal", "units": [{"unit": "trooper", "count": 6}]},
+        {"controller": "passive", "faction": "halcyon", "team": 1, "start": "line_2a", "buildings": [{"building": "cannon_turret", "count": 1, "at": "line_1a", "tag": "turret/1"}, {"building": "cannon_turret", "count": 1, "at": "line_1b", "tag": "turret/1"}, {"building": "cannon_turret", "count": 1, "at": "line_2a", "tag": "turret/2"}, {"building": "cannon_turret", "count": 1, "at": "line_2b", "tag": "turret/2"}, {"building": "cannon_turret", "count": 1, "at": "line_3a", "tag": "turret/3"}, {"building": "cannon_turret", "count": 1, "at": "line_3b", "tag": "turret/3"}, {"building": "rocket_turret", "count": 1, "ifLeft": 1, "at": "line_3a", "tag": "turret/3"}, {"building": "rocket_turret", "count": 1, "ifLeft": 1, "at": "line_3b", "tag": "turret/3"}, {"building": "power_plant", "count": 2, "at": "north"}], "units": [{"unit": "trooper", "count": 4}]}
+      ],
+      "objectives": [
+        {"type": "destroyAll", "seat": 1},
+        {"type": "destroy", "amount": 8, "target": "turret", "bonus": 1500}
+      ],
+      "triggers": [
+        {"when": {"type": "lost", "amount": 2, "target": "turret/1"}},
+        {"when": {"type": "lost", "amount": 2, "target": "turret/2"}, "spawn": [{"seat": 1, "units": {"unit": "battle_tank", "count": 4, "attack": "line_1b"}}, {"seat": 1, "units": {"unit": "armored_car", "count": 4, "attack": "line_1a"}}]},
+        {"when": {"type": "lost", "amount": 1, "seat": 0, "unit": "siege_vehicle"}}
+      ]
+    },
+    {
+      "id": "korrath_08",
+      "region": "meridian",
+      "maw": true,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "south", "credits": 5000, "base": "advanced", "units": [{"unit": "battle_tank", "count": 6}, {"unit": "rocket_truck", "count": 2}, {"unit": "trooper", "count": 10}]},
+        {"controller": "aiNormal", "faction": "halcyon", "team": 1, "start": "northwest", "credits": 5000, "base": "normal", "creditsIfLeft": 1500, "units": [{"unit": "trooper", "count": 6}, {"unit": "battle_tank", "count": 2}]},
+        {"controller": "aiNormal", "faction": "sirocco", "team": 2, "start": "northeast", "credits": 5000, "base": "normal", "creditsIfLeft": 1500, "units": [{"unit": "trooper", "count": 6}, {"unit": "armored_car", "count": 3}]}
+      ],
+      "zones": [
+        {"id": "center", "at": "center", "radius": 9}
+      ],
+      "objectives": [
+        {"type": "hold", "amount": 12000, "zone": "center"},
+        {"type": "destroyAll", "seat": 2, "bonus": 2000}
+      ],
+      "triggers": [
+        {"when": {"type": "progress", "amount": 1, "objectives": [0]}},
+        {"when": {"type": "progress", "amount": 6000, "objectives": [0]}, "spawn": [{"seat": 1, "units": {"unit": "battle_tank", "count": 4, "at": "northwest", "attack": "center"}}, {"seat": 1, "units": {"unit": "trooper", "count": 4, "at": "northwest", "attack": "center"}}, {"seat": 2, "units": {"unit": "armored_car", "count": 4, "at": "northeast", "attack": "center"}}, {"seat": 2, "units": {"unit": "trooper", "count": 4, "at": "northeast", "attack": "center"}}]},
+        {"when": {"type": "contested", "objectives": [0]}},
+        {"when": {"type": "progress", "amount": 10800, "objectives": [0]}}
+      ]
+    },
+    {
+      "id": "korrath_09",
+      "region": "high_vigil",
+      "maw": true,
+      "seats": [
+        {"controller": "human", "faction": "korrath", "team": 0, "start": "southeast", "credits": 6000, "base": "advanced", "units": [{"unit": "battle_tank", "count": 6}, {"unit": "colossus_tank", "count": 2}, {"unit": "siege_vehicle", "count": 2}, {"unit": "trooper", "count": 10}]},
+        {"controller": "aiHard", "faction": "halcyon", "team": 1, "start": "vigil", "credits": 8000, "base": "hard", "palaceLocked": true, "buildings": [{"building": "palace", "count": 1, "tag": "halcyon_palace"}, {"building": "cannon_turret", "count": 2, "at": "east_ramp"}, {"building": "cannon_turret", "count": 2, "at": "south_ramp"}], "units": [{"unit": "battle_tank", "count": 4}, {"unit": "trooper", "count": 8}]},
+        {"controller": "aiNormal", "faction": "sirocco", "team": 2, "start": "northeast", "credits": 8000}
+      ],
+      "objectives": [
+        {"type": "destroyAll", "seat": 1},
+        {"type": "destroyAll", "seat": 2}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 14400}, "spawn": [{"seat": 2, "units": {"unit": "base_crawler", "count": 1, "at": "sirocco_landing"}}, {"seat": 2, "units": {"unit": "battle_tank", "count": 4, "at": "sirocco_landing"}}, {"seat": 2, "units": {"unit": "armored_car", "count": 4, "at": "sirocco_landing"}}, {"seat": 2, "units": {"unit": "trooper", "count": 6, "at": "sirocco_landing"}}]},
+        {"when": {"type": "time", "amount": 18000}, "unlockPalaceSeat": 1},
+        {"when": {"type": "lost", "amount": 1, "target": "halcyon_palace"}},
+        {"when": {"type": "eliminated", "seat": 1}}
+      ]
+    }
+  ]
+}

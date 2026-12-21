@@ -1,5 +1,6 @@
 using Godot;
 using Sandbreaker.Game.App;
+using Sandbreaker.Net;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
@@ -22,7 +23,7 @@ public partial class MatchSetupView : HBoxContainer
 
     public required IMatchSetup Setup { get; init; }
 
-    /// <summary>Short text at the end of a seat, such as the ready mark in a lobby.</summary>
+    /// <summary>Short text under the name in a seat, such as the ready mark in a lobby.</summary>
     public Func<int, (string Text, Color Color)> SeatStatus { get; init; } = _ => ("", Colors.White);
 
     /// <summary>Free space under the seats.</summary>
@@ -56,8 +57,11 @@ public partial class MatchSetupView : HBoxContainer
     public void Refresh()
     {
         MatchSettings settings = Setup.Settings;
+        // Closed seats are only shown while the map has places left for them.
+        int free = Setup.Map.MaxPlayers - _rows.Count(row => Setup.KindOf(row.Seat) != SeatKind.Closed);
         foreach (SeatRow row in _rows)
         {
+            row.Visible = Setup.KindOf(row.Seat) != SeatKind.Closed || free-- > 0;
             row.Refresh();
         }
         _teams.Text = DescribeTeams();
@@ -127,6 +131,7 @@ public partial class SeatRow : PanelContainer
 {
     private Panel _swatch = null!;
     private TextureRect _symbol = null!;
+    private VBoxContainer _nameBox = null!;
     private Label _name = null!;
     private OptionButton _kind = null!;
     private TextureRect _emblem = null!;
@@ -135,6 +140,7 @@ public partial class SeatRow : PanelContainer
     private OptionButton _team = null!;
     private OptionButton _start = null!;
     private Label _status = null!;
+    private Button _kick = null!;
     private Control[] _choices = [];
     private IReadOnlyList<SeatKind> _kinds = [];
 
@@ -151,10 +157,22 @@ public partial class SeatRow : PanelContainer
         _swatch = row.Add(new Panel { CustomMinimumSize = new Vector2(48, 48) });
         _symbol = _swatch.Add(MenuUi.Icon("symbols/ring", 32));
         _symbol.Position = new Vector2(8, 8);
-        _name = row.Add(MenuUi.Label("").Wide(1.3f));
+        // The first column holds either a list of what the seat can be, or a name with a status under it.
+        HBoxContainer who = row.Add(new HBoxContainer { ClipContents = true }.Wide(1.3f));
+        who.CustomMinimumSize = new Vector2(0, 50);
+        _nameBox = who.Add(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }.Wide());
+        _nameBox.AddThemeConstantOverride("separation", -6);
+        _name = _nameBox.Add(MenuUi.Label(""));
         _name.ClipText = true;
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _kind = row.Add(MenuUi.Options([], -1, index => Setup.SetKind(Seat, _kinds[index])).Wide(1.3f));
+        _status = _nameBox.Add(MenuUi.Label("", MenuTheme.MutedLabel));
+        _status.AddThemeFontSizeOverride("font_size", 18);
+        _kind = who.Add(MenuUi.Options([], -1, index => Setup.SetKind(Seat, _kinds[index])).Wide());
+        _kick = who.Add(MenuUi.Button("", () => Setup.Kick(Seat)));
+        _kick.Icon = MenuUi.Art("icons/cancel");
+        _kick.TooltipText = Loc.T("menu.lobby.kick");
+        _kick.CustomMinimumSize = new Vector2(44, 44);
+        _kick.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 
         _emblem = row.Add(MenuUi.Icon("factions/halcyon", 48));
         _faction = row.Add(MenuUi.Options(factions.Select(faction => Loc.T($"faction.{faction.Id}.name")), 0,
@@ -167,20 +185,23 @@ public partial class SeatRow : PanelContainer
         _team.CustomMinimumSize = new Vector2(136, 48);
         _start = row.Add(MenuUi.Options([], -1, index => Setup.SetStart(Seat, index)));
         _start.CustomMinimumSize = new Vector2(124, 48);
-        _status = row.Add(MenuUi.Label(""));
         _choices = [_swatch, _emblem, _faction, _color, _team, _start];
+        foreach (Control choice in _choices)
+        {
+            choice.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        }
     }
 
     public void Refresh()
     {
-        Visible = Seat < Setup.Map.MaxPlayers;
         SeatSettings settings = Setup.Settings.Seats[Seat];
-        SeatKind kind = Setup.KindOf(Seat);
+        SeatKind? kind = Setup.KindOf(Seat);
         bool used = kind is not (SeatKind.Open or SeatKind.Closed);
 
         RefreshKind(kind);
-        _name.Text = kind == SeatKind.Human ? settings.Name : Loc.T(KindKey(kind));
-        _name.Visible = !_kind.Visible || kind == SeatKind.Human;
+        _name.Text = kind is null ? settings.Name : Loc.T(KindKey(kind.Value));
+        _nameBox.Visible = !_kind.Visible;
+        _kick.Visible = Setup.CanKick(Seat);
         _name.SelfModulate = used ? Colors.White : MenuTheme.Muted;
 
         foreach (Control choice in _choices)
@@ -210,11 +231,13 @@ public partial class SeatRow : PanelContainer
         _start.Selected = settings.StartPosition < _start.ItemCount ? settings.StartPosition : -1;
         _faction.Disabled = _color.Disabled = _team.Disabled = _start.Disabled = !used || !Setup.CanEditSeat(Seat);
 
-        (_status.Text, _status.SelfModulate) = Status(Seat);
+        (string status, Color color) = Status(Seat);
+        _status.Text = status;
+        _status.AddThemeColorOverride("font_color", color);
         _status.Visible = _status.Text.Length > 0;
     }
 
-    private void RefreshKind(SeatKind kind)
+    private void RefreshKind(SeatKind? kind)
     {
         IReadOnlyList<SeatKind> kinds = Setup.KindChoices(Seat);
         if (!kinds.SequenceEqual(_kinds))
@@ -227,14 +250,13 @@ public partial class SeatRow : PanelContainer
             }
         }
         _kind.Visible = kinds.Count > 0;
-        _kind.Selected = kinds.ToList().IndexOf(kind);
+        _kind.Selected = kind is null ? -1 : kinds.ToList().IndexOf(kind.Value);
     }
 
-    private static string KindKey(SeatKind kind) => kind switch
+    public static string KindKey(SeatKind kind) => kind switch
     {
         SeatKind.Open => "menu.seat.open",
         SeatKind.Closed => "menu.seat.closed",
-        SeatKind.Human => "menu.seat.human",
         SeatKind.AiEasy => "menu.seat.ai_easy",
         SeatKind.AiNormal => "menu.seat.ai_normal",
         _ => "menu.seat.ai_hard",
