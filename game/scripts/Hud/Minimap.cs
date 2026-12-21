@@ -14,7 +14,7 @@ internal partial class Minimap(Hud hud) : Control
 
     private static readonly Color[] TerrainColors =
     [
-        new("a8814f"), new("6b564a"), new("b9935c"), new("41332d"), new("a45fd8"), new("cf8dff"),
+        new("a8814f"), new("6b564a"), new("b9935c"), new("41332d"), new("a45fd8"), new("8ff0ea"),
     ];
 
     private readonly List<(Beacon Beacon, double Age)> _beacons = [];
