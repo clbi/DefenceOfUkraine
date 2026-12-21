@@ -51,7 +51,7 @@ internal partial class PlayerList(Hud hud) : PanelContainer
             }
             var name = new HBoxContainer { CustomMinimumSize = new Vector2(240, 0) };
             name.AddChild(HudStyle.PlayerChip(player.Color));
-            name.AddChild(HudStyle.Label(Hud.NameOf(player), 20, player.Seat == hud.Session.LocalSeat ? HudStyle.Accent : null));
+            name.AddChild(HudStyle.Label(hud.NameOf(player), 20, player.Seat == hud.Session.LocalSeat ? HudStyle.Accent : null));
             _grid.AddChild(name);
             _grid.AddChild(HudStyle.Label(Loc.T($"faction.{player.Faction.Id}.name")));
             _grid.AddChild(HudStyle.Label($"{player.Team + 1}"));

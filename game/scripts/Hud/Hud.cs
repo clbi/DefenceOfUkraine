@@ -159,9 +159,11 @@ public partial class Hud : CanvasLayer
     internal void ToggleMenu() => _menu.Toggle();
     internal void OpenBuildMenuFor(BuildingDef building) => _sidebar.Menu.OpenFor(building);
 
-    /// <summary>The name of a player. Seats of a mission may lack one and show their faction.</summary>
-    internal static string NameOf(Player player) =>
-        player.Name.Length > 0 ? player.Name : App.Loc.T($"faction.{player.Faction.Id}.name");
+    /// <summary>The name of a player. Without one, a mission shows the faction and other matches the seat.</summary>
+    internal string NameOf(Player player) =>
+        player.Name.Length > 0 ? player.Name
+        : Sim.Mission is not null ? App.Loc.T($"faction.{player.Faction.Id}.name")
+        : App.Loc.T("menu.setup.computer_name", player.Seat + 1);
 
     /// <summary>Pausing is free when no other person has to wait.</summary>
     internal bool IsOnlyHuman => World.Players.Count(player => player.IsActive && !player.IsAi) <= 1;
