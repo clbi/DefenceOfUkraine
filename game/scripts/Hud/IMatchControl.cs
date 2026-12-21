@@ -28,5 +28,8 @@ public interface IMatchControl
 
     /// <summary>Same as a right click on the map there.</summary>
     void OrderAt(Vector2 worldPixels);
+
+    /// <summary>Ends the session and shows the screen that comes after the match.</summary>
+    void Leave();
     void Play(string soundId, Vector2? worldPixels = null);
 }
