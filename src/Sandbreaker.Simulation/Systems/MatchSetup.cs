@@ -44,7 +44,8 @@ internal static class MatchSetup
                 Controller = settings.Controller,
                 Name = settings.Name,
                 FactionIndex = settings.Faction,
-                Team = settings.Team,
+                // Empty seats can own neutral buildings and are nobody's ally.
+                Team = settings.Controller == Controller.Empty ? -1 - seat : settings.Team,
                 Color = settings.Color,
                 Cash = settings.Credits >= 0 ? settings.Credits : sim.Settings.StartingCredits,
                 Vision = new byte[cells],

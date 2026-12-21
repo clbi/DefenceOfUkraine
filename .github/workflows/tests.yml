@@ -1,0 +1,19 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet test Sandbreaker.sln -c Release
+      - name: Four computer opponents, two runs compared step by step
+        run: dotnet run -c Release --project tools/Sandbreaker.Headless -- --map shattered-basin --minutes 20 --verify

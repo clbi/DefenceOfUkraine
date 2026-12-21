@@ -37,26 +37,15 @@ public class AiTests
         });
         Simulation sim = TestWorld.Create(map, settings);
         sim.World.Units.Clear();
+        sim.Movement.Rebuild();
         Array.Fill(sim.World.Players[0].Vision, explored ? Player.Explored : Player.Unexplored);
         return sim;
     }
 
-    private static Building Build(Simulation sim, int seat, string id, int x, int y)
-    {
-        BuildingDef def = sim.Data.Building(id);
-        var building = new Building
-        {
-            Id = sim.World.NextId++, TypeIndex = def.Index, Owner = seat, Health = def.Health, MaxHealth = def.Health, TileX = x, TileY = y,
-        };
-        building.Bind(sim.Data);
-        sim.World.Add(building);
-        sim.World.Players[seat].PowerProduced += def.PowerProduced;
-        sim.World.Players[seat].PowerUsed += def.PowerUsed;
-        return building;
-    }
+    private static Building Build(Simulation sim, int seat, string id, int x, int y) => sim.Building(seat, id, x, y);
 
     private static Unit Spawn(Simulation sim, int seat, string id, int x, int y) =>
-        sim.SpawnUnit(seat, sim.Data.Unit(id), sim.World.CellOf(x, y));
+        sim.SpawnUnit(seat, sim.Data.Unit(id), sim.World.CellOf(x, y))!;
 
     private static List<Unit> SpawnMany(Simulation sim, int seat, string id, int count, int x, int y) =>
         [.. Enumerable.Range(0, count).Select(_ => Spawn(sim, seat, id, x, y))];
