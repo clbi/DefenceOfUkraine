@@ -23,6 +23,9 @@ public sealed class Settings
 
     public string PlayerName { get; set; } = "";
     public string LastAddress { get; set; } = "";
+
+    /// <summary>Lets the player back into the last network match after a crash.</summary>
+    public ulong LastTicket { get; set; }
     public DisplayMode DisplayMode { get; set; } = DisplayMode.Windowed;
     public bool VSync { get; set; } = true;
 

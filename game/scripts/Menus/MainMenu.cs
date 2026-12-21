@@ -20,6 +20,8 @@ public partial class MainMenu : Control
         column.Add(new Control { CustomMinimumSize = new Vector2(0, 40) });
 
         Button first = AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
+        AddEntry("menu.main.multiplayer", () => App.App.Instance.Show(new MultiplayerScreen()));
+        AddEntry("menu.main.replays", () => App.App.Instance.Show(new ReplaysScreen()));
         AddEntry("menu.main.settings", () => App.App.Instance.Show(new SettingsScreen()));
         AddEntry("menu.main.quit", () => GetTree().Quit());
         first.GrabFocus();
