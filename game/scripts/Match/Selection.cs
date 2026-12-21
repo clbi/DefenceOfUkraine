@@ -146,5 +146,9 @@ public sealed class Selection(IMatchSession session, Sight sight, Motion motion)
     }
 
     /// <summary>About half the length of the vehicle or soldier in the picture.</summary>
-    public static float RadiusOf(UnitDef unit) => ArtLibrary.Instance.Units[unit.Id].Size.X * (unit.IsInfantry ? 0.33f : 0.42f);
+    public static float RadiusOf(UnitDef unit)
+    {
+        Sprite sprite = ArtLibrary.Instance.Units[unit.Id];
+        return sprite.Radius > 0 ? sprite.Radius : sprite.Size.X * sprite.Scale * (unit.IsInfantry ? 0.33f : 0.42f);
+    }
 }

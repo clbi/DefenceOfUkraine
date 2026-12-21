@@ -25,8 +25,7 @@ public partial class LightLayer : Node2D
         _sight = sight;
         _motion = motion;
         _particles = particles;
-        TextureFilter = TextureFilterEnum.Linear;
-        Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
+        SpriteBatch.Prepare(this, TextureFilterEnum.Linear);
     }
 
     private World World => _session.Simulation.World;
@@ -59,13 +58,13 @@ public partial class LightLayer : Node2D
         Vector2 position = _motion.PositionOf(shot);
         if (weapon.Effect == WeaponEffect.Convert)
         {
-            _batch.Add(_soft.Glow, 0, position, 0, new Color(0.3f, 0.9f, 0.3f, 0.35f), 0.5f);
+            _batch.Add(_soft.Glow, 0, position, 0, new Color(0.3f, 0.9f, 0.3f, 0.35f), 0.5f, light: true);
             return;
         }
         Vector2 way = new Vector2(shot.X - shot.PreviousX, shot.Y - shot.PreviousY).Normalized();
         float flicker = 0.85f + 0.15f * MathF.Sin(_time * 60 + shot.Id);
-        _batch.Add(_soft.Glow, 0, position - way * 6, 0, new Color(1, 0.6f, 0.25f, 0.5f * flicker), 0.45f);
-        _batch.Add(_soft.Glow, 0, position - way * 7, 0, new Color(1, 0.9f, 0.65f, 0.9f), 0.11f);
+        _batch.Add(_soft.Glow, 0, position - way * 6, 0, new Color(1, 0.6f, 0.25f, 0.5f * flicker), 0.45f, light: true);
+        _batch.Add(_soft.Glow, 0, position - way * 7, 0, new Color(1, 0.9f, 0.65f, 0.9f), 0.11f, light: true);
     }
 
     /// <summary>A slow pulse over the fields and a glint here and there.</summary>
@@ -85,7 +84,7 @@ public partial class LightLayer : Node2D
                 Color light = World.Terrain[cell] == Terrain.RichCrystal ? RichCrystalLight : CrystalLight;
                 Vector2 center = new Vector2(x + 0.5f, y + 0.5f) * TerrainView.TilePixels;
                 float pulse = 0.75f + 0.25f * MathF.Sin(_time * 1.3f + x * 0.7f + y * 0.45f);
-                _batch.Add(_soft.Glow, 0, center, 0, light with { A = 0.17f * pulse * (0.3f + 0.7f * share) }, 0.75f);
+                _batch.Add(_soft.Glow, 0, center, 0, light with { A = 0.17f * pulse * (0.3f + 0.7f * share) }, 0.75f, light: true);
 
                 // Each tile glints for a moment every few seconds, at its own time and place.
                 uint seed = (uint)cell * 2654435761u;
@@ -94,7 +93,7 @@ public partial class LightLayer : Node2D
                 {
                     Vector2 spot = center + new Vector2((seed >> 10 & 31) - 15.5f, (seed >> 16 & 31) - 15.5f) * 0.8f;
                     float strength = MathF.Sin(turn / 0.09f * MathF.PI) * (0.4f + 0.6f * share);
-                    _batch.Add(_soft.Glint, 0, spot, 0, new Color(1, 1, 1, strength), 1.1f);
+                    _batch.Add(_soft.Glint, 0, spot, 0, new Color(1, 1, 1, strength), 1.1f, light: true);
                 }
             }
         }

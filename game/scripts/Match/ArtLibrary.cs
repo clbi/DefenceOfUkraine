@@ -4,27 +4,58 @@ using Sandbreaker.Game.App;
 
 namespace Sandbreaker.Game.Match;
 
-/// <summary>A picture, or a sheet with frames from left to right, inside the shared atlas.</summary>
+/// <summary>
+/// A picture or a sheet of cells inside the shared atlas. Without <see cref="Directions"/> every
+/// cell is a frame and the picture is rotated. With it, each column is a drawn direction and
+/// each row a frame.
+/// </summary>
 public sealed class Sprite
 {
-    public required Vector2 Origin { get; init; }
+    /// <summary>All cells, row by row from the top. Empty when there is no display to draw on.</summary>
+    public required AtlasCell[] Cells { get; init; }
+
+    /// <summary>Size of one cell in picture pixels.</summary>
     public required Vector2 Size { get; init; }
     public int Frames { get; init; } = 1;
     public float Fps { get; init; }
     public bool Loop { get; init; }
 
-    /// <summary>Same picture with only the parts that take the player color.</summary>
+    /// <summary>Drawn directions, starting in the east and going clockwise, or 0.</summary>
+    public int Directions { get; init; }
+
+    /// <summary>World pixels per picture pixel.</summary>
+    public float Scale { get; init; } = 1;
+
+    /// <summary>From the middle of the cell to the point that stands on the ground, in picture pixels.</summary>
+    public Vector2 AnchorOffset { get; init; }
+
+    /// <summary>Same cells with only the parts that take the player color.</summary>
     public Sprite? Team { get; init; }
+
+    /// <summary>Same cells with the shadow on the ground.</summary>
+    public Sprite? Shadow { get; init; }
+
+    /// <summary>Same cells with only the lamps and engines that shine.</summary>
+    public Sprite? Glow { get; init; }
 
     /// <summary>A turret or radar dish on top of this sprite.</summary>
     public Sprite? Top { get; init; }
 
-    /// <summary>For a <see cref="Top"/>: its center relative to the center of the body.</summary>
+    /// <summary>For a <see cref="Top"/>: its place relative to the body, in world pixels.</summary>
     public Vector2 Pivot { get; init; }
+
+    /// <summary>For a <see cref="Top"/>: its place for each drawn direction of the body.</summary>
+    public IReadOnlyList<Vector2> Pivots { get; init; } = [];
     public float DegreesPerSecond { get; init; }
+
+    /// <summary>Half the length of the thing in the picture in world pixels, or 0 when unknown.</summary>
+    public float Radius { get; init; }
 
     /// <summary>For the Maw's bite: the frame where the unit is gone.</summary>
     public int SwallowFrame { get; init; }
+
+    /// <summary>How far the picture reaches above the point on the ground, in world pixels.</summary>
+    public float Height => Cells.Length == 0 ? 0 : (Cells[0].Size.Y / 2 - Cells[0].Offset.Y + AnchorOffset.Y) * Scale;
 
     public float Duration => Fps > 0 ? Frames / Fps : 0;
 
@@ -34,6 +65,13 @@ public sealed class Sprite
         int frame = (int)(seconds * Fps);
         return Loop ? frame % Frames : Math.Min(frame, Frames - 1);
     }
+
+    /// <summary>The drawn direction closest to an angle in radians.</summary>
+    public int DirectionOf(float angle) => Mathf.PosMod(Mathf.RoundToInt(angle / MathF.Tau * Directions), Directions);
+
+    /// <summary>Place of this sprite on a body that faces an angle.</summary>
+    public Vector2 PivotOn(Sprite body, float angle) =>
+        body.Directions > 0 && Pivots.Count == body.Directions ? Pivots[body.DirectionOf(angle)] : Pivot.Rotated(angle);
 }
 
 /// <summary>How a weapon looks. Each part may be missing.</summary>
@@ -48,20 +86,20 @@ public sealed record CursorLook(Texture2D Image, Vector2 Hotspot);
 public sealed class ArtLibrary
 {
     private const string Folder = "res://assets/art/";
-    private const int AtlasWidth = 2048;
-    private const int AtlasHeight = 2048;
     private static ArtLibrary? _instance;
 
-    private readonly Image _atlasImage = Image.CreateEmpty(AtlasWidth, AtlasHeight, false, Image.Format.Rgba8);
-    private Vector2I _pen;
-    private int _shelfHeight;
+    private readonly AtlasPacker _packer = new();
 
     public static ArtLibrary Instance => _instance ??= new ArtLibrary();
 
+    /// <summary>All sprites in one texture, with the color already multiplied by the alpha.</summary>
     public Texture2D Atlas { get; }
 
-    /// <summary>A small white area for plain rectangles.</summary>
-    public Sprite White { get; }
+    /// <summary>How sprites are scaled: sharp pixels, or smooth for art drawn at a higher density.</summary>
+    public CanvasItem.TextureFilterEnum Filter { get; }
+
+    /// <summary>A place in the atlas that is white, for plain rectangles.</summary>
+    public Vector2 White { get; }
     public SoftSprites Soft { get; }
     public IReadOnlyDictionary<string, Sprite> Units { get; }
     public IReadOnlyDictionary<string, Sprite> Buildings { get; }
@@ -80,11 +118,11 @@ public sealed class ArtLibrary
         using JsonDocument document = JsonDocument.Parse(GameContent.ReadText(Folder + "art_manifest.json"));
         JsonElement root = document.RootElement;
 
-        Image white = Image.CreateEmpty(4, 4, false, Image.Format.Rgba8);
+        Image white = Image.CreateEmpty(8, 8, false, Image.Format.Rgba8);
         white.Fill(Colors.White);
-        White = new Sprite { Origin = Pack(white) + new Vector2(1, 1), Size = new Vector2(2, 2) };
+        AtlasCell whiteCell = _packer.Add(white, white.GetSize())[0];
 
-        Soft = new SoftSprites(Pack);
+        Soft = new SoftSprites(_packer);
         Units = LoadAll(root.GetProperty("units"));
         Buildings = LoadAll(root.GetProperty("buildings"));
         Effects = LoadAll(root.GetProperty("effects"));
@@ -116,7 +154,10 @@ public sealed class ArtLibrary
             entry => new WeaponLook(
                 EffectNamed(entry.Value, "projectile"), EffectNamed(entry.Value, "muzzle"), EffectNamed(entry.Value, "impact")));
 
-        Atlas = ImageTexture.CreateFromImage(_atlasImage);
+        Filter = root.TryGetProperty("filter", out JsonElement filter) && filter.GetString() == "linear"
+            ? CanvasItem.TextureFilterEnum.LinearWithMipmaps : CanvasItem.TextureFilterEnum.Nearest;
+        Atlas = _packer.Build(Filter != CanvasItem.TextureFilterEnum.Nearest);
+        White = whiteCell.Origin + whiteCell.Size / 2;
     }
 
     public Color PlayerColor(int color) => PlayerColors[color % PlayerColors.Count];
@@ -132,72 +173,70 @@ public sealed class ArtLibrary
 
     private Sprite LoadSprite(JsonElement entry)
     {
-        Image image = LoadImage(entry.GetProperty("image").GetString()!);
         Vector2 size = Vector(entry, "frameSize");
+        int directions = (int)Number(entry, "directions");
+        float scale = Number(entry, "scale", 1);
+        Vector2 anchor = entry.TryGetProperty("anchor", out _) ? Vector(entry, "anchor") - size / 2 : Vector2.Zero;
         JsonElement top = default;
         bool hasTop = entry.TryGetProperty("turret", out top) || entry.TryGetProperty("spinner", out top);
+        AtlasCell[] cells = LoadCells(entry.GetProperty("image").GetString()!, size);
+        int frames = Math.Max(1, cells.Length / Math.Max(1, directions));
         return new Sprite
         {
-            Origin = Pack(image),
+            Cells = cells,
             Size = size,
-            Frames = Math.Max(1, image.GetWidth() / (int)size.X),
+            Frames = frames,
             Fps = Number(entry, "fps"),
             Loop = entry.TryGetProperty("loop", out JsonElement loop) && loop.GetBoolean(),
-            Team = entry.TryGetProperty("team", out JsonElement team)
-                ? new Sprite { Origin = Pack(LoadImage(team.GetString()!)), Size = size } : null,
+            Directions = directions,
+            Scale = scale,
+            AnchorOffset = anchor,
+            Team = Layer("team"),
+            Shadow = Layer("shadow"),
+            Glow = Layer("glow"),
             Top = hasTop ? LoadSprite(top) : null,
             Pivot = Vector(entry, "pivot"),
+            Pivots = entry.TryGetProperty("pivots", out JsonElement pivots)
+                ? [.. pivots.EnumerateArray().Select(pair => new Vector2(pair[0].GetSingle(), pair[1].GetSingle()))] : [],
             DegreesPerSecond = Number(entry, "degreesPerSecond"),
+            Radius = Number(entry, "radius"),
             SwallowFrame = (int)Number(entry, "swallowFrame"),
         };
+
+        Sprite? Layer(string name) => entry.TryGetProperty(name, out JsonElement path)
+            ? new Sprite
+            {
+                Cells = LoadCells(path.GetString()!, size), Size = size, Frames = frames,
+                Directions = directions, Scale = scale, AnchorOffset = anchor,
+            }
+            : null;
     }
 
     private Sprite LoadPicture(string path)
     {
-        Image image = LoadImage(path);
-        return new Sprite { Origin = Pack(image), Size = image.GetSize() };
+        Vector2 size = ResourceLoader.Load<Texture2D>(Folder + path).GetSize();
+        return new Sprite { Cells = LoadCells(path, size), Size = size };
     }
 
-    private static Image LoadImage(string path)
+    private AtlasCell[] LoadCells(string path, Vector2 size)
     {
         // Without a display there are no textures to read back. Nothing is drawn then either.
         Image? image = ResourceLoader.Load<Texture2D>(Folder + path).GetImage();
         if (image is null || image.IsEmpty())
         {
-            return Image.CreateEmpty(1, 1, false, Image.Format.Rgba8);
+            return [];
         }
         if (image.IsCompressed())
         {
             image.Decompress();
         }
         image.Convert(Image.Format.Rgba8);
-        return image;
-    }
-
-    /// <summary>Copies a picture to the next free place in the atlas.</summary>
-    private Vector2 Pack(Image image)
-    {
-        const int gap = 2;
-        Vector2I size = image.GetSize();
-        if (_pen.X + size.X > AtlasWidth)
-        {
-            _pen = new Vector2I(0, _pen.Y + _shelfHeight + gap);
-            _shelfHeight = 0;
-        }
-        Vector2I place = _pen;
-        if (place.Y + size.Y > AtlasHeight || size.X > AtlasWidth)
-        {
-            throw new InvalidDataException("The art does not fit in the atlas. Raise the size in ArtLibrary.");
-        }
-        _atlasImage.BlitRect(image, new Rect2I(Vector2I.Zero, size), place);
-        _pen.X += size.X + gap;
-        _shelfHeight = Math.Max(_shelfHeight, size.Y);
-        return place;
+        return _packer.Add(image, (Vector2I)size);
     }
 
     private static Vector2 Vector(JsonElement entry, string name) =>
         entry.TryGetProperty(name, out JsonElement pair) ? new Vector2(pair[0].GetSingle(), pair[1].GetSingle()) : Vector2.Zero;
 
-    private static float Number(JsonElement entry, string name) =>
-        entry.TryGetProperty(name, out JsonElement number) ? number.GetSingle() : 0;
+    private static float Number(JsonElement entry, string name, float missing = 0) =>
+        entry.TryGetProperty(name, out JsonElement number) ? number.GetSingle() : missing;
 }
