@@ -1,10 +1,8 @@
+using Sandbreaker.Net;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Game.Menus;
-
-/// <summary>Who can sit in a seat. Open waits for a person to join; Closed stays empty.</summary>
-public enum SeatKind { Open, Closed, Human, AiEasy, AiNormal, AiHard }
 
 /// <summary>
 /// The match that is being set up, as <see cref="MatchSetupView"/> shows it. A skirmish and a
@@ -24,11 +22,15 @@ public interface IMatchSetup
 
     /// <summary>True when the local player may change faction, color, team and start of a seat.</summary>
     bool CanEditSeat(int seat);
-    SeatKind KindOf(int seat);
+
+    /// <summary>What the seat holds, or null when a human has it.</summary>
+    SeatKind? KindOf(int seat);
 
     /// <summary>What the local player may put in a seat. Empty when they have no say.</summary>
     IReadOnlyList<SeatKind> KindChoices(int seat);
 
+    bool CanKick(int seat);
+    void Kick(int seat);
     void SetKind(int seat, SeatKind kind);
     void SetFaction(int seat, int faction);
     void SetColor(int seat, int color);

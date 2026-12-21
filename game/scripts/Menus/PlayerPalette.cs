@@ -7,7 +7,10 @@ namespace Sandbreaker.Game.Menus;
 /// <summary>Colors and symbols of the players, read from the art manifest.</summary>
 public static class PlayerPalette
 {
-    public sealed record Entry(string Id, Color Color, Texture2D Symbol);
+    public sealed record Entry(string Id, Color Color, string SymbolId)
+    {
+        public Texture2D Symbol { get; } = MenuUi.Art($"symbols/{SymbolId}");
+    }
 
     private static IReadOnlyList<Entry>? _entries;
 
@@ -20,7 +23,7 @@ public static class PlayerPalette
             .Select(player => new Entry(
                 player.GetProperty("id").GetString()!,
                 new Color(player.GetProperty("color").GetString()!),
-                MenuUi.Art($"symbols/{player.GetProperty("symbol").GetString()}")))
+                player.GetProperty("symbol").GetString()!))
             .ToList();
     }
 }

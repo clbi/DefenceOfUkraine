@@ -21,6 +21,8 @@ public partial class MainMenu : Control
 
         Button first = AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()));
         AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
+        AddEntry("menu.main.multiplayer", () => App.App.Instance.Show(new MultiplayerScreen()));
+        AddEntry("menu.main.replays", () => App.App.Instance.Show(new ReplaysScreen()));
         AddEntry("menu.main.settings", () => App.App.Instance.Show(new SettingsScreen()));
         AddEntry("menu.main.quit", () => GetTree().Quit());
         first.GrabFocus();
