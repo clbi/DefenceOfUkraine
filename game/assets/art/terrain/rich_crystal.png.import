@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnptk1luntfpi"
-path="res://.godot/imported/rich_crystal_high.png-fd2131420e8768ec954c7f11aba188a7.ctex"
+uid="uid://t4xsx7bpyg0r"
+path="res://.godot/imported/rich_crystal.png-1af8e78475ef9d1aba1cefe6404f2f97.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/terrain/rich_crystal_high.png"
-dest_files=["res://.godot/imported/rich_crystal_high.png-fd2131420e8768ec954c7f11aba188a7.ctex"]
+source_file="res://assets/art/terrain/rich_crystal.png"
+dest_files=["res://.godot/imported/rich_crystal.png-1af8e78475ef9d1aba1cefe6404f2f97.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

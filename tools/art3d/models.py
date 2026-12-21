@@ -118,7 +118,7 @@ def harvester_body():
         box(-0.20, s * 0.305, 0.30, 0.60, 0.02, 0.13, "team", 0.006)
         tube((-0.62, s * 0.20, 0.45), (-0.72, s * 0.20, 0.62), 0.03, "rust")
     prism([(0.22, 0.16), (0.24, 0.50), (0.40, 0.50), (0.52, 0.30), (0.54, 0.16)], -0.21, 0.21, "team", 0.02, axis="y")
-    prism([(0.425, 0.475), (0.52, 0.315), (0.535, 0.33), (0.44, 0.495)], -0.16, 0.16, "cyan", 0, axis="y")
+    prism([(0.425, 0.475), (0.52, 0.315), (0.535, 0.33), (0.44, 0.495)], -0.16, 0.16, "glass", 0, axis="y")
     for s in (-1, 1):  # Arms and the toothed intake drum
         tube((0.42, s * 0.29, 0.26), (0.72, s * 0.36, 0.13), 0.035, "hazard")
     tube((0.74, -0.42, 0.12), (0.74, 0.42, 0.12), 0.095, "dark", sides=16)
@@ -161,7 +161,7 @@ def rocket_truck_body():
             _wheel(x, y, 0.11, 0.10)
     box(-0.04, 0, 0.12, 0.90, 0.34, 0.08, "dark")
     prism([(0.16, 0.16), (0.17, 0.42), (0.36, 0.42), (0.47, 0.28), (0.50, 0.14)], -0.23, 0.23, "hull", 0.02, axis="y")
-    prism([(0.385, 0.405), (0.465, 0.295), (0.48, 0.31), (0.40, 0.425)], -0.18, 0.18, "cyan", 0, axis="y")
+    prism([(0.385, 0.405), (0.465, 0.295), (0.48, 0.31), (0.40, 0.425)], -0.18, 0.18, "glass", 0, axis="y")
     box(0.265, 0, 0.415, 0.15, 0.36, 0.022, "team", 0.008)
     for s in (-1, 1):
         box(-0.20, s * 0.24, 0.215, 0.50, 0.15, 0.03, "hull", 0.01)
@@ -286,15 +286,17 @@ def _pad(w, h):
         c, s = math.cos(t), math.sin(t)
         k = 1 - rnd.uniform(0, 0.05)
         points.append((math.copysign(abs(c) ** 0.55, c) * a * k, math.copysign(abs(s) ** 0.55, s) * b * k))
-    prism(points, -0.02, 0.05, "concrete", 0.02)
+    slab = prism(points, -0.02, 0.05, material(f"pad_{w}x{h}", "#57544f", metallic=0.0, rough=0.9, wear=0.3, panels=1, rust=0.15,
+                                        fade=(w / 2 - 0.10, h / 2 - 0.10, 0.60, 3.4)), 0.02)
+    slab.visible_shadow = False
     for _ in range(int(w * h * 2.2)):  # Loose stones along the rim
         x, y = rnd.choice(points)
-        ball(x * rnd.uniform(0.96, 1.04), y * rnd.uniform(0.96, 1.04), 0.01, rnd.uniform(0.02, 0.05), "concrete", 0.6, 7)
+        ball(x * rnd.uniform(0.86, 1.0), y * rnd.uniform(0.86, 1.0), 0.01, rnd.uniform(0.02, 0.05), "concrete", 0.6, 7)
 
 
 def _windows(x0, x1, y, z, n, mat="lamp"):
     for i in range(n):
-        box(x0 + (x1 - x0) * i / max(1, n - 1), y, z, 0.05, 0.015, 0.045, mat, 0)
+        box(x0 + (x1 - x0) * i / max(1, n - 1), y - 0.01, z, 0.05, 0.10, 0.045, mat, 0)
 
 
 def _hall(x, y, z, sx, sy, h, mat="plate", top=0.80, power=0.42):
@@ -427,7 +429,7 @@ def wall_run(n):
         box(x, -0.17, 0.30, 0.10, 0.02, 0.03, "cyan", 0)
 
 
-def crystal_cluster(seed):
+def crystal_cluster(seed, rich=False, size=1.0):
     """Tall, broken Solite growth."""
     rnd = random.Random(seed)
     solid = material("solite", "#7a35d0", metallic=0.35, rough=0.22, wear=0.0, dirt=0.6)
@@ -438,16 +440,16 @@ def crystal_cluster(seed):
     link(geo.outputs["Position"], split.inputs[0])
     link(split.outputs[2], fade.inputs[0])
     stops = fade.color_ramp.elements
-    stops[0].position, stops[0].color = 0.0, (0.05, 0.01, 0.13, 1)
-    stops[1].position, stops[1].color = 0.75, (0.90, 0.62, 1.0, 1)
-    stops.new(0.32).color = (0.34, 0.07, 0.80, 1)
+    stops[0].position, stops[0].color = 0.0, (0.01, 0.05, 0.10, 1) if rich else (0.05, 0.01, 0.13, 1)
+    stops[1].position, stops[1].color = 0.75, (0.66, 1.0, 0.96, 1) if rich else (0.90, 0.62, 1.0, 1)
+    stops.new(0.32).color = (0.02, 0.46, 0.56, 1) if rich else (0.34, 0.07, 0.80, 1)
     link(fade.outputs[0], lit.inputs["Base Color"])
     link(fade.outputs[0], lit.inputs["Emission Color"])
     lit.inputs["Emission Strength"].default_value = 0.12
     for i in range(rnd.randint(5, 7)):
         a, d = rnd.uniform(0, 6.28), rnd.uniform(0, 0.26) * (0.4 if i < 2 else 1)
         x, y = d * math.cos(a), d * math.sin(a)
-        h = rnd.uniform(0.42, 0.72) if i < 2 else rnd.uniform(0.14, 0.40)
+        h = size * (rnd.uniform(0.42, 0.72) if i < 2 else rnd.uniform(0.14, 0.40))
         lean = d * 1.9
         r = h * rnd.uniform(0.19, 0.27)
         obj = lathe(x, y, [(r * 0.8, -0.03), (r, h * 0.55), (0.003, h)], solid, rnd.choice((5, 6)), smooth=False)
@@ -550,7 +552,7 @@ def armored_car_body():
         box(-0.16, s * 0.225, 0.285, 0.30, 0.06, 0.02, "team", 0.006)
         box(0.43, s * 0.12, 0.17, 0.04, 0.05, 0.035, "lamp", 0.005)
         tube((-0.40, s * 0.13, 0.30), (-0.49, s * 0.13, 0.33), 0.024, "rust", sides=10)
-    prism([(0.17, 0.315), (0.30, 0.255), (0.31, 0.265), (0.18, 0.328)], -0.13, 0.13, "cyan", 0, axis="y")
+    prism([(0.17, 0.315), (0.30, 0.255), (0.31, 0.265), (0.18, 0.328)], -0.13, 0.13, "glass", 0, axis="y")
     box(-0.33, 0, 0.325, 0.16, 0.28, 0.035, "black", 0.008)
 
 
@@ -608,7 +610,7 @@ def base_crawler_body():
             box(-0.62 + i * 0.175, s * 0.575, 0.285, 0.08, 0.012, 0.045, "hazard" if i % 2 else "black", 0)
     prism([(-0.86, 0.20), (-0.82, 0.62), (0.34, 0.62), (0.42, 0.50), (0.42, 0.14)], -0.40, 0.40, "hull", 0.025, axis="y")
     prism([(0.40, 0.18), (0.40, 0.56), (0.62, 0.56), (0.84, 0.32), (0.84, 0.18)], -0.33, 0.33, "team", 0.025, axis="y")
-    prism([(0.655, 0.535), (0.80, 0.375), (0.815, 0.39), (0.67, 0.555)], -0.26, 0.26, "cyan", 0, axis="y")
+    prism([(0.655, 0.535), (0.80, 0.375), (0.815, 0.39), (0.67, 0.555)], -0.26, 0.26, "glass", 0, axis="y")
     for s in (-1, 1):  # Folded wall panels
         box(-0.40, s * 0.21, 0.615, 0.74, 0.34, 0.05, "plate", 0.012)
         box(-0.56, s * 0.21, 0.66, 0.28, 0.24, 0.02, "team", 0.008)
@@ -626,7 +628,7 @@ def skylift_body():
     """Twin-boom heavy lifter with four tilting fans. Drawn at ground level; the game raises it."""
     prism([(-0.56, -0.13), (0.42, -0.15), (0.66, -0.06), (0.66, 0.06), (0.42, 0.15), (-0.56, 0.13)], 0.10, 0.30, "hull", 0.03,
           top=0.85)
-    prism([(0.40, 0.29), (0.60, 0.19), (0.615, 0.205), (0.42, 0.31)], -0.09, 0.09, "cyan", 0, axis="y")
+    prism([(0.40, 0.29), (0.60, 0.19), (0.615, 0.205), (0.42, 0.31)], -0.09, 0.09, "glass", 0, axis="y")
     box(-0.08, 0, 0.29, 0.52, 0.18, 0.04, "team", 0.012)
     box(-0.44, 0, 0.29, 0.14, 0.16, 0.05, "black", 0.01)
     for x in (-0.36, 0.34):
@@ -836,8 +838,12 @@ def repair_pad():
     for k in range(8):  # Broken team-colored ring
         a = math.radians(k * 45)
         box(1.03 * math.cos(a), 1.03 * math.sin(a), 0.09, 0.10, 0.52, 0.025, "team", 0.006, rot=(0, 0, k * 45))
-    for sx, sy in ((1.05, 0.28), (0.28, 1.05)):
-        box(0, 0, 0.10, sx * 0.72, sy * 0.72, 0.012, "lamp", 0)
+    lathe(0, 0, [(0.42, 0), (0.42, 0.012)], "dark", 40, z=0.10)
+    for sx, sy in ((0.62, 0.17), (0.17, 0.62)):
+        box(0, 0, 0.11, sx, sy, 0.012 + sx * 0.01, "bone", 0)
+    for k in range(12):
+        a = math.radians(k * 30)
+        ball(0.47 * math.cos(a), 0.47 * math.sin(a), 0.11, 0.018, "lamp", 0.6, 8)
     _vents(0, 0.62, 0.10, 0.6, 0.18, 7)
     _vents(0, -0.62, 0.10, 0.6, 0.18, 7)
     for sx in (-1, 1):
@@ -915,7 +921,7 @@ def spaceport():
             tube((-0.56, s * 0.11, 0.17), (-0.36, s * 0.11, 0.17), 0.085, "black", sides=16)
             tube((-0.57, s * 0.11, 0.17), (-0.555, s * 0.11, 0.17), 0.065, "furnace", sides=16)
             box(-0.40, s * 0.13, 0.26, 0.20, 0.02, 0.20, "dark", 0.006, top=(0.5, 1))
-        prism([(0.20, 0.30), (0.38, 0.22), (0.395, 0.235), (0.22, 0.32)], -0.08, 0.08, "cyan", 0, axis="y")
+        prism([(0.20, 0.30), (0.38, 0.22), (0.395, 0.235), (0.22, 0.32)], -0.08, 0.08, "glass", 0, axis="y")
     # Control tower and freight
     lathe(1.10, -0.94, [(0.32, 0), (0.24, 0.12), (0.17, 0.92), (0.34, 1.06), (0.34, 1.22), (0.26, 1.29)], "hull", 10, z=0.04,
           smooth=False)
@@ -1022,6 +1028,113 @@ def scaffold():
     box(0.24, -0.22, 0, 0.16, 0.16, 0.24, "plate", 0.012)
 
 
+def crystal_field(seed, level, rich=False):
+    """Crystals on one map tile. level: 1 nearly mined out, 3 full.
+
+    The growths are spread over the whole tile, so that a field does not show the rows of the map."""
+    rnd = random.Random(seed * 10 + level)
+    size = {1: 0.55, 2: 0.78, 3: 1.0}[level]
+    across = [-0.27, 0.0, 0.27]
+    rnd.shuffle(across)
+    for i in range(level):
+        y = (i - (level - 1) / 2) * 0.34 + 0.06 + rnd.uniform(-0.14, 0.14)
+        with group((across[i] + rnd.uniform(-0.08, 0.08), y, 0)):
+            crystal_cluster(seed * 31 + i * 7 + level, rich, size * rnd.choice((0.62, 0.85, 1.1)))
+
+
+# The Maw ------------------------------------------------------------------------
+
+SAND = "#8f6f4c"
+
+
+def _surface(height, half, fade, n=72, name="maw_sand"):
+    """Sand formed by height(x, y), melting into the ground at its edge."""
+    verts = [((i / n * 2 - 1) * half, (j / n * 2 - 1) * half) for j in range(n + 1) for i in range(n + 1)]
+    verts = [(x, y, height(x, y)) for x, y in verts]
+    faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i)
+             for j in range(n) for i in range(n)]
+    return _mesh(verts, faces, material(name, SAND, metallic=0.0, rough=0.95, wear=0.0, dirt=0.5, rust=0.0, fade=fade), 0, True)
+
+
+def maw_ripple(t):
+    """The animal just below the sand, heading east. t: 0 to 1, loops."""
+    def height(x, y):
+        head = 0.34 * math.exp(-((x - 0.35) / 0.34) ** 2 - (y / 0.27) ** 2)
+        wake = 0.0
+        if x < 0.4:
+            wide = 0.16 + 0.42 * (0.4 - x)
+            roll = 0.5 + 0.5 * math.sin((x * 1.6 + t) * 2 * math.pi)
+            wake = 0.13 * math.exp(-((abs(y) - wide) / 0.13) ** 2) * max(0, 1 - (0.4 - x) / 1.5) * (0.6 + 0.4 * roll)
+            wake -= 0.05 * math.exp(-(y / 0.2) ** 2) * min(1, max(0, 0.1 - x) * 3) * max(0, 1 - (0.4 - x) / 1.5)
+        return head + wake
+
+    _surface(height, 1.3, (1.25, 1.0, 0.25, 2.2))
+    for k in range(4):  # Back plates cut through the surface
+        x = 0.46 - k * 0.17
+        z = height(x, 0) - 0.07 + 0.025 * math.sin((t + k * 0.25) * 2 * math.pi)
+        prism([(-0.11, 0), (-0.13, 0.13), (0.07, 0.08), (0.10, 0)], -0.04, 0.04, "chitin", 0.01, axis="y", loc=(x, 0, z))
+
+
+def _crater(radius, depth):
+    def height(x, y):
+        d = math.hypot(x, y)
+        d += 0.05 * math.sin(5 * math.atan2(y, x) + 1) * radius
+        d = max(0.0, d)
+        if d < radius:
+            return -depth * (1 - (d / radius) ** 2.2) + 0.10 * (d / radius) ** 6
+        return 0.10 * math.exp(-((d - radius) / 0.16) ** 2)
+    edge = (radius + 0.42)
+    _surface(height, 1.55, (edge, edge, 0.62, 2.0), 90, f"maw_sand_{radius:.2f}")
+
+
+def maw_warning(t):
+    """The ground caves in under the target. t: 0 to 1."""
+    _crater(0.25 + 0.75 * t, 0.10 + 0.50 * t)
+    rnd = random.Random(5)
+    for k in range(26):
+        a, d = rnd.uniform(0, 6.28) + t * 1.4, (0.25 + 0.75 * t) * ((rnd.random() + 1 - t) % 1) * 0.95
+        ball(d * math.cos(a), d * math.sin(a), -0.05 - (0.4 * t) * (1 - d), rnd.uniform(0.02, 0.05), "rust", 0.7, 6)
+
+
+MAW_BITE = [(-0.55, 0.35), (-0.25, 0.75), (0.0, 1.0), (0.12, 1.0), (0.16, 0.92), (0.18, 0.55), (0.20, 0.20), (0.18, 0.0),
+            (0.05, 0.0), (-0.18, 0.02), (-0.45, 0.05), (-0.9, 0.05)]
+
+
+def maw_bite(frame):
+    """Six hooked jaws around a throat full of teeth."""
+    lift, opening = MAW_BITE[frame]
+    sink = max(0, frame - 8) / 3
+    _crater(1.0 - 0.45 * sink, 1.45 - 1.25 * sink)
+    if frame == len(MAW_BITE) - 1:
+        return
+    with group((0, 0, lift)):
+        lathe(0, 0, [(0.62, -0.75), (0.72, -0.35), (0.66, -0.12), (0.52, -0.16), (0.34, -0.45), (0.12, -0.85)], "chitin", 36)
+        lathe(0, 0, [(0.50, -0.17), (0.33, -0.45), (0.10, -0.84)], "flesh", 36)
+        for ring, (r, z) in enumerate(((0.50, -0.17), (0.38, -0.36))):
+            for k in range(18):
+                a = math.radians(k * 20 + ring * 10)
+                tube((r * math.cos(a), r * math.sin(a), z), (r * 0.72 * math.cos(a), r * 0.72 * math.sin(a), z + 0.10), 0.028, "bone",
+                     0.003, sides=6)
+        for k in range(6):
+            with group((0, 0, 0), (0, 0, k * 60 + 30)):
+                points, spread = [], 0.30 + 0.62 * opening
+                for i in range(7):  # Curved hook from the rim up over the mouth
+                    s = i / 6
+                    x = 0.64 + math.sin(s * 2.6) * 0.42 * spread - s * s * (0.66 - 0.34 * opening)
+                    z = -0.22 + 1.0 * s ** 0.9 * (0.72 + 0.28 * opening)
+                    points.append((x, 0, z))
+                for i in range(6):
+                    r0, r1 = 0.155 * (1 - i / 6.6), 0.155 * (1 - (i + 1) / 6.6)
+                    tube(points[i], points[i + 1], r0 * 1.12, "chitin", r1, sides=12)
+                    if 0 < i < 5:
+                        x, _, z = points[i]
+                        for side in (-1, 1):
+                            tube((x, side * r0 * 0.7, z), (x - 0.15, side * r0 * 0.9, z + 0.02), 0.026, "bone", 0.003, sides=6)
+                x, _, z = points[-1]
+                tube(points[-2], (x - 0.10, 0, z + 0.03), 0.05, "bone", 0.003, sides=8)
+                ball(points[1][0] + 0.13, 0, points[1][2] + 0.04, 0.035, "furnace", sides=8)
+
+
 # id -> (body, turret or None, pivot x in tiles)
 VEHICLES = {
     "scout": (scout_body, scout_turret, -0.07),
@@ -1054,3 +1167,46 @@ BUILDINGS = {
     "spaceport": (spaceport, None, (3, 3)),
     "palace": (palace, None, (3, 3)),
 }
+
+
+# Projectiles, pointing east ------------------------------------------------------
+
+def rocket():
+    tube((-0.12, 0, 0.1), (0.09, 0, 0.1), 0.030, "steel", sides=12)
+    tube((0.09, 0, 0.1), (0.17, 0, 0.1), 0.030, "warhead", 0.004, sides=12)
+    for k in range(4):
+        a = math.radians(k * 90 + 45)
+        box(-0.10, 0.045 * math.cos(a), 0.1 + 0.045 * math.sin(a) - 0.02, 0.07, 0.05, 0.012, "dark", 0, rot=(k * 90 + 45, 0, 0))
+    tube((-0.13, 0, 0.1), (-0.20, 0, 0.1), 0.024, "furnace", 0.003, sides=10)
+
+
+def shell():
+    tube((-0.09, 0, 0.1), (0.03, 0, 0.1), 0.034, "furnace", sides=12)
+    tube((0.03, 0, 0.1), (0.12, 0, 0.1), 0.034, "lamp", 0.006, sides=12)
+
+
+def heavy_shell():
+    tube((-0.12, 0, 0.1), (0.04, 0, 0.1), 0.062, "black", sides=16)
+    tube((0.04, 0, 0.1), (0.16, 0, 0.1), 0.062, "rust", 0.010, sides=16)
+    tube((-0.08, 0, 0.1), (-0.04, 0, 0.1), 0.068, "furnace", sides=16)
+
+
+def hammerfall_missile():
+    tube((-0.42, 0, 0.2), (0.36, 0, 0.2), 0.125, "hull", sides=24)
+    tube((0.36, 0, 0.2), (0.66, 0, 0.2), 0.125, "warhead", 0.012, sides=24)
+    for x in (-0.30, 0.22):
+        tube((x, 0, 0.2), (x + 0.08, 0, 0.2), 0.133, "hazard", sides=24)
+    for k in range(4):
+        a = math.radians(k * 90 + 45)
+        prism([(-0.52, 0.10), (-0.56, 0.32), (-0.42, 0.32), (-0.20, 0.10)], -0.012, 0.012, "dark", 0.004, axis="y",
+              loc=(0, 0, 0.2), rot=(k * 90 + 45, 0, 0))
+    tube((-0.42, 0, 0.2), (-0.50, 0, 0.2), 0.09, "black", 0.12, sides=20)
+    tube((-0.50, 0, 0.2), (-0.72, 0, 0.2), 0.08, "furnace", 0.01, sides=16)
+
+
+def slab_stack():
+    """Build-menu picture for the foundation slab."""
+    for x in (-0.36, 0.36):
+        for y in (-0.36, 0.36):
+            box(x, y, 0, 0.66, 0.66, 0.09, "concrete", 0.03, rot=(0, 0, 4 * x * y))
+    box(0.05, 0.02, 0.10, 0.66, 0.66, 0.09, "concrete", 0.03, rot=(0, 0, 14))

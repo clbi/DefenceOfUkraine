@@ -28,20 +28,160 @@
       "kind": "vehicle",
       "image": "units/scout.png",
       "team": "units/scout_team.png",
+      "glow": "units/scout_glow.png",
+      "shadow": "units/scout_shadow.png",
       "frameSize": [
-        32,
-        32
+        76,
+        81
       ],
+      "anchor": [
+        32.0,
+        45.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 14,
       "turret": {
         "image": "units/scout_turret.png",
-        "team": "units/scout_turret_team.png",
         "frameSize": [
-          32,
-          32
+          42,
+          44
         ],
-        "pivot": [
-          -1,
-          0
+        "anchor": [
+          21.0,
+          43.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -2.24,
+            -0.0
+          ],
+          [
+            -2.2,
+            -0.44
+          ],
+          [
+            -2.07,
+            -0.86
+          ],
+          [
+            -1.86,
+            -1.24
+          ],
+          [
+            -1.58,
+            -1.58
+          ],
+          [
+            -1.24,
+            -1.86
+          ],
+          [
+            -0.86,
+            -2.07
+          ],
+          [
+            -0.44,
+            -2.2
+          ],
+          [
+            -0.0,
+            -2.24
+          ],
+          [
+            0.44,
+            -2.2
+          ],
+          [
+            0.86,
+            -2.07
+          ],
+          [
+            1.24,
+            -1.86
+          ],
+          [
+            1.58,
+            -1.58
+          ],
+          [
+            1.86,
+            -1.24
+          ],
+          [
+            2.07,
+            -0.86
+          ],
+          [
+            2.2,
+            -0.44
+          ],
+          [
+            2.24,
+            -0.0
+          ],
+          [
+            2.2,
+            0.44
+          ],
+          [
+            2.07,
+            0.86
+          ],
+          [
+            1.86,
+            1.24
+          ],
+          [
+            1.58,
+            1.58
+          ],
+          [
+            1.24,
+            1.86
+          ],
+          [
+            0.86,
+            2.07
+          ],
+          [
+            0.44,
+            2.2
+          ],
+          [
+            0.0,
+            2.24
+          ],
+          [
+            -0.44,
+            2.2
+          ],
+          [
+            -0.86,
+            2.07
+          ],
+          [
+            -1.24,
+            1.86
+          ],
+          [
+            -1.58,
+            1.58
+          ],
+          [
+            -1.86,
+            1.24
+          ],
+          [
+            -2.07,
+            0.86
+          ],
+          [
+            -2.2,
+            0.44
+          ]
         ]
       }
     },
@@ -672,6 +812,15 @@
     "rich_crystal_high": {
       "image": "terrain/rich_crystal_high.png",
       "layout": "dual_grid"
+    },
+    "crystal": {
+      "image": "terrain/crystal.png",
+      "layout": "crystal_6x3",
+      "frameSize": [
+        96,
+        128
+      ],
+      "scale": 0.5
     }
   },
   "effects": {
@@ -828,9 +977,10 @@
     "scaffold": {
       "image": "effects/scaffold.png",
       "frameSize": [
-        32,
-        32
+        96,
+        144
       ],
+      "scale": 0.5,
       "frameCount": 1,
       "fps": 0,
       "loop": false
@@ -848,9 +998,14 @@
     "shell": {
       "image": "effects/shell.png",
       "frameSize": [
-        12,
-        12
+        18,
+        9
       ],
+      "anchor": [
+        8.0,
+        9.0
+      ],
+      "scale": 0.5,
       "frameCount": 1,
       "fps": 0,
       "loop": false
@@ -1417,5 +1572,6 @@
     },
     "appIcon": "ui/app_icon.png",
     "menuBackground": "ui/menu_background.png"
-  }
+  },
+  "filter": "linear"
 }

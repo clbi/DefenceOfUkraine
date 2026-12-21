@@ -98,6 +98,7 @@ public static class MenuUi
         CustomMinimumSize = new Vector2(size, size),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
         SelfModulate = color ?? Colors.White,
     };
 

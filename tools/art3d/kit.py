@@ -5,6 +5,8 @@ The camera looks north and down, tilted so that the ground stays square on
 screen while a point at height h tiles is drawn h * RISE tiles higher.
 """
 import math
+import os
+import tempfile
 
 import bpy
 import numpy as np
@@ -14,6 +16,7 @@ from PIL import Image, ImageFilter
 RISE = 0.75
 TILT = math.atan(RISE)
 DENSITY = 64  # Image pixels per tile
+TEMP = os.path.join(tempfile.gettempdir(), "sandbreaker-art")
 SOFTNESS = 2.2  # How much every edge is rounded
 PAINT = 0.86  # Strength of the player color; the rest is faded metal
 
@@ -70,8 +73,13 @@ def srgb(hex_color):
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
-def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.0, team=False, panels=0.0, rust=0.45):
-    """Painted metal: chipped bright edges, grime in corners, dust near the ground."""
+def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.0, team=False, panels=0.0, rust=0.45, fade=None, dust=0.6):
+    """Painted metal, or a glowing lamp when glow is set.
+
+    fade=(a, b, start, power) makes the picture transparent toward the edge of a
+    rounded footprint with half sizes a and b, so that it melts into the ground.
+
+    Painted metal: chipped bright edges, grime in corners, dust near the ground."""
     if name in _materials:
         return _materials[name]
     mat = bpy.data.materials.new(name)
@@ -168,7 +176,7 @@ def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.
             sep = n.new("ShaderNodeSeparateXYZ")
             link(geo.outputs["Position"], sep.inputs[0])
             low = mul(ramp(sep.outputs[2], 0.16, 0.0), ramp(noise(9), 0.3, 0.7))
-            c = mix(c, (*srgb("#b98a50"), 1), mul(low, 0.6))
+            c = mix(c, (*srgb("#b98a50"), 1), mul(low, dust))
         final = n.new("ShaderNodeBsdfPrincipled")
         link(c, final.inputs["Base Color"])
         final.inputs["Metallic"].default_value = metallic
@@ -181,6 +189,36 @@ def material(name, color, metallic=0.3, rough=0.55, wear=0.6, dirt=0.75, glow=0.
     if team:  # Paint that has flaked and faded lets the metal through
         shade = n.new("ShaderNodeCombineColor")
         link(mul(paint, PAINT), shade.inputs[0])
+        link(shade.outputs[0], flat.inputs[0])
+    if fade:  # Mask render: blue = how transparent the surface is
+        a, b, start, power = fade
+        split = n.new("ShaderNodeSeparateXYZ")
+        link(coord, split.inputs[0])
+
+        def term(sock, half):
+            m = n.new("ShaderNodeMath")
+            m.operation = "ABSOLUTE"
+            link(mul(sock, 1 / half), m.inputs[0])
+            q = n.new("ShaderNodeMath")
+            q.operation = "POWER"
+            link(m.outputs[0], q.inputs[0])
+            q.inputs[1].default_value = power
+            return q.outputs[0]
+
+        total = n.new("ShaderNodeMath")
+        total.operation = "ADD"
+        link(term(split.outputs[0], a), total.inputs[0])
+        link(term(split.outputs[1], b), total.inputs[1])
+        uneven = n.new("ShaderNodeMath")
+        uneven.operation = "MULTIPLY_ADD"
+        link(noise(4.5, 5), uneven.inputs[0])
+        uneven.inputs[1].default_value, uneven.inputs[2].default_value = 0.9, -0.45
+        edge = n.new("ShaderNodeMath")
+        edge.operation = "ADD"
+        link(total.outputs[0], edge.inputs[0])
+        link(uneven.outputs[0], edge.inputs[1])
+        shade = n.new("ShaderNodeCombineColor")
+        link(ramp(edge.outputs[0], start, 1.0), shade.inputs[2])
         link(shade.outputs[0], flat.inputs[0])
     _materials[name] = mat
     return mat
@@ -201,14 +239,18 @@ def std(name):
         "cloth": dict(rust=0.1, color="#4e4839", metallic=0.0, rough=0.9, wear=0.2),
         "skin": dict(color="#a87a5a", rust=0.0, metallic=0.0, rough=0.8, wear=0.0),
         "team": dict(color="#c4c4c4", metallic=0.25, rough=0.42, team=True, wear=0.6, dirt=1.0),
-        "lamp": dict(color="#ffd27a", glow=1.9),
-        "cyan": dict(color="#3fc4f0", glow=1.35),
+        "glass": dict(color="#123848", metallic=0.6, rough=0.08, wear=0.0, dirt=0.3, rust=0.0),
+        "chitin": dict(dust=0.0, color="#4a2a24", metallic=0.15, rough=0.45, wear=0.8, dirt=1.0, rust=0.2),
+        "bone": dict(dust=0.0, color="#b8a78a", metallic=0.0, rough=0.5, wear=0.3, dirt=1.0, rust=0.2),
+        "flesh": dict(dust=0.0, color="#4c1016", metallic=0.0, rough=0.35, wear=0.0, dirt=1.0, rust=0.0),
+        "lamp": dict(color="#ffd27a", glow=1.3),
+        "cyan": dict(color="#3fc4f0", glow=1.0),
         "red_lamp": dict(color="#ff3a20", glow=1.6),
-        "furnace": dict(color="#ff7a1e", glow=1.6),
+        "furnace": dict(color="#ff7a1e", glow=1.35),
         "furnace_dim": dict(color="#b8430c", glow=0.8),
         "toxic_glow": dict(color="#7dff4a", glow=0.9),
         "plasma": dict(color="#3f7dff", glow=1.1),
-        "violet": dict(color="#a040ff", glow=1.6),
+        "violet": dict(color="#a040ff", glow=1.0),
         "warhead": dict(color="#b8371f", metallic=0.2),
     }[name])
 
@@ -335,12 +377,13 @@ def _shoot(width, height, path):
     return Image.open(path).convert("RGBA")
 
 
-def _crisp(image):
-    """Sharpen, and darken the silhouette so units stand out from the sand."""
+def _crisp(image, faded=None):
+    """Sharpen, and darken the silhouette except where the picture fades out."""
     alpha = image.getchannel("A")
     sharp = image.convert("RGB").filter(ImageFilter.UnsharpMask(1.2, 60, 0))
     inner = np.asarray(alpha.filter(ImageFilter.MinFilter(3)), np.float32) / 255
-    rgb = np.asarray(sharp, np.float32) * (0.68 + 0.32 * inner)[..., None]
+    rim = 0.32 * (1 - inner) * (1 if faded is None else 1 - faded)
+    rgb = np.asarray(sharp, np.float32) * (1 - rim)[..., None]
     out = Image.fromarray(rgb.astype(np.uint8)).convert("RGBA")
     out.putalpha(alpha)
     return out
@@ -372,24 +415,29 @@ def _ground(catcher):
     return g
 
 
-def render(width, height, heading=0.0, shadow=True, tmp="/tmp/art3d"):
+def render(width, height, heading=0.0, shadow=True, floor=0.0, ghosts=()):
     """Render the model. The image center is the model's ground origin.
 
     Returns color, team, glow and shadow images. heading turns clockwise on screen.
+    floor is the height of the ground that bounces light; lower it for pits.
+    ghosts are objects that only show up in the shadow.
     """
-    import os
-    os.makedirs(tmp, exist_ok=True)
-    stem = f"{tmp}/{os.getpid()}"
+    os.makedirs(TEMP, exist_ok=True)
+    stem = f"{TEMP}/{os.getpid()}"
     scene = bpy.context.scene
     _root[0].rotation_euler = (0, 0, -math.radians(heading))
     samples = scene.cycles.samples
-    _ground(False)
-    color = _crisp(_shoot(width, height, f"{stem}_c.png"))
+    _ground(False).location.z = floor
+    for o in ghosts:
+        o.hide_render = True
+    color = _shoot(width, height, f"{stem}_c.png")
     _wire("Mask")
     scene.cycles.samples, scene.cycles.use_denoising = 12, False
     mask = _shoot(width, height, f"{stem}_m.png")
     _wire("Lit")
     shade = None
+    for o in ghosts:
+        o.hide_render = False
     if shadow:
         _ground(True)
         for o in _models():
@@ -403,7 +451,10 @@ def render(width, height, heading=0.0, shadow=True, tmp="/tmp/art3d"):
             o.visible_camera = True
         _ground(False)
     scene.cycles.samples, scene.cycles.use_denoising = samples, True
-    pixels, parts = np.asarray(color), np.asarray(mask) / 255.0
+    parts = np.asarray(mask) / 255.0
+    pixels = np.asarray(_crisp(color, parts[..., 2])).copy()
+    pixels[..., 3] = (pixels[..., 3] * (1 - parts[..., 2])).astype(np.uint8)
+    color = Image.fromarray(pixels, "RGBA")
     team, glow = pixels.copy(), pixels.copy()
     team[..., 3] = (pixels[..., 3] * parts[..., 0]).astype(np.uint8)
     gray = np.asarray(color.convert("L")).astype(float) * 1.15
@@ -412,65 +463,37 @@ def render(width, height, heading=0.0, shadow=True, tmp="/tmp/art3d"):
     return color, Image.fromarray(team, "RGBA"), Image.fromarray(glow, "RGBA"), shade
 
 
-def fireball(t, seed=0.0, size=192, samples=48):
-    """One frame of a burning volume. t runs from 0 (ignition) to 1 (thin smoke)."""
-    reset(samples)
-    bpy.context.scene.cycles.max_bounces = 3
-    bpy.context.scene.cycles.volume_bounces = 1
-    mat = bpy.data.materials.new("Fire")
-    mat.use_nodes = True
-    tree = mat.node_tree
-    n, link = tree.nodes, tree.links.new
-    n.clear()
+def portrait(width, height, span, lift=0.3, turn=0.0):
+    """Close-up for the build menu, on dark ground. Returns color and team images."""
+    scene, cam = bpy.context.scene, bpy.context.scene.camera
+    _root[0].rotation_euler = (0, 0, -math.radians(turn))
+    ground = _ground(False)
+    ground.visible_camera = True
+    ground.active_material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.05, 0.036, 0.028, 1)
+    tilt = math.radians(54)
+    cam.rotation_euler = (tilt, 0, 0)
+    cam.location = Vector((0, -math.sin(tilt), math.cos(tilt))) * 30 + Vector((0, 0, lift))
+    r = scene.render
+    r.resolution_x, r.resolution_y, r.pixel_aspect_x, r.pixel_aspect_y = width, height, 1, 1
+    cam.data.ortho_scale = span
 
-    def op(kind, a, b=0.0, c=0.0):
-        m = n.new("ShaderNodeMath")
-        m.operation = kind
-        for sock, value in zip(m.inputs, (a, b, c)):
-            if hasattr(value, "links"):
-                link(value, sock)
-            else:
-                sock.default_value = value
-        return m.outputs[0]
+    def shoot(name):
+        r.filepath = f"{TEMP}/{os.getpid()}_{name}.png"
+        bpy.ops.render.render(write_still=True)
+        return Image.open(r.filepath).convert("RGBA")
 
-    coord = n.new("ShaderNodeTexCoord").outputs["Object"]
-    dist = n.new("ShaderNodeVectorMath")
-    dist.operation = "LENGTH"
-    link(coord, dist.inputs[0])
-
-    def noise(scale, detail, w):
-        x = n.new("ShaderNodeTexNoise")
-        x.noise_dimensions = "4D"
-        link(coord, x.inputs["Vector"])
-        x.inputs["Scale"].default_value = scale
-        x.inputs["Detail"].default_value = detail
-        x.inputs["Roughness"].default_value = 0.62
-        x.inputs["W"].default_value = w
-        return x.outputs[0]
-
-    grow = 0.30 + 0.62 * (1 - (1 - t) ** 3)
-    billow = noise(2.1 / (0.6 + 0.5 * t), 6, seed + t * 0.9)
-    # Signed depth below the billowing surface
-    depth = op("ADD", op("SUBTRACT", grow, dist.outputs["Value"]), op("MULTIPLY", op("SUBTRACT", billow, 0.56), 2.1))
-    body = op("MINIMUM", op("MAXIMUM", op("MULTIPLY", depth, 5.0), 0.0), 1.0)
-    density = op("MULTIPLY", body, 26.0 * (1 - t) ** 1.3 + 0.4)
-    # Heat lives in the gaps between dark smoke lobes and fades with time
-    veins = noise(3.4, 4, seed + 7 + t * 1.4)
-    heat = op("SUBTRACT", op("ADD", op("MULTIPLY", veins, 1.5), op("MULTIPLY", depth, 0.55)), 0.13 + 1.08 * t)
-    ramp = n.new("ShaderNodeValToRGB")
-    link(heat, ramp.inputs[0])
-    e = ramp.color_ramp.elements
-    e[0].position, e[0].color = 0.18, (0, 0, 0, 1)
-    e[1].position, e[1].color = 1.0, (1.0, 0.80, 0.42, 1)
-    for at, color in ((0.38, (0.40, 0.045, 0.004, 1)), (0.60, (1.0, 0.27, 0.025, 1)), (0.80, (1.0, 0.58, 0.14, 1))):
-        x = e.new(at)
-        x.color = color
-    vol = n.new("ShaderNodeVolumePrincipled")
-    vol.inputs["Color"].default_value = (0.20, 0.165, 0.14, 1)
-    link(density, vol.inputs["Density"])
-    link(ramp.outputs[0], vol.inputs["Emission Color"])
-    link(op("MULTIPLY", body, 21.0 * (1 - t) ** 0.6 + 0.02), vol.inputs["Emission Strength"])
-    out = n.new("ShaderNodeOutputMaterial")
-    link(vol.outputs[0], out.inputs["Volume"])
-    ball(0, 0, 0.0, 1.45, mat)
-    return _shoot(size, size, f"/tmp/art3d/fire_{size}.png")
+    color = _crisp(shoot("p"))
+    _wire("Mask")
+    ground.visible_camera = False
+    scene.cycles.samples, scene.cycles.use_denoising = 12, False
+    mask = np.asarray(shoot("q")) / 255.0
+    pixels = np.asarray(color)
+    team = np.empty_like(pixels)
+    team[..., :3] = np.clip(np.asarray(color.convert("L")) * 1.15, 0, 255).astype(np.uint8)[..., None]
+    team[..., 3] = (255 * mask[..., 0] * mask[..., 3]).astype(np.uint8)
+    y, x = np.mgrid[0:height, 0:width]
+    dim = 1 - 0.55 * np.clip(np.hypot(x / width - 0.5, y / height - 0.45) * 1.5, 0, 1) ** 2
+    shown = pixels.copy()
+    shown[..., :3] = (pixels[..., :3] * dim[..., None]).astype(np.uint8)
+    shown[..., 3] = 255
+    return Image.fromarray(shown, "RGBA"), Image.fromarray(team, "RGBA")

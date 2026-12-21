@@ -39,6 +39,7 @@ internal partial class BuildCard(Hud hud, CardKind kind, Definition definition) 
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(CardWidth, CardHeight);
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         MouseEntered += () =>
         {
             _hovered = true;

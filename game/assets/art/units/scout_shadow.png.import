@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brpud7tcvosxv"
-path="res://.godot/imported/rich_crystal_medium.png-70580c7ab71333c5e741e1e685d519b4.ctex"
+uid="uid://embmebfyprt0"
+path="res://.godot/imported/scout_shadow.png-aea62c782346ae3ef919c851a3330c0d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/terrain/rich_crystal_medium.png"
-dest_files=["res://.godot/imported/rich_crystal_medium.png-70580c7ab71333c5e741e1e685d519b4.ctex"]
+source_file="res://assets/art/units/scout_shadow.png"
+dest_files=["res://.godot/imported/scout_shadow.png-aea62c782346ae3ef919c851a3330c0d.ctex"]
 
 [params]
 

@@ -286,7 +286,9 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         Vector2 position = motion.PositionOf(beast);
         if (beast.Phase == SandBeastPhase.Surfacing)
         {
-            _batch.Add(_art.BeastWarning, (int)(_time * _art.BeastWarning.Fps) % _art.BeastWarning.Frames, position, 0, Colors.White);
+            // The ground caves in once, from the first sign until the bite.
+            int left = beast.PhaseTicks * _art.BeastWarning.Frames / Math.Max(1, Data.Rules.SandBeast.WarningTicks);
+            _batch.Add(_art.BeastWarning, Math.Clamp(_art.BeastWarning.Frames - 1 - left, 0, _art.BeastWarning.Frames - 1), position, 0, Colors.White);
             return;
         }
         float direction = new Vector2(beast.X - beast.PreviousX, beast.Y - beast.PreviousY).Angle();
