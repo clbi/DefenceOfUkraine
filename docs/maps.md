@@ -43,7 +43,7 @@ The amount of Solite in a tile is balance data, not map data.
 
 ## Fairness rules
 
-`MapFairness.cs` in the test project checks these for every map:
+`MapFairness.cs` in the test project checks these for every map, and that its texts exist:
 
 - Every base has equally much connected rock, on a plateau of its own.
 - The first crystal field is equally far from every start, and equally large. Distance is vehicle travel, with dunes at double cost.
