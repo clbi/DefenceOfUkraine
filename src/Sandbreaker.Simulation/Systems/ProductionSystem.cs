@@ -482,7 +482,8 @@ internal sealed class ProductionSystem(Simulation sim)
 
     public bool OrderFromSpaceport(Player player, UnitDef unit)
     {
-        if (!unit.SpaceportStock || !IsAllowed(player.AllowedUnits, unit.Index) || FirstOf(player.Seat, BuildingRole.Spaceport) is null
+        if (!unit.SpaceportStock || !IsAllowed(player.AllowedUnits, unit.Index)
+            || FirstOf(player.Seat, BuildingRole.Spaceport) is not { } spaceport || !IsAllowed(player.AllowedBuildings, spaceport.TypeIndex)
             || player.Deliveries.Count >= Rules.Construction.QueueLimit || !EconomySystem.Spend(player, SpaceportPrice(player, unit)))
         {
             return false;

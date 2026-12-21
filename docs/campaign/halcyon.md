@@ -37,7 +37,7 @@ Advisor: **Ilse Varrant**, Keeper of Records. See [the campaign design](README.m
 **Events:**
 
 1. After 1 minute: Lay Foundation Slabs first, then build on them. It is slower once and cheaper forever.
-2. Storage full for the first time: Our stores are full, Commander. Anything more we harvest is lost until you build a Storage Silo.
+2. Storage full for the first time: Our stores are full, Commander. The Harvester cannot unload until you build a Storage Silo.
 3. After 7 minutes, 5 Korrath `trooper` attack from the south: Korrath infantry on the lower steps. They seem surprised to find us home.
 
 **Victory:** The Steps are secure and the books balance. I have entered the date in the record. It is a good first line.
@@ -79,8 +79,8 @@ Advisor: **Ilse Varrant**, Keeper of Records. See [the campaign design](README.m
 |---|---|
 | Group | B |
 | Region | `broken_causeway` |
-| Start | `base` in the west, 2500 credits, 10 `trooper`, 2 `scout` |
-| Enemies | `korrath` waves from the east, first after 3 minutes, then every 2 minutes, growing from 4 to 12 units |
+| Start | `base` in the west, 2500 credits, 2 `scout`, with 12 `trooper` and 2 `armored_car` at the relay station |
+| Enemies | `korrath` waves from the east, first after 3 minutes, then every 2 minutes, growing from 4 to 10 units; a small garrison holds the forward barracks |
 | Maw | on |
 | Fails on | `lose(relay_station)` |
 | If left | 2 more units in every wave |
@@ -196,7 +196,7 @@ Advisor: **Ilse Varrant**, Keeper of Records. See [the campaign design](README.m
 |---|---|
 | Group | D |
 | Region | `glasswind` |
-| Start | `base` on the west plateau, 4000 credits, 4 `battle_tank`, 8 `trooper` |
+| Start | `advanced` base on the west plateau, 4000 credits, 4 `battle_tank`, 8 `trooper` |
 | Enemies | `sirocco` `normal`, base on the east plateau with a `spaceport` |
 | Maw | on |
 | Fails on | nothing extra |
@@ -225,7 +225,7 @@ Advisor: **Ilse Varrant**, Keeper of Records. See [the campaign design](README.m
 |---|---|
 | Group | D |
 | Region | `rustwater` |
-| Start | `crawler` in the north, 5000 credits, 4 `battle_tank`, 2 `rocket_truck`, 6 `trooper` |
+| Start | `crawler` in the north, 8000 credits, 4 `battle_tank`, 2 `rocket_truck`, 6 `trooper` |
 | Enemies | `korrath` `normal`, main base in the south, walled weapons works in the east |
 | Maw | on |
 | Fails on | `time(35)` until objective 1 is done |
@@ -254,8 +254,8 @@ Advisor: **Ilse Varrant**, Keeper of Records. See [the campaign design](README.m
 |---|---|
 | Group | E |
 | Region | `anvil_gate` |
-| Start | `base` in the northwest, 6000 credits, 6 `battle_tank`, 2 `resonance_tank`, 2 `siege_vehicle`, 10 `trooper` |
-| Enemies | `korrath` `hard`, base behind the gate with a `palace`; `sirocco` `normal`, base in the northeast, allied with Korrath |
+| Start | `advanced` base in the northwest, 8000 credits, 6 `battle_tank`, 2 `resonance_tank`, 2 `siege_vehicle`, 10 `trooper` |
+| Enemies | `korrath` `normal` with a `hard` base behind the gate and a `palace`; `sirocco` `easy` with a `normal` base in the northeast, allied with Korrath |
 | Maw | on |
 | Fails on | nothing extra |
 

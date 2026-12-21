@@ -77,7 +77,7 @@ internal partial class MatchMenu(Hud hud) : ColorRect
         {
             if (hud.CanCommand)
             {
-                Confirm("leave", hud.Leave);
+                Confirm("leave", hud.Leave, hud.Sim.Mission is null ? null : Loc.T("hud.confirm.leave.mission"));
             }
             else
             {
@@ -86,9 +86,9 @@ internal partial class MatchMenu(Hud hud) : ColorRect
         });
     }
 
-    private void Confirm(string id, Action action)
+    private void Confirm(string id, Action action, string? detail = null)
     {
-        Show(Loc.T($"hud.confirm.{id}.title"), Loc.T($"hud.confirm.{id}.detail"));
+        Show(Loc.T($"hud.confirm.{id}.title"), detail ?? Loc.T($"hud.confirm.{id}.detail"));
         Add($"hud.confirm.{id}.yes", action);
         Add("hud.confirm.no", () => Visible = false);
     }
