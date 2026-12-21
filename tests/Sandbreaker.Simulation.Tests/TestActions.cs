@@ -40,7 +40,7 @@ internal static class TestActions
     public static bool Do(this Simulation sim, GameCommand command)
     {
         sim.Step([command]);
-        return !sim.Events.Any(e => e.Type == SimEventType.CommandRejected);
+        return !sim.Events.Any(e => e.Type == SimEventType.CommandRejected && e.Seat == command.Seat && e.TypeIndex == (int)command.Type);
     }
 
     public static bool Order(this Simulation sim, CommandType type, Unit unit, int x = 0, int y = 0, int target = 0) =>
