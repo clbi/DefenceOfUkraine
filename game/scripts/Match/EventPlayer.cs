@@ -116,7 +116,7 @@ public sealed class EventPlayer(IMatchSession session, Sight sight, Motion motio
         WeaponLook look = _art.Weapons[weapon.Id];
         float angle = (to - from).Angle();
         bool gun = weapon.ProjectileSpeed == 0 && weapon.Effect == WeaponEffect.None && look.Projectile is not null;
-        Vector2 muzzle = from + Vector2.FromAngle(angle) * (gun ? 11 : 20);
+        Vector2 muzzle = from + Vector2.FromAngle(angle) * (gun ? 11 : 20) - new Vector2(0, gun ? EntityLayer.ShotHeight / 2 : EntityLayer.ShotHeight);
         if (fromVisible)
         {
             Play($"weapon_{weapon.Id}", from);

@@ -83,7 +83,7 @@ public partial class OverlayLayer(
             if (!unit.IsCarried)
             {
                 float radius = Selection.RadiusOf(unit.Def);
-                DrawFrame(motion.PositionOf(unit), new Vector2(radius, radius), radius, unit.Health, unit.MaxHealth, unit.Owner, selected);
+                DrawFrame(motion.PositionOf(unit), new Vector2(radius, radius), Math.Max(radius, _art.Units[unit.Def.Id].Height), unit.Health, unit.MaxHealth, unit.Owner, selected);
                 if (unit.Def.IsHarvester && unit.Owner == session.LocalSeat)
                 {
                     DrawBar(motion.PositionOf(unit) + new Vector2(0, radius + 5), radius * 2, (float)unit.Cargo / unit.Def.CargoCapacity, new Color(0.72f, 0.45f, 1));
@@ -102,6 +102,9 @@ public partial class OverlayLayer(
     /// <param name="height">How far up from the center the thing reaches.</param>
     private void DrawFrame(Vector2 center, Vector2 half, float height, int health, int maxHealth, int owner, bool selected)
     {
+        // The frame goes around the picture, from the ground in front to the top.
+        center.Y -= (height - half.Y) / 2;
+        half.Y = (height + half.Y) / 2;
         if (selected)
         {
             Sprite corner = _art.Markers["selection_corner"];
@@ -114,7 +117,7 @@ public partial class OverlayLayer(
             }
         }
         float share = maxHealth > 0 ? (float)health / maxHealth : 0;
-        Vector2 bar = center - new Vector2(0, height + 5);
+        Vector2 bar = center - new Vector2(0, half.Y + 5);
         DrawBar(bar, half.X * 2, share, share > 0.5f ? new Color(0.35f, 0.9f, 0.35f) : share > 0.25f ? new Color(1, 0.8f, 0.2f) : new Color(1, 0.3f, 0.2f));
         int color = World.Players[owner].Color % _art.PlayerSymbols.Count;
         Vector2 symbol = bar - new Vector2(half.X + 7, 0);

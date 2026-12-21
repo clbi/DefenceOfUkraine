@@ -11,6 +11,10 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
 {
     private const int BuildUpTicks = 30;
     private const int FirePoseTicks = 4;
+
+    /// <summary>How high above the ground shots fly, in world pixels.</summary>
+    public const float ShotHeight = 8;
+
     private static readonly Color Shadow = new(0.05f, 0.02f, 0.05f, 0.4f);
     private static readonly Color Contact = new(0.05f, 0.02f, 0.05f, 0.5f);
     private static readonly Vector2 ShadowOffset = new(3, 3);
@@ -278,7 +282,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         }
         Vector2 position = motion.PositionOf(shot);
         _batch.Add(sprite, 0, position + new Vector2(3, 6), direction.Angle(), Shadow);
-        _batch.Add(sprite, sprite.FrameAt(_time), position, direction.Angle(), Colors.White);
+        _batch.Add(sprite, sprite.FrameAt(_time), position - new Vector2(0, ShotHeight), direction.Angle(), Colors.White);
     }
 
     private void DrawBeast(SandBeast beast)
