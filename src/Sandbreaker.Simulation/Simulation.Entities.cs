@@ -4,12 +4,20 @@ using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Simulation;
 
-// Creating units and buildings.
+// Creating and removing units and buildings.
 public sealed partial class Simulation
 {
-    /// <summary>Puts a new unit on the free tile closest to <paramref name="nearCell"/>.</summary>
-    internal Unit SpawnUnit(int seat, UnitDef def, int nearCell)
+    /// <summary>
+    /// Puts a new unit on the free tile closest to <paramref name="nearCell"/>.
+    /// Returns null when there is no room within <paramref name="maxRadius"/> tiles.
+    /// </summary>
+    internal Unit? SpawnUnit(int seat, UnitDef def, int nearCell, int maxRadius = 12)
     {
+        int cell = def.IsAircraft ? nearCell : Movement.FindFreeCell(def, nearCell, maxRadius);
+        if (cell < 0)
+        {
+            return null;
+        }
         Player player = World.Players[seat];
         int health = Math.Max(1, WorldMath.Percent(def.Health, player.Faction.HealthPercent));
         var unit = new Unit
@@ -20,12 +28,78 @@ public sealed partial class Simulation
             TrueOwner = seat,
             Health = health,
             MaxHealth = health,
-            Cell = nearCell,
-            X = World.CellX(nearCell) * WorldMath.TileSize + WorldMath.HalfTile,
-            Y = World.CellY(nearCell) * WorldMath.TileSize + WorldMath.HalfTile,
+            Facing = WorldMath.FullTurn / 4,
+            TurretFacing = WorldMath.FullTurn / 4,
+            GuardCell = cell,
         };
         unit.Bind(Data);
         World.Add(unit);
+        Movement.PlaceAt(unit, cell);
+        unit.PreviousX = unit.X;
+        unit.PreviousY = unit.Y;
         return unit;
+    }
+
+    /// <summary>Adds a finished building without checking the placement rules.</summary>
+    internal Building SpawnBuilding(int seat, BuildingDef def, int tileX, int tileY, bool withFoundation)
+    {
+        int unsupported = 0;
+        for (int y = tileY; y < tileY + def.Height; y++)
+        {
+            for (int x = tileX; x < tileX + def.Width; x++)
+            {
+                int cell = World.CellOf(x, y);
+                if (withFoundation)
+                {
+                    World.Foundation[cell] = 1;
+                }
+                else if (World.Foundation[cell] == 0)
+                {
+                    unsupported++;
+                }
+            }
+        }
+        var building = new Building
+        {
+            Id = World.NextId++,
+            TypeIndex = def.Index,
+            Owner = seat,
+            Health = def.Health,
+            MaxHealth = def.Health,
+            TileX = tileX,
+            TileY = tileY,
+            UnsupportedTiles = def.NeedsFoundation ? unsupported : 0,
+            Primary = !World.Buildings.Any(other => other.Owner == seat && other.TypeIndex == def.Index && !other.IsDead),
+            PlacedTick = World.Tick,
+            TurretFacing = WorldMath.FullTurn / 4,
+        };
+        building.Bind(Data);
+        World.Add(building);
+        Movement.TerrainChanged();
+        return building;
+    }
+
+    /// <summary>Takes a unit out of the match without counting it as lost, for example when it deploys.</summary>
+    internal static void Consume(Unit unit) => unit.Health = 0;
+
+    private void RemoveDead()
+    {
+        bool buildingsChanged = false;
+        foreach (Unit unit in World.Units)
+        {
+            if (unit.IsDead)
+            {
+                Movement.Release(unit);
+            }
+        }
+        foreach (Building building in World.Buildings)
+        {
+            buildingsChanged |= building.IsDead;
+        }
+        World.RemoveDead();
+        if (buildingsChanged)
+        {
+            Movement.TerrainChanged();
+        }
     }
 }
