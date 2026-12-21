@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "groups": [1, 2, 3, 2, 1],
+  "homes": {"halcyon": "high_vigil", "sirocco": "quiet_harbor", "korrath": "anvil_gate"},
+  "bases": {
+    "player": ["fabrication_hub", "power_plant", "refinery"],
+    "advanced": ["fabrication_hub", "power_plant", "power_plant", "refinery", "barracks", "light_factory", "heavy_factory", "radar", "power_plant", "cannon_turret", "cannon_turret", "refinery"],
+    "easy": ["fabrication_hub", "power_plant", "power_plant", "refinery", "barracks", "light_factory", "radar", "heavy_factory", "cannon_turret", "cannon_turret"],
+    "normal": ["fabrication_hub", "power_plant", "power_plant", "power_plant", "refinery", "barracks", "light_factory", "heavy_factory", "radar", "power_plant", "refinery", "silo", "cannon_turret", "cannon_turret", "cannon_turret", "rocket_turret"],
+    "hard": ["fabrication_hub", "power_plant", "power_plant", "power_plant", "refinery", "barracks", "light_factory", "heavy_factory", "radar", "power_plant", "power_plant", "power_plant", "refinery", "research_center", "repair_pad", "spaceport", "silo", "silo", "cannon_turret", "cannon_turret", "cannon_turret", "cannon_turret", "rocket_turret", "rocket_turret", "rocket_turret"]
+  },
+  "technology": {
+    "halcyon": [
+      ["fabrication_hub", "foundation_slab", "power_plant", "refinery", "silo", "barracks", "trooper", "harvester"],
+      ["light_factory", "scout", "wall"],
+      ["radar", "cannon_turret", "armored_car", "rocket_trooper"],
+      ["heavy_factory", "battle_tank", "engineer"],
+      ["repair_pad", "rocket_turret", "base_crawler"],
+      ["rocket_truck", "skylift"],
+      ["research_center", "siege_vehicle"],
+      ["spaceport", "resonance_tank"],
+      ["palace"]
+    ],
+    "sirocco": [
+      ["fabrication_hub", "foundation_slab", "power_plant", "refinery", "silo", "barracks", "trooper", "harvester", "light_factory", "scout"],
+      ["armored_car", "wall"],
+      ["radar", "cannon_turret", "rocket_trooper", "engineer"],
+      ["heavy_factory", "rocket_turret", "skylift"],
+      ["battle_tank", "repair_pad", "base_crawler"],
+      ["rocket_truck"],
+      ["research_center", "spaceport"],
+      ["siege_vehicle", "turncoat_truck"],
+      ["palace"]
+    ],
+    "korrath": [
+      ["fabrication_hub", "foundation_slab", "power_plant", "refinery", "silo", "barracks", "trooper", "harvester"],
+      ["light_factory", "armored_car", "wall"],
+      ["radar", "cannon_turret", "scout", "rocket_trooper"],
+      ["heavy_factory", "battle_tank", "repair_pad"],
+      ["engineer", "rocket_turret", "base_crawler"],
+      ["rocket_truck", "skylift"],
+      ["research_center", "siege_vehicle"],
+      ["spaceport", "colossus_tank"],
+      ["palace"]
+    ]
+  }
+}
