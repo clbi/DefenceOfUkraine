@@ -29,9 +29,6 @@ public partial class Hud : CanvasLayer
 
     public required IMatchControl Match { get; init; }
 
-    /// <summary>What happens after the session has been left. Shows the main menu unless something else is set.</summary>
-    public Action Left { get; set; } = () => App.App.Instance.ShowMainMenu();
-
     /// <summary>Width of the sidebar on the right in canvas units.</summary>
     public float SidebarWidth => Sidebar.PanelWidth;
 
@@ -158,6 +155,7 @@ public partial class Hud : CanvasLayer
 
     internal void Submit(GameCommand command) => Session.Submit(command);
     internal void TogglePause() => Submit(GameCommand.Simple(CommandType.TogglePause, Session.LocalSeat));
+    internal void Leave() => Match.Leave();
     internal void ToggleMenu() => _menu.Toggle();
     internal void OpenBuildMenuFor(BuildingDef building) => _sidebar.Menu.OpenFor(building);
 
@@ -194,12 +192,6 @@ public partial class Hud : CanvasLayer
             _root.AddChild(_results);
         }
         _results.Visible = true;
-    }
-
-    internal void Leave()
-    {
-        Session.Leave();
-        Left();
     }
 
     private void AddLeftColumn()
