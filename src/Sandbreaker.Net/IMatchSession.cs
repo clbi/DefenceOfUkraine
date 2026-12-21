@@ -14,6 +14,7 @@ public enum SessionState
     WaitingForReconnect,
     /// <summary>Checksums differ. The match is stopped and a log has been saved.</summary>
     Desynced,
+    /// <summary>The connection to the match is gone for good. CloseReason tells why.</summary>
     HostLost,
     Ended,
 }
@@ -38,6 +39,18 @@ public interface IMatchSession
     /// <summary>Seconds left to reconnect when <see cref="State"/> is WaitingForReconnect.</summary>
     double ReconnectSecondsLeft { get; }
 
+    /// <summary>Seats the match is waiting for, in WaitingForPlayers and WaitingForReconnect.</summary>
+    IReadOnlyList<int> MissingSeats => [];
+
+    /// <summary>Why the match ended early when <see cref="State"/> is HostLost.</summary>
+    NetError CloseReason => NetError.None;
+
+    /// <summary>The saved replay, relative to the user folder, or null until it is saved.</summary>
+    string? ReplayPath => null;
+
+    /// <summary>The saved desync log, relative to the user folder, or null.</summary>
+    string? DesyncLogPath => null;
+
     /// <summary>How far the drawing is between the last two steps, 0..1.</summary>
     float Interpolation { get; }
 
@@ -57,4 +70,13 @@ public interface IMatchSession
     /// <summary>Call every frame with the time since the last call.</summary>
     void Update(double deltaSeconds);
     void Leave();
+}
+
+/// <summary>A replay on the screen.</summary>
+public interface IReplaySession : IMatchSession
+{
+    /// <summary>Pace compared to the original match. 100 is normal, 800 is eight times faster.</summary>
+    int SpeedPercent { get; set; }
+    bool Paused { get; set; }
+    int LengthTicks { get; }
 }
