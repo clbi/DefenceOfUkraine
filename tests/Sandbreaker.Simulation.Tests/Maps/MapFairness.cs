@@ -1,48 +1,25 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
+using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Simulation.Tests.Maps;
-
-public sealed record Spot(int X, int Y);
-
-public sealed record MapFile(
-    int FormatVersion,
-    string Id,
-    string NameKey,
-    string DescriptionKey,
-    int Width,
-    int Height,
-    int MaxPlayers,
-    Spot[] StartPositions,
-    Spot[] MawSpawns,
-    string[] Terrain)
-{
-    private static readonly JsonSerializerOptions Options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-
-    public static MapFile Load(string path) =>
-        JsonSerializer.Deserialize<MapFile>(File.ReadAllText(path), Options)
-        ?? throw new InvalidDataException($"{path} is empty.");
-}
 
 /// <summary>The rules for a fair map, as described in docs/maps.md.</summary>
 public sealed class MapFairness
 {
-    private const string TerrainSymbols = ".#~^cC";
     private const int ClosedSquareRadius = 4;
     private const int ExposedDistance = 6;
     private const int StraightCost = 10;
     private const int DiagonalCost = 14;
 
-    private readonly MapFile _map;
+    private readonly MapData _map;
     private readonly int _width;
     private readonly int _height;
     private readonly char[] _tiles;
     private readonly bool[] _wide;
 
-    private MapFairness(MapFile map)
+    private MapFairness(MapData map)
     {
         _map = map;
         _width = map.Width;
@@ -56,9 +33,9 @@ public sealed class MapFairness
     }
 
     /// <summary>Returns one message for every broken rule, so an empty list means a fair map.</summary>
-    public static List<string> Check(MapFile map)
+    public static List<string> Check(MapData map)
     {
-        var problems = CheckFormat(map);
+        var problems = CheckHeader(map);
         if (problems.Count == 0)
         {
             new MapFairness(map).CheckRules(problems);
@@ -67,18 +44,14 @@ public sealed class MapFairness
         return problems;
     }
 
-    private static List<string> CheckFormat(MapFile map)
+    private static List<string> CheckHeader(MapData map)
     {
         var problems = new List<string>();
-        Require(problems, map.FormatVersion == 1, "formatVersion must be 1");
         Require(problems, map.NameKey == $"map.{map.Id}.name", "nameKey must be map.<id>.name");
         Require(problems, map.DescriptionKey == $"map.{map.Id}.description", "descriptionKey must be map.<id>.description");
-        Require(problems, map.Terrain.Length == map.Height, "terrain must have one row per tile of height");
-        Require(problems, map.Terrain.All(row => row.Length == map.Width), "every terrain row must have one symbol per tile of width");
-        Require(problems, map.Terrain.All(row => row.All(symbol => TerrainSymbols.Contains(symbol))), $"terrain may only use {TerrainSymbols}");
-        Require(problems, map.StartPositions.Length is >= 2 and <= 4, "a map needs two to four start positions");
-        Require(problems, map.MaxPlayers == map.StartPositions.Length, "maxPlayers must equal the number of start positions");
-        Require(problems, map.StartPositions.Length != 4 || map.MawSpawns.Length == 2, "a four-player map needs two Maw spawns");
+        Require(problems, map.StartPositions.Count is >= 2 and <= 4, "a map needs two to four start positions");
+        Require(problems, map.MaxPlayers == map.StartPositions.Count, "maxPlayers must equal the number of start positions");
+        Require(problems, map.StartPositions.Count != 4 || map.MawSpawns.Count == 2, "a four-player map needs two Maw spawns");
         Require(
             problems,
             map.StartPositions.Concat(map.MawSpawns).All(spot => spot.X >= 1 && spot.Y >= 1 && spot.X < map.Width - 1 && spot.Y < map.Height - 1),
@@ -152,19 +125,24 @@ public sealed class MapFairness
     /// </summary>
     private bool HasTwoWaysIn(List<int> plateau, HashSet<int> others)
     {
-        var route = WideRoute(plateau, others, new HashSet<int>());
+        var route = WideRoute(plateau, others, closedCenter: null);
         return route.Count > 0
-            && route.SelectMany(tile => Square(tile, ClosedSquareRadius)).Distinct()
-                .All(center => WideRoute(plateau, others, Square(center, ClosedSquareRadius).ToHashSet()).Count > 0);
+            && route.SelectMany(tile => Square(tile, ClosedSquareRadius)).Distinct().AsParallel()
+                .All(center => WideRoute(plateau, others, center).Count > 0);
     }
 
     /// <summary>The shortest route that stays three tiles wide, or an empty list.</summary>
-    private List<int> WideRoute(List<int> from, HashSet<int> to, HashSet<int> closed)
+    private List<int> WideRoute(List<int> from, HashSet<int> to, int? closedCenter)
     {
+        bool IsOpen(int tile) => _wide[tile]
+            && (closedCenter is not { } center
+                || Math.Abs(X(tile) - X(center)) > ClosedSquareRadius
+                || Math.Abs(Y(tile) - Y(center)) > ClosedSquareRadius);
+
         var previous = new int[_tiles.Length];
         Array.Fill(previous, -1);
         var queue = new Queue<int>();
-        foreach (var tile in from.Where(tile => _wide[tile] && !closed.Contains(tile)))
+        foreach (var tile in from.Where(IsOpen))
         {
             previous[tile] = tile;
             queue.Enqueue(tile);
@@ -186,7 +164,7 @@ public sealed class MapFairness
 
             foreach (var next in Neighbours(tile))
             {
-                if (previous[next] < 0 && _wide[next] && !closed.Contains(next))
+                if (previous[next] < 0 && IsOpen(next))
                 {
                     previous[next] = tile;
                     queue.Enqueue(next);
@@ -268,7 +246,7 @@ public sealed class MapFairness
 
     private static bool IsSand(char symbol) => symbol is '.' or '~' or 'c' or 'C';
 
-    private int Index(Spot spot) => At(spot.X, spot.Y);
+    private int Index(TilePoint spot) => At(spot.X, spot.Y);
 
     private int At(int x, int y) => (y * _width) + x;
 
