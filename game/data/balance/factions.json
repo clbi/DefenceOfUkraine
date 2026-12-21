@@ -19,7 +19,7 @@
     },
     {
       "id": "sirocco",
-      "costPercent": 90,
+      "costPercent": 94,
       "buildTimePercent": 85,
       "healthPercent": 85,
       "speedPercent": 115,
@@ -35,11 +35,11 @@
     },
     {
       "id": "korrath",
-      "costPercent": 115,
-      "buildTimePercent": 115,
-      "healthPercent": 125,
+      "costPercent": 105,
+      "buildTimePercent": 105,
+      "healthPercent": 130,
       "speedPercent": 85,
-      "damagePercent": 110,
+      "damagePercent": 112,
       "specialUnit": "colossus_tank",
       "palacePower": {
         "type": "missile",

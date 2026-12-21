@@ -244,7 +244,8 @@ public class AiTests
         Build(sim, 0, "heavy_factory", 16, 5);
         Building radar = Build(sim, 0, "radar", 5, 15);
         sim.Economy.UpdateTotals();
-        sim.World.Players[0].Cash = 1000;
+        // Just too little for a harvester, whatever the balance data says it costs.
+        sim.World.Players[0].Cash = sim.Data.Units.Single(def => def.IsHarvester).Cost - 200;
         List<GameCommand> commands = Think(sim);
         GameCommand sell = Assert.Single(commands, command => command.Type == CommandType.SellBuilding);
         Assert.Equal(radar.Id, sell.TargetId);
