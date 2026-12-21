@@ -189,20 +189,161 @@
       "kind": "vehicle",
       "image": "units/armored_car.png",
       "team": "units/armored_car_team.png",
+      "glow": "units/armored_car_glow.png",
+      "shadow": "units/armored_car_shadow.png",
       "frameSize": [
-        40,
-        40
+        86,
+        92
       ],
+      "anchor": [
+        35.0,
+        51.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 16,
       "turret": {
         "image": "units/armored_car_turret.png",
         "team": "units/armored_car_turret_team.png",
         "frameSize": [
-          40,
-          40
+          62,
+          64
         ],
-        "pivot": [
-          -1,
-          0
+        "anchor": [
+          31.0,
+          52.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -2.56,
+            -0.0
+          ],
+          [
+            -2.51,
+            -0.5
+          ],
+          [
+            -2.37,
+            -0.98
+          ],
+          [
+            -2.13,
+            -1.42
+          ],
+          [
+            -1.81,
+            -1.81
+          ],
+          [
+            -1.42,
+            -2.13
+          ],
+          [
+            -0.98,
+            -2.37
+          ],
+          [
+            -0.5,
+            -2.51
+          ],
+          [
+            -0.0,
+            -2.56
+          ],
+          [
+            0.5,
+            -2.51
+          ],
+          [
+            0.98,
+            -2.37
+          ],
+          [
+            1.42,
+            -2.13
+          ],
+          [
+            1.81,
+            -1.81
+          ],
+          [
+            2.13,
+            -1.42
+          ],
+          [
+            2.37,
+            -0.98
+          ],
+          [
+            2.51,
+            -0.5
+          ],
+          [
+            2.56,
+            -0.0
+          ],
+          [
+            2.51,
+            0.5
+          ],
+          [
+            2.37,
+            0.98
+          ],
+          [
+            2.13,
+            1.42
+          ],
+          [
+            1.81,
+            1.81
+          ],
+          [
+            1.42,
+            2.13
+          ],
+          [
+            0.98,
+            2.37
+          ],
+          [
+            0.5,
+            2.51
+          ],
+          [
+            0.0,
+            2.56
+          ],
+          [
+            -0.5,
+            2.51
+          ],
+          [
+            -0.98,
+            2.37
+          ],
+          [
+            -1.42,
+            2.13
+          ],
+          [
+            -1.81,
+            1.81
+          ],
+          [
+            -2.13,
+            1.42
+          ],
+          [
+            -2.37,
+            0.98
+          ],
+          [
+            -2.51,
+            0.5
+          ]
         ]
       }
     },
@@ -210,20 +351,161 @@
       "kind": "vehicle",
       "image": "units/battle_tank.png",
       "team": "units/battle_tank_team.png",
+      "glow": "units/battle_tank_glow.png",
+      "shadow": "units/battle_tank_shadow.png",
       "frameSize": [
-        40,
-        40
+        100,
+        100
       ],
+      "anchor": [
+        39.0,
+        51.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 16,
       "turret": {
         "image": "units/battle_tank_turret.png",
         "team": "units/battle_tank_turret_team.png",
         "frameSize": [
-          48,
-          48
+          90,
+          94
         ],
-        "pivot": [
-          0,
-          0
+        "anchor": [
+          45.0,
+          64.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -1.6,
+            -0.0
+          ],
+          [
+            -1.57,
+            -0.31
+          ],
+          [
+            -1.48,
+            -0.61
+          ],
+          [
+            -1.33,
+            -0.89
+          ],
+          [
+            -1.13,
+            -1.13
+          ],
+          [
+            -0.89,
+            -1.33
+          ],
+          [
+            -0.61,
+            -1.48
+          ],
+          [
+            -0.31,
+            -1.57
+          ],
+          [
+            -0.0,
+            -1.6
+          ],
+          [
+            0.31,
+            -1.57
+          ],
+          [
+            0.61,
+            -1.48
+          ],
+          [
+            0.89,
+            -1.33
+          ],
+          [
+            1.13,
+            -1.13
+          ],
+          [
+            1.33,
+            -0.89
+          ],
+          [
+            1.48,
+            -0.61
+          ],
+          [
+            1.57,
+            -0.31
+          ],
+          [
+            1.6,
+            -0.0
+          ],
+          [
+            1.57,
+            0.31
+          ],
+          [
+            1.48,
+            0.61
+          ],
+          [
+            1.33,
+            0.89
+          ],
+          [
+            1.13,
+            1.13
+          ],
+          [
+            0.89,
+            1.33
+          ],
+          [
+            0.61,
+            1.48
+          ],
+          [
+            0.31,
+            1.57
+          ],
+          [
+            0.0,
+            1.6
+          ],
+          [
+            -0.31,
+            1.57
+          ],
+          [
+            -0.61,
+            1.48
+          ],
+          [
+            -0.89,
+            1.33
+          ],
+          [
+            -1.13,
+            1.13
+          ],
+          [
+            -1.33,
+            0.89
+          ],
+          [
+            -1.48,
+            0.61
+          ],
+          [
+            -1.57,
+            0.31
+          ]
         ]
       }
     },
@@ -231,20 +513,161 @@
       "kind": "vehicle",
       "image": "units/rocket_truck.png",
       "team": "units/rocket_truck_team.png",
+      "glow": "units/rocket_truck_glow.png",
+      "shadow": "units/rocket_truck_shadow.png",
       "frameSize": [
-        40,
-        40
+        87,
+        91
       ],
+      "anchor": [
+        37.0,
+        50.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 16,
       "turret": {
         "image": "units/rocket_truck_turret.png",
         "team": "units/rocket_truck_turret_team.png",
         "frameSize": [
-          40,
-          40
+          48,
+          54
         ],
-        "pivot": [
-          -5,
-          0
+        "anchor": [
+          24.0,
+          47.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -5.44,
+            -0.0
+          ],
+          [
+            -5.34,
+            -1.06
+          ],
+          [
+            -5.03,
+            -2.08
+          ],
+          [
+            -4.52,
+            -3.02
+          ],
+          [
+            -3.85,
+            -3.85
+          ],
+          [
+            -3.02,
+            -4.52
+          ],
+          [
+            -2.08,
+            -5.03
+          ],
+          [
+            -1.06,
+            -5.34
+          ],
+          [
+            -0.0,
+            -5.44
+          ],
+          [
+            1.06,
+            -5.34
+          ],
+          [
+            2.08,
+            -5.03
+          ],
+          [
+            3.02,
+            -4.52
+          ],
+          [
+            3.85,
+            -3.85
+          ],
+          [
+            4.52,
+            -3.02
+          ],
+          [
+            5.03,
+            -2.08
+          ],
+          [
+            5.34,
+            -1.06
+          ],
+          [
+            5.44,
+            -0.0
+          ],
+          [
+            5.34,
+            1.06
+          ],
+          [
+            5.03,
+            2.08
+          ],
+          [
+            4.52,
+            3.02
+          ],
+          [
+            3.85,
+            3.85
+          ],
+          [
+            3.02,
+            4.52
+          ],
+          [
+            2.08,
+            5.03
+          ],
+          [
+            1.06,
+            5.34
+          ],
+          [
+            0.0,
+            5.44
+          ],
+          [
+            -1.06,
+            5.34
+          ],
+          [
+            -2.08,
+            5.03
+          ],
+          [
+            -3.02,
+            4.52
+          ],
+          [
+            -3.85,
+            3.85
+          ],
+          [
+            -4.52,
+            3.02
+          ],
+          [
+            -5.03,
+            2.08
+          ],
+          [
+            -5.34,
+            1.06
+          ]
         ]
       }
     },
@@ -252,20 +675,160 @@
       "kind": "vehicle",
       "image": "units/siege_vehicle.png",
       "team": "units/siege_vehicle_team.png",
+      "shadow": "units/siege_vehicle_shadow.png",
       "frameSize": [
-        48,
-        48
+        146,
+        132
       ],
+      "anchor": [
+        58.0,
+        65.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 22,
       "turret": {
         "image": "units/siege_vehicle_turret.png",
         "team": "units/siege_vehicle_turret_team.png",
         "frameSize": [
-          56,
-          56
+          124,
+          122
         ],
-        "pivot": [
-          -1,
-          0
+        "anchor": [
+          62.0,
+          88.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -3.2,
+            -0.0
+          ],
+          [
+            -3.14,
+            -0.62
+          ],
+          [
+            -2.96,
+            -1.22
+          ],
+          [
+            -2.66,
+            -1.78
+          ],
+          [
+            -2.26,
+            -2.26
+          ],
+          [
+            -1.78,
+            -2.66
+          ],
+          [
+            -1.22,
+            -2.96
+          ],
+          [
+            -0.62,
+            -3.14
+          ],
+          [
+            -0.0,
+            -3.2
+          ],
+          [
+            0.62,
+            -3.14
+          ],
+          [
+            1.22,
+            -2.96
+          ],
+          [
+            1.78,
+            -2.66
+          ],
+          [
+            2.26,
+            -2.26
+          ],
+          [
+            2.66,
+            -1.78
+          ],
+          [
+            2.96,
+            -1.22
+          ],
+          [
+            3.14,
+            -0.62
+          ],
+          [
+            3.2,
+            -0.0
+          ],
+          [
+            3.14,
+            0.62
+          ],
+          [
+            2.96,
+            1.22
+          ],
+          [
+            2.66,
+            1.78
+          ],
+          [
+            2.26,
+            2.26
+          ],
+          [
+            1.78,
+            2.66
+          ],
+          [
+            1.22,
+            2.96
+          ],
+          [
+            0.62,
+            3.14
+          ],
+          [
+            0.0,
+            3.2
+          ],
+          [
+            -0.62,
+            3.14
+          ],
+          [
+            -1.22,
+            2.96
+          ],
+          [
+            -1.78,
+            2.66
+          ],
+          [
+            -2.26,
+            2.26
+          ],
+          [
+            -2.66,
+            1.78
+          ],
+          [
+            -2.96,
+            1.22
+          ],
+          [
+            -3.14,
+            0.62
+          ]
         ]
       }
     },
@@ -273,20 +836,162 @@
       "kind": "vehicle",
       "image": "units/colossus_tank.png",
       "team": "units/colossus_tank_team.png",
+      "glow": "units/colossus_tank_glow.png",
+      "shadow": "units/colossus_tank_shadow.png",
       "frameSize": [
-        48,
-        48
+        145,
+        145
       ],
+      "anchor": [
+        58.0,
+        76.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 25,
       "turret": {
         "image": "units/colossus_tank_turret.png",
         "team": "units/colossus_tank_turret_team.png",
+        "glow": "units/colossus_tank_turret_glow.png",
         "frameSize": [
-          64,
-          64
+          124,
+          126
         ],
-        "pivot": [
-          -1,
-          0
+        "anchor": [
+          62.0,
+          88.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -1.92,
+            -0.0
+          ],
+          [
+            -1.88,
+            -0.37
+          ],
+          [
+            -1.77,
+            -0.73
+          ],
+          [
+            -1.6,
+            -1.07
+          ],
+          [
+            -1.36,
+            -1.36
+          ],
+          [
+            -1.07,
+            -1.6
+          ],
+          [
+            -0.73,
+            -1.77
+          ],
+          [
+            -0.37,
+            -1.88
+          ],
+          [
+            -0.0,
+            -1.92
+          ],
+          [
+            0.37,
+            -1.88
+          ],
+          [
+            0.73,
+            -1.77
+          ],
+          [
+            1.07,
+            -1.6
+          ],
+          [
+            1.36,
+            -1.36
+          ],
+          [
+            1.6,
+            -1.07
+          ],
+          [
+            1.77,
+            -0.73
+          ],
+          [
+            1.88,
+            -0.37
+          ],
+          [
+            1.92,
+            -0.0
+          ],
+          [
+            1.88,
+            0.37
+          ],
+          [
+            1.77,
+            0.73
+          ],
+          [
+            1.6,
+            1.07
+          ],
+          [
+            1.36,
+            1.36
+          ],
+          [
+            1.07,
+            1.6
+          ],
+          [
+            0.73,
+            1.77
+          ],
+          [
+            0.37,
+            1.88
+          ],
+          [
+            0.0,
+            1.92
+          ],
+          [
+            -0.37,
+            1.88
+          ],
+          [
+            -0.73,
+            1.77
+          ],
+          [
+            -1.07,
+            1.6
+          ],
+          [
+            -1.36,
+            1.36
+          ],
+          [
+            -1.6,
+            1.07
+          ],
+          [
+            -1.77,
+            0.73
+          ],
+          [
+            -1.88,
+            0.37
+          ]
         ]
       }
     },
@@ -294,20 +999,161 @@
       "kind": "vehicle",
       "image": "units/resonance_tank.png",
       "team": "units/resonance_tank_team.png",
+      "shadow": "units/resonance_tank_shadow.png",
       "frameSize": [
-        48,
-        48
+        96,
+        88
       ],
+      "anchor": [
+        40.0,
+        46.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 16,
       "turret": {
         "image": "units/resonance_tank_turret.png",
         "team": "units/resonance_tank_turret_team.png",
+        "glow": "units/resonance_tank_turret_glow.png",
         "frameSize": [
-          48,
-          48
+          62,
+          74
         ],
-        "pivot": [
-          -1,
-          0
+        "anchor": [
+          31.0,
+          56.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            -0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ],
+          [
+            0.0,
+            -0.0
+          ]
         ]
       }
     },
@@ -315,20 +1161,161 @@
       "kind": "vehicle",
       "image": "units/turncoat_truck.png",
       "team": "units/turncoat_truck_team.png",
+      "glow": "units/turncoat_truck_glow.png",
+      "shadow": "units/turncoat_truck_shadow.png",
       "frameSize": [
-        40,
-        40
+        83,
+        88
       ],
+      "anchor": [
+        34.0,
+        49.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 16,
       "turret": {
         "image": "units/turncoat_truck_turret.png",
-        "team": "units/turncoat_truck_turret_team.png",
+        "glow": "units/turncoat_truck_turret_glow.png",
         "frameSize": [
-          40,
-          40
+          48,
+          53
         ],
-        "pivot": [
-          2,
-          0
+        "anchor": [
+          24.0,
+          48.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
+        "pivots": [
+          [
+            -6.4,
+            -0.0
+          ],
+          [
+            -6.28,
+            -1.25
+          ],
+          [
+            -5.91,
+            -2.45
+          ],
+          [
+            -5.32,
+            -3.56
+          ],
+          [
+            -4.53,
+            -4.53
+          ],
+          [
+            -3.56,
+            -5.32
+          ],
+          [
+            -2.45,
+            -5.91
+          ],
+          [
+            -1.25,
+            -6.28
+          ],
+          [
+            -0.0,
+            -6.4
+          ],
+          [
+            1.25,
+            -6.28
+          ],
+          [
+            2.45,
+            -5.91
+          ],
+          [
+            3.56,
+            -5.32
+          ],
+          [
+            4.53,
+            -4.53
+          ],
+          [
+            5.32,
+            -3.56
+          ],
+          [
+            5.91,
+            -2.45
+          ],
+          [
+            6.28,
+            -1.25
+          ],
+          [
+            6.4,
+            -0.0
+          ],
+          [
+            6.28,
+            1.25
+          ],
+          [
+            5.91,
+            2.45
+          ],
+          [
+            5.32,
+            3.56
+          ],
+          [
+            4.53,
+            4.53
+          ],
+          [
+            3.56,
+            5.32
+          ],
+          [
+            2.45,
+            5.91
+          ],
+          [
+            1.25,
+            6.28
+          ],
+          [
+            0.0,
+            6.4
+          ],
+          [
+            -1.25,
+            6.28
+          ],
+          [
+            -2.45,
+            5.91
+          ],
+          [
+            -3.56,
+            5.32
+          ],
+          [
+            -4.53,
+            4.53
+          ],
+          [
+            -5.32,
+            3.56
+          ],
+          [
+            -5.91,
+            2.45
+          ],
+          [
+            -6.28,
+            1.25
+          ]
         ]
       }
     },
@@ -336,37 +1323,73 @@
       "kind": "vehicle",
       "image": "units/harvester.png",
       "team": "units/harvester_team.png",
+      "glow": "units/harvester_glow.png",
+      "shadow": "units/harvester_shadow.png",
       "frameSize": [
-        48,
-        48
-      ]
+        145,
+        146
+      ],
+      "anchor": [
+        64.0,
+        80.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 27
     },
     "base_crawler": {
       "kind": "vehicle",
       "image": "units/base_crawler.png",
       "team": "units/base_crawler_team.png",
+      "glow": "units/base_crawler_glow.png",
+      "shadow": "units/base_crawler_shadow.png",
       "frameSize": [
-        56,
-        56
-      ]
+        150,
+        162
+      ],
+      "anchor": [
+        62.0,
+        88.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 28
     },
     "skylift": {
       "kind": "aircraft",
       "image": "units/skylift.png",
       "team": "units/skylift_team.png",
+      "glow": "units/skylift_glow.png",
+      "shadow": "units/skylift_shadow.png",
       "frameSize": [
-        72,
-        72
-      ]
+        142,
+        145
+      ],
+      "anchor": [
+        62.0,
+        79.0
+      ],
+      "scale": 0.5,
+      "directions": 32,
+      "radius": 25
     },
     "trooper": {
       "kind": "infantry",
       "image": "units/trooper.png",
       "team": "units/trooper_team.png",
+      "glow": "units/trooper_glow.png",
+      "shadow": "units/trooper_shadow.png",
       "frameSize": [
-        24,
-        24
+        73,
+        78
       ],
+      "anchor": [
+        29.0,
+        44.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "radius": 8,
       "frames": [
         "idle",
         "walk_1",
@@ -399,10 +1422,19 @@
       "kind": "infantry",
       "image": "units/rocket_trooper.png",
       "team": "units/rocket_trooper_team.png",
+      "glow": "units/rocket_trooper_glow.png",
+      "shadow": "units/rocket_trooper_shadow.png",
       "frameSize": [
-        24,
-        24
+        75,
+        91
       ],
+      "anchor": [
+        31.0,
+        52.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "radius": 8,
       "frames": [
         "idle",
         "walk_1",
@@ -435,10 +1467,19 @@
       "kind": "infantry",
       "image": "units/engineer.png",
       "team": "units/engineer_team.png",
+      "glow": "units/engineer_glow.png",
+      "shadow": "units/engineer_shadow.png",
       "frameSize": [
-        24,
-        24
+        64,
+        70
       ],
+      "anchor": [
+        24.0,
+        40.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "radius": 8,
       "frames": [
         "idle",
         "walk_1",
@@ -471,10 +1512,19 @@
       "kind": "infantry",
       "image": "units/oathguard.png",
       "team": "units/oathguard_team.png",
+      "glow": "units/oathguard_glow.png",
+      "shadow": "units/oathguard_shadow.png",
       "frameSize": [
-        24,
-        24
+        78,
+        90
       ],
+      "anchor": [
+        34.0,
+        50.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "radius": 8,
       "frames": [
         "idle",
         "walk_1",
@@ -507,10 +1557,19 @@
       "kind": "infantry",
       "image": "units/shade.png",
       "team": "units/shade_team.png",
+      "glow": "units/shade_glow.png",
+      "shadow": "units/shade_shadow.png",
       "frameSize": [
-        24,
-        24
+        74,
+        84
       ],
+      "anchor": [
+        30.0,
+        48.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "radius": 8,
       "frames": [
         "idle",
         "walk_1",
@@ -544,10 +1603,17 @@
     "fabrication_hub": {
       "image": "buildings/fabrication_hub.png",
       "team": "buildings/fabrication_hub_team.png",
+      "glow": "buildings/fabrication_hub_glow.png",
+      "shadow": "buildings/fabrication_hub_shadow.png",
       "frameSize": [
-        96,
-        96
+        253,
+        222
       ],
+      "anchor": [
+        95.0,
+        128.0
+      ],
+      "scale": 0.5,
       "footprint": [
         3,
         3
@@ -556,10 +1622,17 @@
     "power_plant": {
       "image": "buildings/power_plant.png",
       "team": "buildings/power_plant_team.png",
+      "glow": "buildings/power_plant_glow.png",
+      "shadow": "buildings/power_plant_shadow.png",
       "frameSize": [
-        64,
-        64
+        165,
+        164
       ],
+      "anchor": [
+        61.0,
+        101.0
+      ],
+      "scale": 0.5,
       "footprint": [
         2,
         2
@@ -568,10 +1641,17 @@
     "refinery": {
       "image": "buildings/refinery.png",
       "team": "buildings/refinery_team.png",
+      "glow": "buildings/refinery_glow.png",
+      "shadow": "buildings/refinery_shadow.png",
       "frameSize": [
-        96,
-        64
+        215,
+        178
       ],
+      "anchor": [
+        95.0,
+        103.0
+      ],
+      "scale": 0.5,
       "footprint": [
         3,
         2
@@ -580,10 +1660,17 @@
     "silo": {
       "image": "buildings/silo.png",
       "team": "buildings/silo_team.png",
+      "glow": "buildings/silo_glow.png",
+      "shadow": "buildings/silo_shadow.png",
       "frameSize": [
-        64,
-        64
+        141,
+        143
       ],
+      "anchor": [
+        61.0,
+        80.0
+      ],
+      "scale": 0.5,
       "footprint": [
         2,
         2
@@ -592,10 +1679,17 @@
     "barracks": {
       "image": "buildings/barracks.png",
       "team": "buildings/barracks_team.png",
+      "glow": "buildings/barracks_glow.png",
+      "shadow": "buildings/barracks_shadow.png",
       "frameSize": [
-        64,
-        64
+        179,
+        163
       ],
+      "anchor": [
+        61.0,
+        100.0
+      ],
+      "scale": 0.5,
       "footprint": [
         2,
         2
@@ -604,10 +1698,17 @@
     "light_factory": {
       "image": "buildings/light_factory.png",
       "team": "buildings/light_factory_team.png",
+      "glow": "buildings/light_factory_glow.png",
+      "shadow": "buildings/light_factory_shadow.png",
       "frameSize": [
-        64,
-        64
+        161,
+        168
       ],
+      "anchor": [
+        61.0,
+        105.0
+      ],
+      "scale": 0.5,
       "footprint": [
         2,
         2
@@ -616,10 +1717,17 @@
     "heavy_factory": {
       "image": "buildings/heavy_factory.png",
       "team": "buildings/heavy_factory_team.png",
+      "glow": "buildings/heavy_factory_glow.png",
+      "shadow": "buildings/heavy_factory_shadow.png",
       "frameSize": [
-        96,
-        64
+        243,
+        178
       ],
+      "anchor": [
+        95.0,
+        115.0
+      ],
+      "scale": 0.5,
       "footprint": [
         3,
         2
@@ -628,10 +1736,17 @@
     "radar": {
       "image": "buildings/radar.png",
       "team": "buildings/radar_team.png",
+      "glow": "buildings/radar_glow.png",
+      "shadow": "buildings/radar_shadow.png",
       "frameSize": [
-        64,
-        64
+        166,
+        164
       ],
+      "anchor": [
+        61.0,
+        101.0
+      ],
+      "scale": 0.5,
       "footprint": [
         2,
         2
@@ -639,13 +1754,20 @@
       "spinner": {
         "image": "buildings/radar_dish.png",
         "team": "buildings/radar_dish_team.png",
+        "glow": "buildings/radar_dish_glow.png",
         "frameSize": [
-          48,
-          48
+          76,
+          94
         ],
+        "anchor": [
+          38.0,
+          97.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
         "pivot": [
           0,
-          -11
+          -11.52
         ],
         "degreesPerSecond": 45
       }
@@ -653,10 +1775,17 @@
     "repair_pad": {
       "image": "buildings/repair_pad.png",
       "team": "buildings/repair_pad_team.png",
+      "glow": "buildings/repair_pad_glow.png",
+      "shadow": "buildings/repair_pad_shadow.png",
       "frameSize": [
-        96,
-        96
+        196,
+        196
       ],
+      "anchor": [
+        95.0,
+        102.0
+      ],
+      "scale": 0.5,
       "footprint": [
         3,
         3
@@ -665,10 +1794,16 @@
     "cannon_turret": {
       "image": "buildings/cannon_turret.png",
       "team": "buildings/cannon_turret_team.png",
+      "shadow": "buildings/cannon_turret_shadow.png",
       "frameSize": [
-        32,
-        32
+        100,
+        67
       ],
+      "anchor": [
+        27.0,
+        39.0
+      ],
+      "scale": 0.5,
       "footprint": [
         1,
         1
@@ -676,10 +1811,17 @@
       "turret": {
         "image": "buildings/cannon_turret_turret.png",
         "team": "buildings/cannon_turret_turret_team.png",
+        "glow": "buildings/cannon_turret_turret_glow.png",
         "frameSize": [
-          48,
-          48
+          90,
+          95
         ],
+        "anchor": [
+          45.0,
+          73.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
         "pivot": [
           0,
           0
@@ -689,10 +1831,16 @@
     "rocket_turret": {
       "image": "buildings/rocket_turret.png",
       "team": "buildings/rocket_turret_team.png",
+      "shadow": "buildings/rocket_turret_shadow.png",
       "frameSize": [
-        32,
-        32
+        85,
+        70
       ],
+      "anchor": [
+        28.0,
+        32.0
+      ],
+      "scale": 0.5,
       "footprint": [
         1,
         1
@@ -700,10 +1848,17 @@
       "turret": {
         "image": "buildings/rocket_turret_turret.png",
         "team": "buildings/rocket_turret_turret_team.png",
+        "glow": "buildings/rocket_turret_turret_glow.png",
         "frameSize": [
-          48,
-          48
+          60,
+          71
         ],
+        "anchor": [
+          30.0,
+          65.0
+        ],
+        "scale": 0.5,
+        "directions": 32,
         "pivot": [
           0,
           0
@@ -713,10 +1868,17 @@
     "research_center": {
       "image": "buildings/research_center.png",
       "team": "buildings/research_center_team.png",
+      "glow": "buildings/research_center_glow.png",
+      "shadow": "buildings/research_center_shadow.png",
       "frameSize": [
-        64,
-        64
+        167,
+        162
       ],
+      "anchor": [
+        61.0,
+        99.0
+      ],
+      "scale": 0.5,
       "footprint": [
         2,
         2
@@ -725,10 +1887,17 @@
     "spaceport": {
       "image": "buildings/spaceport.png",
       "team": "buildings/spaceport_team.png",
+      "glow": "buildings/spaceport_glow.png",
+      "shadow": "buildings/spaceport_shadow.png",
       "frameSize": [
-        96,
-        96
+        254,
+        200
       ],
+      "anchor": [
+        95.0,
+        94.0
+      ],
+      "scale": 0.5,
       "footprint": [
         3,
         3
@@ -737,10 +1906,17 @@
     "palace": {
       "image": "buildings/palace.png",
       "team": "buildings/palace_team.png",
+      "glow": "buildings/palace_glow.png",
+      "shadow": "buildings/palace_shadow.png",
       "frameSize": [
-        96,
-        96
+        239,
+        238
       ],
+      "anchor": [
+        95.0,
+        139.0
+      ],
+      "scale": 0.5,
       "footprint": [
         3,
         3
@@ -749,10 +1925,17 @@
     "wall": {
       "image": "buildings/wall.png",
       "team": "buildings/wall_team.png",
+      "glow": "buildings/wall_glow.png",
+      "shadow": "buildings/wall_shadow.png",
       "frameSize": [
-        32,
-        32
+        90,
+        95
       ],
+      "anchor": [
+        36.0,
+        54.0
+      ],
+      "scale": 0.5,
       "footprint": [
         1,
         1
@@ -763,58 +1946,44 @@
   "terrain": {
     "sand": {
       "image": "terrain/sand.png",
-      "layout": "position_4x4"
-    },
-    "rock": {
-      "image": "terrain/rock.png",
-      "layout": "dual_grid"
+      "layout": "ground"
     },
     "dunes": {
       "image": "terrain/dunes.png",
-      "layout": "dual_grid"
+      "layout": "ground"
+    },
+    "rock": {
+      "image": "terrain/rock.png",
+      "layout": "ground"
     },
     "mountain": {
       "image": "terrain/mountain.png",
-      "layout": "dual_grid"
+      "layout": "ground"
+    },
+    "cliff": {
+      "image": "terrain/cliff.png",
+      "layout": "ground"
+    },
+    "wobble": {
+      "image": "terrain/wobble.png",
+      "layout": "ground"
     },
     "foundation_slab": {
       "image": "terrain/foundation_slab.png",
-      "layout": "variants_4x1"
-    },
-    "shroud": {
-      "image": "terrain/shroud.png",
-      "layout": "dual_grid"
-    },
-    "fog": {
-      "image": "terrain/fog.png",
-      "layout": "dual_grid"
-    },
-    "crystal_low": {
-      "image": "terrain/crystal_low.png",
-      "layout": "dual_grid"
-    },
-    "crystal_medium": {
-      "image": "terrain/crystal_medium.png",
-      "layout": "dual_grid"
-    },
-    "crystal_high": {
-      "image": "terrain/crystal_high.png",
-      "layout": "dual_grid"
-    },
-    "rich_crystal_low": {
-      "image": "terrain/rich_crystal_low.png",
-      "layout": "dual_grid"
-    },
-    "rich_crystal_medium": {
-      "image": "terrain/rich_crystal_medium.png",
-      "layout": "dual_grid"
-    },
-    "rich_crystal_high": {
-      "image": "terrain/rich_crystal_high.png",
-      "layout": "dual_grid"
+      "layout": "variants_4x1",
+      "scale": 0.5
     },
     "crystal": {
       "image": "terrain/crystal.png",
+      "layout": "crystal_6x3",
+      "frameSize": [
+        96,
+        128
+      ],
+      "scale": 0.5
+    },
+    "rich_crystal": {
+      "image": "terrain/rich_crystal.png",
       "layout": "crystal_6x3",
       "frameSize": [
         96,
@@ -947,9 +2116,10 @@
     "scorch": {
       "image": "effects/scorch.png",
       "frameSize": [
-        32,
-        32
+        96,
+        96
       ],
+      "scale": 0.5,
       "frameCount": 4,
       "fps": 0,
       "loop": false
@@ -957,9 +2127,10 @@
     "rubble": {
       "image": "effects/rubble.png",
       "frameSize": [
-        32,
-        32
+        112,
+        112
       ],
+      "scale": 0.5,
       "frameCount": 4,
       "fps": 0,
       "loop": false
@@ -967,9 +2138,10 @@
     "track_mark": {
       "image": "effects/track_mark.png",
       "frameSize": [
-        16,
-        24
+        32,
+        48
       ],
+      "scale": 0.5,
       "frameCount": 1,
       "fps": 0,
       "loop": false
@@ -1013,9 +2185,14 @@
     "heavy_shell": {
       "image": "effects/heavy_shell.png",
       "frameSize": [
-        16,
-        16
+        22,
+        15
       ],
+      "anchor": [
+        10.0,
+        12.0
+      ],
+      "scale": 0.5,
       "frameCount": 1,
       "fps": 0,
       "loop": false
@@ -1023,9 +2200,14 @@
     "rocket": {
       "image": "effects/rocket.png",
       "frameSize": [
-        16,
-        16
+        27,
+        15
       ],
+      "anchor": [
+        14.0,
+        11.0
+      ],
+      "scale": 0.5,
       "frameCount": 1,
       "fps": 0,
       "loop": false
@@ -1033,9 +2215,14 @@
     "hammerfall_missile": {
       "image": "effects/hammerfall_missile.png",
       "frameSize": [
-        48,
-        48
+        92,
+        55
       ],
+      "anchor": [
+        48.0,
+        37.0
+      ],
+      "scale": 0.5,
       "frameCount": 1,
       "fps": 0,
       "loop": false
@@ -1045,19 +2232,29 @@
     "sand_beast_ripple": {
       "image": "sand_beast/sand_beast_ripple.png",
       "frameSize": [
-        96,
-        96
+        200,
+        200
       ],
-      "frameCount": 8,
-      "fps": 10,
+      "anchor": [
+        100.0,
+        100.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "fps": 8,
       "loop": true
     },
     "sand_beast_warning": {
       "image": "sand_beast/sand_beast_warning.png",
       "frameSize": [
-        96,
-        96
+        204,
+        204
       ],
+      "anchor": [
+        102.0,
+        102.0
+      ],
+      "scale": 0.5,
       "frameCount": 8,
       "fps": 8,
       "loop": false
@@ -1065,11 +2262,16 @@
     "sand_beast_bite": {
       "image": "sand_beast/sand_beast_bite.png",
       "frameSize": [
-        96,
-        96
+        204,
+        206
       ],
+      "anchor": [
+        102.0,
+        102.0
+      ],
+      "scale": 0.5,
       "frameCount": 12,
-      "fps": 14,
+      "fps": 12,
       "loop": false,
       "swallowFrame": 7
     }
