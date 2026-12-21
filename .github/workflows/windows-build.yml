@@ -1,0 +1,53 @@
+name: Windows build
+on:
+  push:
+    branches: [main]
+    paths: ["game/**", "src/**", ".github/workflows/windows-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-build
+  cancel-in-progress: true
+env:
+  GODOT: "4.8"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}-mono-windows
+      - name: Download Godot and the Windows template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT}-stable"
+          curl -fsSLO "$base/Godot_v${GODOT}-stable_mono_linux_x86_64.zip"
+          curl -fsSLO "$base/Godot_v${GODOT}-stable_mono_export_templates.tpz"
+          curl -fsSL "$base/SHA512-SUMS.txt" | grep -E "mono_linux_x86_64.zip|mono_export_templates.tpz" | sha512sum -c -
+          mkdir -p ~/godot
+          unzip -q "Godot_v${GODOT}-stable_mono_linux_x86_64.zip" -d ~/godot
+          unzip -q "Godot_v${GODOT}-stable_mono_export_templates.tpz" "templates/windows_release_x86_64*" "templates/version.txt" -d ~/godot
+          rm -f Godot_v*
+      - name: Export
+        run: |
+          templates=~/.local/share/godot/export_templates/${GODOT}.stable.mono
+          mkdir -p "$templates" build/windows
+          cp ~/godot/templates/* "$templates/"
+          godot=$(ls ~/godot/Godot_v*/Godot_v*.x86_64)
+          dotnet build game/Sandbreaker.csproj
+          "$godot" --headless --path game --import
+          "$godot" --headless --path game --export-release Windows ../build/windows/Sandbreaker.exe
+          test -s build/windows/Sandbreaker.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sandbreaker-windows
+          path: build/windows
+          retention-days: 30
