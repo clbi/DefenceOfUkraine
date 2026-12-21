@@ -196,7 +196,7 @@ Advisor: **Teodric Quill**, Senior Broker. See [the campaign design](README.md) 
 |---|---|
 | Group | D |
 | Region | `singing_basin` |
-| Start | `crawler` in the east, 5000 credits, 4 `battle_tank`, 6 `armored_car`, 6 `trooper` |
+| Start | `crawler` in the east, 7000 credits, 4 `battle_tank`, 6 `armored_car`, 6 `trooper` |
 | Enemies | `halcyon` `normal`, base in the northwest; `korrath` `normal`, base in the southwest; the two are at war with each other |
 | Maw | on |
 | Fails on | nothing extra |
@@ -225,7 +225,7 @@ Advisor: **Teodric Quill**, Senior Broker. See [the campaign design](README.md) 
 |---|---|
 | Group | D |
 | Region | `lantern_shelf` |
-| Start | `base` in the northeast, 4500 credits, 4 `battle_tank`, 2 `rocket_truck`, 4 `engineer`, 8 `trooper` |
+| Start | `advanced` base in the northeast, 4500 credits, 4 `battle_tank`, 2 `rocket_truck`, 4 `engineer`, 8 `trooper` |
 | Enemies | `halcyon` `normal`, base in the southwest with a `research_center` |
 | Maw | on |
 | Fails on | `lose(halcyon_research_center)` before objective 1 is done |
@@ -255,7 +255,7 @@ Advisor: **Teodric Quill**, Senior Broker. See [the campaign design](README.md) 
 |---|---|
 | Group | E |
 | Region | `meridian` |
-| Start | `base` in the east, 6000 credits, 6 `battle_tank`, 2 `turncoat_truck`, 4 `rocket_truck`, 3 `engineer`, 8 `trooper` |
+| Start | `advanced` base in the east, 6000 credits, 6 `battle_tank`, 2 `turncoat_truck`, 4 `rocket_truck`, 3 `engineer`, 8 `trooper` |
 | Enemies | `halcyon` `hard`, base in the northwest with a `palace`; `korrath` `normal`, base in the southwest; both hostile to each other |
 | Maw | on |
 | Fails on | `lose(record_house)` |
