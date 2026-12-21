@@ -1,0 +1,138 @@
+using Sandbreaker.Simulation.State;
+
+namespace Sandbreaker.Simulation.Ai;
+
+/// <summary>
+/// What separates the three levels: pace, planning and care. Never resources, prices or sight,
+/// which are the same as for a human.
+/// </summary>
+internal sealed record AiProfile
+{
+    /// <summary>Ticks between decisions.</summary>
+    public required int ThinkInterval { get; init; }
+
+    /// <summary>Building ids in the order they are wanted. A lost building is missing again and gets rebuilt.</summary>
+    public required IReadOnlyList<string> BuildOrder { get; init; }
+
+    /// <summary>Lays foundations first, so that buildings do not decay.</summary>
+    public required bool LaysFoundations { get; init; }
+
+    /// <summary>Repairs buildings below this health.</summary>
+    public required int RepairBelowPercent { get; init; }
+    public required int Harvesters { get; init; }
+
+    /// <summary>Units waiting in each factory.</summary>
+    public required int QueueLength { get; init; }
+
+    /// <summary>Stops producing at this army value in credits.</summary>
+    public required int MaxArmyValue { get; init; }
+
+    public required int FirstWaveTick { get; init; }
+    public required int WaveInterval { get; init; }
+    /// <summary>Army value of the first attack, and how much each one adds.</summary>
+    public required int WaveValue { get; init; }
+    public required int WaveGrowth { get; init; }
+    public required int MaxWaveValue { get; init; }
+    /// <summary>Goes home when less than this is left of the attack. 0 fights to the end.</summary>
+    public required int RetreatPercent { get; init; }
+
+    /// <summary>Fast vehicles sent after harvesters, and the pause between raids.</summary>
+    public required int RaidSize { get; init; }
+    public required int RaidInterval { get; init; }
+
+    /// <summary>
+    /// The habits of an experienced player: scouts all match, builds what beats the units it has
+    /// seen, saves harvesters and damaged vehicles, and joins the attacks of its team.
+    /// </summary>
+    public required bool Experienced { get; init; }
+
+    /// <summary>Buys from the spaceport at or below this price. 0 never buys.</summary>
+    public required int SpaceportPricePercent { get; init; }
+
+    /// <summary>Army value the attack after <paramref name="wavesSent"/> others waits for.</summary>
+    public int NeededFor(int wavesSent) => Math.Min(MaxWaveValue, WaveValue + WaveGrowth * wavesSent);
+
+    public static AiProfile For(Controller controller) => controller switch
+    {
+        Controller.AiEasy => Easy,
+        Controller.AiHard => Hard,
+        _ => Normal,
+    };
+
+    private static readonly AiProfile Easy = new()
+    {
+        ThinkInterval = 60,
+        BuildOrder =
+        [
+            "power_plant", "refinery", "barracks", "light_factory", "cannon_turret", "radar", "heavy_factory",
+            "cannon_turret", "refinery", "research_center",
+        ],
+        LaysFoundations = false,
+        RepairBelowPercent = 0,
+        Harvesters = 2,
+        QueueLength = 1,
+        MaxArmyValue = 5000,
+        FirstWaveTick = 10800,
+        WaveInterval = 4800,
+        WaveValue = 800,
+        WaveGrowth = 400,
+        MaxWaveValue = 4000,
+        RetreatPercent = 0,
+        RaidSize = 1,
+        RaidInterval = 6000,
+        Experienced = false,
+        SpaceportPricePercent = 0,
+    };
+
+    private static readonly AiProfile Normal = new()
+    {
+        ThinkInterval = 25,
+        BuildOrder =
+        [
+            "power_plant", "refinery", "barracks", "light_factory", "refinery", "cannon_turret", "heavy_factory", "radar",
+            "cannon_turret", "repair_pad", "rocket_turret", "research_center", "cannon_turret", "palace", "refinery",
+            "rocket_turret", "spaceport",
+        ],
+        LaysFoundations = true,
+        RepairBelowPercent = 60,
+        Harvesters = 4,
+        QueueLength = 1,
+        MaxArmyValue = 12000,
+        FirstWaveTick = 7200,
+        WaveInterval = 3000,
+        WaveValue = 1500,
+        WaveGrowth = 800,
+        MaxWaveValue = 9000,
+        RetreatPercent = 25,
+        RaidSize = 2,
+        RaidInterval = 3600,
+        Experienced = false,
+        SpaceportPricePercent = 85,
+    };
+
+    private static readonly AiProfile Hard = new()
+    {
+        ThinkInterval = 10,
+        BuildOrder =
+        [
+            "power_plant", "refinery", "barracks", "light_factory", "refinery", "heavy_factory", "cannon_turret", "radar",
+            "refinery", "repair_pad", "heavy_factory", "research_center", "rocket_turret", "cannon_turret", "palace",
+            "spaceport", "rocket_turret", "barracks", "cannon_turret", "refinery", "rocket_turret",
+        ],
+        LaysFoundations = true,
+        RepairBelowPercent = 80,
+        Harvesters = 7,
+        QueueLength = 2,
+        MaxArmyValue = 25000,
+        FirstWaveTick = 4800,
+        WaveInterval = 1800,
+        WaveValue = 2000,
+        WaveGrowth = 1200,
+        MaxWaveValue = 16000,
+        RetreatPercent = 35,
+        RaidSize = 3,
+        RaidInterval = 2400,
+        Experienced = true,
+        SpaceportPricePercent = 100,
+    };
+}

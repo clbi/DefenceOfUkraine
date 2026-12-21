@@ -15,8 +15,11 @@ public partial class App : Node
     {
         Instance = this;
         Loc.Load("en");
+        Settings.Load();
         Content = new GameContent();
     }
+
+    public override void _Ready() => Settings.Current.Apply();
 
     /// <summary>Replaces the current screen.</summary>
     public void Show(Node screen)
