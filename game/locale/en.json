@@ -36,5 +36,15 @@
   "building.spaceport.name": "Spaceport",
   "building.palace.name": "Palace",
   "world.crystal": "Solite",
-  "world.sand_beast": "The Maw"
+  "world.sand_beast": "The Maw",
+  "map.shattered-basin.name": "Shattered Basin",
+  "map.shattered-basin.description": "Corner bases around a walled basin, with a pass into the rich Solite on every side.",
+  "map.glasswater-crossing.name": "Glasswater Crossing",
+  "map.glasswater-crossing.description": "Two bases to the north face two to the south, which makes it a natural choice for two against two.",
+  "map.pinwheel-dunes.name": "Pinwheel Dunes",
+  "map.pinwheel-dunes.description": "Curved ridges and deep dunes slow every attack and hide the way to the next base.",
+  "map.twin-ledges.name": "Twin Ledges",
+  "map.twin-ledges.description": "A quick duel between two corner bases, with an open field in the middle.",
+  "map.saltback-ridge.name": "Saltback Ridge",
+  "map.saltback-ridge.description": "West meets east across a broken ridge, and whoever holds the gap holds the rich Solite."
 }
