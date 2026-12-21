@@ -1,0 +1,1832 @@
+{
+  "formatVersion": 1,
+  "sounds": {
+    "alert_attack": {
+      "files": [
+        "sfx/alert_attack.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -3,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 3000,
+      "positional": false,
+      "loop": false
+    },
+    "alert_info": {
+      "files": [
+        "sfx/alert_info.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -7,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 300,
+      "positional": false,
+      "loop": false
+    },
+    "alert_low_power": {
+      "files": [
+        "sfx/alert_low_power.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -4,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 3000,
+      "positional": false,
+      "loop": false
+    },
+    "alert_objective": {
+      "files": [
+        "sfx/alert_objective.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -4,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "alert_sand_beast": {
+      "files": [
+        "sfx/alert_sand_beast.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -1,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 3000,
+      "positional": false,
+      "loop": false
+    },
+    "ambience_desert_wind": {
+      "files": [
+        "ambience/desert_wind.ogg"
+      ],
+      "bus": "Ambience",
+      "volumeDb": -16,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "base_crawler_deploy": {
+      "files": [
+        "sfx/base_crawler_deploy.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -2,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "build_cancel": {
+      "files": [
+        "sfx/build_cancel.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "build_complete": {
+      "files": [
+        "sfx/build_complete.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "build_construct_loop": {
+      "files": [
+        "sfx/build_construct_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -14,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "build_place": {
+      "files": [
+        "sfx/build_place_1.wav",
+        "sfx/build_place_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.03,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "build_slab": {
+      "files": [
+        "sfx/build_slab_1.wav",
+        "sfx/build_slab_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -6,
+      "pitchJitter": 0.05,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "building_captured": {
+      "files": [
+        "sfx/building_captured.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -2,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "building_decay": {
+      "files": [
+        "sfx/building_decay_1.wav",
+        "sfx/building_decay_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -12,
+      "pitchJitter": 0.08,
+      "maxInstances": 2,
+      "cooldownMs": 1500,
+      "positional": true,
+      "loop": false
+    },
+    "building_sold": {
+      "files": [
+        "sfx/building_sold.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -4,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "command_attack": {
+      "files": [
+        "sfx/command_attack_1.wav",
+        "sfx/command_attack_2.wav",
+        "sfx/command_attack_3.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 50,
+      "positional": false,
+      "loop": false
+    },
+    "command_group_assign": {
+      "files": [
+        "sfx/command_group_assign.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -8,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "command_harvest": {
+      "files": [
+        "sfx/command_harvest_1.wav",
+        "sfx/command_harvest_2.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -7,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 50,
+      "positional": false,
+      "loop": false
+    },
+    "command_move": {
+      "files": [
+        "sfx/command_move_1.wav",
+        "sfx/command_move_2.wav",
+        "sfx/command_move_3.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -7,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 50,
+      "positional": false,
+      "loop": false
+    },
+    "command_select": {
+      "files": [
+        "sfx/command_select_1.wav",
+        "sfx/command_select_2.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -9,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 50,
+      "positional": false,
+      "loop": false
+    },
+    "command_stop": {
+      "files": [
+        "sfx/command_stop.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -7,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 50,
+      "positional": false,
+      "loop": false
+    },
+    "credits_down": {
+      "files": [
+        "sfx/credits_down_1.wav",
+        "sfx/credits_down_2.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -20,
+      "pitchJitter": 0.03,
+      "maxInstances": 1,
+      "cooldownMs": 60,
+      "positional": false,
+      "loop": false
+    },
+    "credits_up": {
+      "files": [
+        "sfx/credits_up_1.wav",
+        "sfx/credits_up_2.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -18,
+      "pitchJitter": 0.03,
+      "maxInstances": 1,
+      "cooldownMs": 60,
+      "positional": false,
+      "loop": false
+    },
+    "engine_heavy_loop": {
+      "files": [
+        "sfx/engine_heavy_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -15,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "engine_light_loop": {
+      "files": [
+        "sfx/engine_light_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -18,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "engine_scout_loop": {
+      "files": [
+        "sfx/engine_scout_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -19,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "engine_skylift_loop": {
+      "files": [
+        "sfx/engine_skylift_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -14,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "engine_tank_loop": {
+      "files": [
+        "sfx/engine_tank_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -16,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "explosion_building": {
+      "files": [
+        "sfx/explosion_building_1.wav",
+        "sfx/explosion_building_2.wav",
+        "sfx/explosion_building_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 2,
+      "pitchJitter": 0.04,
+      "maxInstances": 3,
+      "cooldownMs": 80,
+      "positional": true,
+      "loop": false
+    },
+    "explosion_hammerfall_warhead": {
+      "files": [
+        "sfx/explosion_hammerfall_warhead.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 5,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "explosion_infantry": {
+      "files": [
+        "sfx/explosion_infantry_1.wav",
+        "sfx/explosion_infantry_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -7,
+      "pitchJitter": 0.07,
+      "maxInstances": 4,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "explosion_vehicle_heavy": {
+      "files": [
+        "sfx/explosion_vehicle_heavy_1.wav",
+        "sfx/explosion_vehicle_heavy_2.wav",
+        "sfx/explosion_vehicle_heavy_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 0,
+      "pitchJitter": 0.05,
+      "maxInstances": 4,
+      "cooldownMs": 50,
+      "positional": true,
+      "loop": false
+    },
+    "explosion_vehicle_light": {
+      "files": [
+        "sfx/explosion_vehicle_light_1.wav",
+        "sfx/explosion_vehicle_light_2.wav",
+        "sfx/explosion_vehicle_light_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.06,
+      "maxInstances": 4,
+      "cooldownMs": 50,
+      "positional": true,
+      "loop": false
+    },
+    "harvester_harvest_loop": {
+      "files": [
+        "sfx/harvester_harvest_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -11,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "harvester_unload": {
+      "files": [
+        "sfx/harvester_unload_1.wav",
+        "sfx/harvester_unload_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -8,
+      "pitchJitter": 0.03,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "impact_bullet": {
+      "files": [
+        "sfx/impact_bullet_1.wav",
+        "sfx/impact_bullet_2.wav",
+        "sfx/impact_bullet_3.wav",
+        "sfx/impact_bullet_4.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -13,
+      "pitchJitter": 0.1,
+      "maxInstances": 5,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "impact_sand": {
+      "files": [
+        "sfx/impact_sand_1.wav",
+        "sfx/impact_sand_2.wav",
+        "sfx/impact_sand_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -8,
+      "pitchJitter": 0.07,
+      "maxInstances": 5,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "impact_shell": {
+      "files": [
+        "sfx/impact_shell_1.wav",
+        "sfx/impact_shell_2.wav",
+        "sfx/impact_shell_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -6,
+      "pitchJitter": 0.07,
+      "maxInstances": 5,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "infantry_crushed": {
+      "files": [
+        "sfx/infantry_crushed_1.wav",
+        "sfx/infantry_crushed_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -8,
+      "pitchJitter": 0.08,
+      "maxInstances": 3,
+      "cooldownMs": 60,
+      "positional": true,
+      "loop": false
+    },
+    "infantry_death": {
+      "files": [
+        "sfx/infantry_death_1.wav",
+        "sfx/infantry_death_2.wav",
+        "sfx/infantry_death_3.wav",
+        "sfx/infantry_death_4.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -9,
+      "pitchJitter": 0.08,
+      "maxInstances": 4,
+      "cooldownMs": 60,
+      "positional": true,
+      "loop": false
+    },
+    "music_defeat": {
+      "files": [
+        "music/defeat.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "music_iron_storm": {
+      "files": [
+        "music/iron_storm.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -8,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "music_main_theme": {
+      "files": [
+        "music/main_theme.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "music_open_dunes": {
+      "files": [
+        "music/open_dunes.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -9,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "music_shellfire": {
+      "files": [
+        "music/shellfire.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -8,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "music_supply_lines": {
+      "files": [
+        "music/supply_lines.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -9,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "music_victory": {
+      "files": [
+        "music/victory.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "music_war_table": {
+      "files": [
+        "music/war_table.ogg"
+      ],
+      "bus": "Music",
+      "volumeDb": -12,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": true
+    },
+    "power_down": {
+      "files": [
+        "sfx/power_down.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -3,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "power_hammerfall_siren": {
+      "files": [
+        "sfx/power_hammerfall_siren.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "power_oathguard_call": {
+      "files": [
+        "sfx/power_oathguard_call.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -1,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "power_shade_infiltration": {
+      "files": [
+        "sfx/power_shade_infiltration.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "power_up": {
+      "files": [
+        "sfx/power_up.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -4,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "radar_offline": {
+      "files": [
+        "sfx/radar_offline.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "radar_online": {
+      "files": [
+        "sfx/radar_online.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "repair_loop": {
+      "files": [
+        "sfx/repair_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -13,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "sand_beast_dive": {
+      "files": [
+        "sfx/sand_beast_dive.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "sand_beast_emerge": {
+      "files": [
+        "sfx/sand_beast_emerge_1.wav",
+        "sfx/sand_beast_emerge_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 3,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "sand_beast_rumble_loop": {
+      "files": [
+        "sfx/sand_beast_rumble_loop.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -7,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": true
+    },
+    "sand_beast_swallow": {
+      "files": [
+        "sfx/sand_beast_swallow_1.wav",
+        "sfx/sand_beast_swallow_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 1,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "skylift_pickup": {
+      "files": [
+        "sfx/skylift_pickup.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -9,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "spaceport_delivery": {
+      "files": [
+        "sfx/spaceport_delivery.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "turret_rotate": {
+      "files": [
+        "sfx/turret_rotate.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -17,
+      "pitchJitter": 0.05,
+      "maxInstances": 3,
+      "cooldownMs": 200,
+      "positional": true,
+      "loop": false
+    },
+    "ui_back": {
+      "files": [
+        "sfx/ui_back.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_chat": {
+      "files": [
+        "sfx/ui_chat.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -8,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 100,
+      "positional": false,
+      "loop": false
+    },
+    "ui_click": {
+      "files": [
+        "sfx/ui_click.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_countdown": {
+      "files": [
+        "sfx/ui_countdown.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -4,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_error": {
+      "files": [
+        "sfx/ui_error.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 150,
+      "positional": false,
+      "loop": false
+    },
+    "ui_hover": {
+      "files": [
+        "sfx/ui_hover.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -14,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 40,
+      "positional": false,
+      "loop": false
+    },
+    "ui_map_ping": {
+      "files": [
+        "sfx/ui_map_ping.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -3,
+      "pitchJitter": 0.0,
+      "maxInstances": 3,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_match_start": {
+      "files": [
+        "sfx/ui_match_start.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -2,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_player_joined": {
+      "files": [
+        "sfx/ui_player_joined.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_player_left": {
+      "files": [
+        "sfx/ui_player_left.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_ready": {
+      "files": [
+        "sfx/ui_ready.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "ui_toggle": {
+      "files": [
+        "sfx/ui_toggle.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -8,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": false,
+      "loop": false
+    },
+    "unit_ready": {
+      "files": [
+        "sfx/unit_ready.wav"
+      ],
+      "bus": "Ui",
+      "volumeDb": -6,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 100,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ally_under_attack": {
+      "files": [
+        "voice/en/ally_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_base_under_attack": {
+      "files": [
+        "voice/en/base_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_building_captured": {
+      "files": [
+        "voice/en/building_captured.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_building_decaying": {
+      "files": [
+        "voice/en/building_decaying.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_building_lost": {
+      "files": [
+        "voice/en/building_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_building_placement_blocked": {
+      "files": [
+        "voice/en/building_placement_blocked.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_building_sold": {
+      "files": [
+        "voice/en/building_sold.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_computer_takeover": {
+      "files": [
+        "voice/en/computer_takeover.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_construction_complete": {
+      "files": [
+        "voice/en/construction_complete.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_defeat": {
+      "files": [
+        "voice/en/defeat.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_enemy_sighted": {
+      "files": [
+        "voice/en/enemy_sighted.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_engineer_attack": {
+      "files": [
+        "voice/en/engineer_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_engineer_move": {
+      "files": [
+        "voice/en/engineer_move_1.ogg",
+        "voice/en/engineer_move_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_engineer_select": {
+      "files": [
+        "voice/en/engineer_select_1.ogg",
+        "voice/en/engineer_select_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_field_depleted": {
+      "files": [
+        "voice/en/field_depleted.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_game_paused": {
+      "files": [
+        "voice/en/game_paused.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_game_resumed": {
+      "files": [
+        "voice/en/game_resumed.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_game_saved": {
+      "files": [
+        "voice/en/game_saved.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_hammerfall_launched": {
+      "files": [
+        "voice/en/hammerfall_launched.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_harvester_harvest": {
+      "files": [
+        "voice/en/harvester_harvest_1.ogg",
+        "voice/en/harvester_harvest_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_harvester_lost": {
+      "files": [
+        "voice/en/harvester_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_harvester_move": {
+      "files": [
+        "voice/en/harvester_move_1.ogg",
+        "voice/en/harvester_move_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_harvester_select": {
+      "files": [
+        "voice/en/harvester_select_1.ogg",
+        "voice/en/harvester_select_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_harvester_under_attack": {
+      "files": [
+        "voice/en/harvester_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_infantry_attack": {
+      "files": [
+        "voice/en/infantry_attack_1.ogg",
+        "voice/en/infantry_attack_2.ogg",
+        "voice/en/infantry_attack_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_infantry_move": {
+      "files": [
+        "voice/en/infantry_move_1.ogg",
+        "voice/en/infantry_move_2.ogg",
+        "voice/en/infantry_move_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_infantry_select": {
+      "files": [
+        "voice/en/infantry_select_1.ogg",
+        "voice/en/infantry_select_2.ogg",
+        "voice/en/infantry_select_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_insufficient_credits": {
+      "files": [
+        "voice/en/insufficient_credits.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_low_power": {
+      "files": [
+        "voice/en/low_power.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_match_start": {
+      "files": [
+        "voice/en/match_start.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_mission_accomplished": {
+      "files": [
+        "voice/en/mission_accomplished.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_mission_failed": {
+      "files": [
+        "voice/en/mission_failed.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_new_technology": {
+      "files": [
+        "voice/en/new_technology.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_objective_updated": {
+      "files": [
+        "voice/en/objective_updated.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_palace_ready": {
+      "files": [
+        "voice/en/palace_ready.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_player_defeated": {
+      "files": [
+        "voice/en/player_defeated.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_player_disconnected": {
+      "files": [
+        "voice/en/player_disconnected.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_player_reconnected": {
+      "files": [
+        "voice/en/player_reconnected.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_power_restored": {
+      "files": [
+        "voice/en/power_restored.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_radar_offline": {
+      "files": [
+        "voice/en/radar_offline.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_radar_online": {
+      "files": [
+        "voice/en/radar_online.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_reinforcements_arrived": {
+      "files": [
+        "voice/en/reinforcements_arrived.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_sand_beast_attack": {
+      "files": [
+        "voice/en/sand_beast_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_sand_beast_detected": {
+      "files": [
+        "voice/en/sand_beast_detected.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_shade_detected": {
+      "files": [
+        "voice/en/shade_detected.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_skylift_move": {
+      "files": [
+        "voice/en/skylift_move.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_skylift_select": {
+      "files": [
+        "voice/en/skylift_select.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_spaceport_delivery": {
+      "files": [
+        "voice/en/spaceport_delivery.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_storage_full": {
+      "files": [
+        "voice/en/storage_full.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_unit_lost": {
+      "files": [
+        "voice/en/unit_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_unit_ready": {
+      "files": [
+        "voice/en/unit_ready.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_vehicle_attack": {
+      "files": [
+        "voice/en/vehicle_attack_1.ogg",
+        "voice/en/vehicle_attack_2.ogg",
+        "voice/en/vehicle_attack_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_vehicle_move": {
+      "files": [
+        "voice/en/vehicle_move_1.ogg",
+        "voice/en/vehicle_move_2.ogg",
+        "voice/en/vehicle_move_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_vehicle_select": {
+      "files": [
+        "voice/en/vehicle_select_1.ogg",
+        "voice/en/vehicle_select_2.ogg",
+        "voice/en/vehicle_select_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_victory": {
+      "files": [
+        "voice/en/victory.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "weapon_colossus_cannon": {
+      "files": [
+        "sfx/weapon_colossus_cannon_1.wav",
+        "sfx/weapon_colossus_cannon_2.wav",
+        "sfx/weapon_colossus_cannon_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 0,
+      "pitchJitter": 0.04,
+      "maxInstances": 4,
+      "cooldownMs": 50,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_hailstorm_rockets": {
+      "files": [
+        "sfx/weapon_hailstorm_rockets_1.wav",
+        "sfx/weapon_hailstorm_rockets_2.wav",
+        "sfx/weapon_hailstorm_rockets_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.04,
+      "maxInstances": 4,
+      "cooldownMs": 50,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_hammerfall_warhead": {
+      "files": [
+        "sfx/weapon_hammerfall_warhead.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": 2,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_oathguard_rifle": {
+      "files": [
+        "sfx/weapon_oathguard_rifle_1.wav",
+        "sfx/weapon_oathguard_rifle_2.wav",
+        "sfx/weapon_oathguard_rifle_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -7,
+      "pitchJitter": 0.04,
+      "maxInstances": 5,
+      "cooldownMs": 35,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_resonance_wave": {
+      "files": [
+        "sfx/weapon_resonance_wave_1.wav",
+        "sfx/weapon_resonance_wave_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -2,
+      "pitchJitter": 0.03,
+      "maxInstances": 4,
+      "cooldownMs": 80,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_rifle": {
+      "files": [
+        "sfx/weapon_rifle_1.wav",
+        "sfx/weapon_rifle_2.wav",
+        "sfx/weapon_rifle_3.wav",
+        "sfx/weapon_rifle_4.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -9,
+      "pitchJitter": 0.06,
+      "maxInstances": 6,
+      "cooldownMs": 35,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_scout_gun": {
+      "files": [
+        "sfx/weapon_scout_gun_1.wav",
+        "sfx/weapon_scout_gun_2.wav",
+        "sfx/weapon_scout_gun_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -9,
+      "pitchJitter": 0.06,
+      "maxInstances": 5,
+      "cooldownMs": 35,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_shade_charge": {
+      "files": [
+        "sfx/weapon_shade_charge.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -4,
+      "pitchJitter": 0.0,
+      "maxInstances": 2,
+      "cooldownMs": 0,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_shoulder_rocket": {
+      "files": [
+        "sfx/weapon_shoulder_rocket_1.wav",
+        "sfx/weapon_shoulder_rocket_2.wav",
+        "sfx/weapon_shoulder_rocket_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -6,
+      "pitchJitter": 0.05,
+      "maxInstances": 5,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_siege_shell": {
+      "files": [
+        "sfx/weapon_siege_shell_1.wav",
+        "sfx/weapon_siege_shell_2.wav",
+        "sfx/weapon_siege_shell_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -1,
+      "pitchJitter": 0.04,
+      "maxInstances": 4,
+      "cooldownMs": 50,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_tank_cannon": {
+      "files": [
+        "sfx/weapon_tank_cannon_1.wav",
+        "sfx/weapon_tank_cannon_2.wav",
+        "sfx/weapon_tank_cannon_3.wav",
+        "sfx/weapon_tank_cannon_4.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.05,
+      "maxInstances": 5,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_turncoat_gas": {
+      "files": [
+        "sfx/weapon_turncoat_gas_1.wav",
+        "sfx/weapon_turncoat_gas_2.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -5,
+      "pitchJitter": 0.05,
+      "maxInstances": 4,
+      "cooldownMs": 80,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_turret_cannon": {
+      "files": [
+        "sfx/weapon_turret_cannon_1.wav",
+        "sfx/weapon_turret_cannon_2.wav",
+        "sfx/weapon_turret_cannon_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -3,
+      "pitchJitter": 0.05,
+      "maxInstances": 4,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_turret_rockets": {
+      "files": [
+        "sfx/weapon_turret_rockets_1.wav",
+        "sfx/weapon_turret_rockets_2.wav",
+        "sfx/weapon_turret_rockets_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -4,
+      "pitchJitter": 0.05,
+      "maxInstances": 4,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    },
+    "weapon_twin_autocannon": {
+      "files": [
+        "sfx/weapon_twin_autocannon_1.wav",
+        "sfx/weapon_twin_autocannon_2.wav",
+        "sfx/weapon_twin_autocannon_3.wav"
+      ],
+      "bus": "Sfx",
+      "volumeDb": -6,
+      "pitchJitter": 0.05,
+      "maxInstances": 5,
+      "cooldownMs": 40,
+      "positional": true,
+      "loop": false
+    }
+  }
+}
