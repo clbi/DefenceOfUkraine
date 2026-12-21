@@ -29,15 +29,19 @@ public sealed class AtlasPacker
 
     private readonly List<(AtlasCell Cell, Image Sheet, Rect2I Source)> _waiting = [];
 
-    /// <summary>Cuts a sheet into cells, row by row from the top.</summary>
+    private readonly List<Image> _sheets = [];
+
+    /// <summary>Cuts a sheet into cells, row by row from the top. The packer frees the sheet when it has built the atlas.</summary>
     public AtlasCell[] Add(Image sheet, Vector2I size)
     {
+        _sheets.Add(sheet);
         int columns = sheet.GetWidth() / size.X, rows = sheet.GetHeight() / size.Y;
         var cells = new AtlasCell[columns * rows];
         for (int i = 0; i < cells.Length; i++)
         {
             var full = new Rect2I(new Vector2I(i % columns, i / columns) * size, size);
-            Rect2I used = sheet.GetRegion(full).GetUsedRect();
+            using Image region = sheet.GetRegion(full);
+            Rect2I used = region.GetUsedRect();
             if (used.HasArea())
             {
                 // One empty pixel around the picture gives it a smooth edge.
@@ -70,18 +74,21 @@ public sealed class AtlasPacker
             pen.X += source.Size.X + Gap;
             shelf = Math.Max(shelf, source.Size.Y);
         }
-        int height = Mathf.NearestPo2(pen.Y + shelf);
+        int height = pen.Y + shelf;
         if (height > MaxHeight)
         {
-            throw new InvalidDataException($"The art needs an atlas {pen.Y + shelf} pixels high, but {MaxHeight} is the most.");
+            throw new InvalidDataException($"The art needs an atlas {height} pixels high, but {MaxHeight} is the most.");
         }
 
-        Image atlas = Image.CreateEmpty(Width, height, false, Image.Format.Rgba8);
+        using Image atlas = Image.CreateEmpty(Width, height, false, Image.Format.Rgba8);
         foreach ((AtlasCell cell, Image sheet, Rect2I source) in _waiting)
         {
             atlas.BlitRect(sheet, source, (Vector2I)cell.Origin);
         }
         _waiting.Clear();
+        // Waiting for the garbage collector would keep hundreds of megabytes of pictures through the match.
+        _sheets.ForEach(sheet => sheet.Dispose());
+        _sheets.Clear();
         atlas.PremultiplyAlpha();
         if (mipmaps)
         {
