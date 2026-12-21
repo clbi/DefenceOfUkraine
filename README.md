@@ -18,6 +18,7 @@ To **develop**:
 ```sh
 dotnet test Sandbreaker.sln                 # all unit tests
 dotnet build game/Sandbreaker.csproj        # build the game scripts
+dotnet run -c Release --project tools/Sandbreaker.Headless -- --matches 3   # computer opponents without graphics
 godot --path game                           # start the game
 godot --path game -- --skirmish             # straight into a match; also --map ID --ais 0-3 --faction ID --watch
 godot --path game --editor                  # open the editor
@@ -38,6 +39,7 @@ godot --headless --path game --export-release Windows ../build/windows/Sandbreak
 | `game/data/campaign` | Missions. |
 | `game/locale/en.json` | Every text the player sees. |
 | `tests/` | xUnit tests. |
+| `tools/Sandbreaker.Headless` | Plays computer opponents without graphics. Add `--verify` to compare two runs. |
 
 ## Rules for the simulation
 

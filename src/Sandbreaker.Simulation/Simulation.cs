@@ -28,6 +28,7 @@ public sealed partial class Simulation
     internal ProductionSystem Production { get; }
     internal EconomySystem Economy { get; }
     internal CombatSystem Combat { get; }
+    internal AirliftSystem Airlift { get; }
     internal VisionSystem Vision { get; }
     internal BeastSystem Beasts { get; }
     internal CommandSystem Commands { get; }
@@ -42,6 +43,7 @@ public sealed partial class Simulation
         Production = new ProductionSystem(this);
         Economy = new EconomySystem(this);
         Combat = new CombatSystem(this);
+        Airlift = new AirliftSystem(this);
         Vision = new VisionSystem(this);
         Beasts = new BeastSystem(this);
         Commands = new CommandSystem(this);
@@ -76,11 +78,14 @@ public sealed partial class Simulation
         Production.Update();
         Movement.Update();
         Combat.Update();
+        Airlift.Update();
         Beasts.Update();
-        World.RemoveDead();
+        RemoveDead();
         Economy.UpdateTotals();
         Vision.Update();
         MatchRules.Update();
+        // An eliminated player's last units go at once, also when this was the final step.
+        RemoveDead();
     }
 
     private void RunAi()
