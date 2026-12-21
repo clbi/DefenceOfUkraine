@@ -43,12 +43,12 @@
   },
   "sandBeast": {
     "speed": 102,
-    "detectionRadiusTiles": 20,
+    "detectionRadiusTiles": 14,
     "killRadiusTiles": 1,
     "warningTicks": 60,
-    "digestTicks": 1800,
+    "digestTicks": 3600,
     "vehicleWeight": 100,
-    "harvesterWeight": 250
+    "harvesterWeight": 150
   },
   "terrainSpeedPercent": {
     "infantry": {

@@ -125,7 +125,7 @@
         "none": 40,
         "light": 100,
         "heavy": 120,
-        "building": 70,
+        "building": 100,
         "aircraft": 150
       },
       "effect": "none",
@@ -147,7 +147,7 @@
         "none": 130,
         "light": 40,
         "heavy": 40,
-        "building": 160,
+        "building": 260,
         "aircraft": 0
       },
       "effect": "none",
@@ -169,7 +169,7 @@
         "none": 120,
         "light": 100,
         "heavy": 90,
-        "building": 80,
+        "building": 140,
         "aircraft": 0
       },
       "effect": "sonicLine",
@@ -213,7 +213,7 @@
         "none": 50,
         "light": 100,
         "heavy": 110,
-        "building": 80,
+        "building": 140,
         "aircraft": 0
       },
       "effect": "none",
@@ -267,7 +267,7 @@
     },
     {
       "id": "turret_cannon",
-      "damage": 45,
+      "damage": 51,
       "range": 5632,
       "minRange": 0,
       "cooldownTicks": 30,
@@ -289,7 +289,7 @@
     },
     {
       "id": "turret_rockets",
-      "damage": 70,
+      "damage": 80,
       "range": 8192,
       "minRange": 0,
       "cooldownTicks": 50,
