@@ -3,6 +3,7 @@ shader_type canvas_item;
 // get cliffs that are tallest toward the south, and every picture repeats only after 16 tiles.
 
 uniform sampler2D cells : repeat_disable, filter_nearest; // red rock, green dunes, blue mountain, alpha crystal
+uniform sampler2D heights : repeat_disable, filter_nearest; // red: how far into a mountain the tile lies
 uniform sampler2D sand : repeat_enable, filter_linear_mipmap;
 uniform sampler2D dunes : repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock : repeat_enable, filter_linear_mipmap;
@@ -20,8 +21,31 @@ void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy / TILE;
 }
 
-vec4 cell(ivec2 at) {
-	return texelFetch(cells, clamp(at, ivec2(0), textureSize(cells, 0) - 1), 0);
+const float RELIEF = 1.5;
+
+// Smooth curves through 3x3 tiles, which round off the corners of the map.
+void gather(vec2 at, out vec4 share, out vec4 slope_x, out vec4 slope_y, out vec2 rise) {
+	ivec2 middle = ivec2(floor(at));
+	vec2 f = at - floor(at) - 0.5;
+	vec3 wx = vec3(0.5 * (0.5 - f.x) * (0.5 - f.x), 0.75 - f.x * f.x, 0.5 * (0.5 + f.x) * (0.5 + f.x));
+	vec3 wy = vec3(0.5 * (0.5 - f.y) * (0.5 - f.y), 0.75 - f.y * f.y, 0.5 * (0.5 + f.y) * (0.5 + f.y));
+	vec3 dx = vec3(f.x - 0.5, -2.0 * f.x, f.x + 0.5);
+	vec3 dy = vec3(f.y - 0.5, -2.0 * f.y, f.y + 0.5);
+	share = vec4(0.0);
+	slope_x = vec4(0.0);
+	slope_y = vec4(0.0);
+	rise = vec2(0.0);
+	ivec2 last = textureSize(cells, 0) - 1;
+	for (int j = 0; j < 3; j++) {
+		for (int i = 0; i < 3; i++) {
+			ivec2 spot = clamp(middle + ivec2(i, j) - 1, ivec2(0), last);
+			vec4 here = texelFetch(cells, spot, 0);
+			share += here * wx[i] * wy[j];
+			slope_x += here * dx[i] * wy[j];
+			slope_y += here * wx[i] * dy[j];
+			rise += texelFetch(heights, spot, 0).r * vec2(dx[i] * wy[j], wx[i] * dy[j]);
+		}
+	}
 }
 
 // Lays a raised kind of ground over what is there. share is 0.5 at its border.
@@ -43,16 +67,10 @@ void fragment() {
 	vec3 bend = texture(wobble, uv).rgb - 0.5;
 	vec3 broad = texture(wobble, uv * 0.23 + 0.37).rgb - 0.5;
 
-	vec2 corner = floor(place - 0.5);
-	vec2 part = place - 0.5 - corner;
-	vec2 w = part * part * (3.0 - 2.0 * part);
-	vec2 dw = 6.0 * part * (1.0 - part);
-	ivec2 at = ivec2(corner);
-	vec4 a = cell(at), b = cell(at + ivec2(1, 0)), c = cell(at + ivec2(0, 1)), d = cell(at + ivec2(1, 1));
-	vec4 share = mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
-	vec4 slope_x = dw.x * mix(b - a, d - c, w.y);
-	vec4 slope_y = dw.y * mix(c - a, d - b, w.x);
-	vec4 shaped = share + 4.0 * share * (1.0 - share) * (bend.r * 0.42);
+	vec4 share, slope_x, slope_y;
+	vec2 rise;
+	gather(place + bend.rg * 0.9, share, slope_x, slope_y, rise);
+	vec4 shaped = share + 4.0 * share * (1.0 - share) * (bend.b * 0.30);
 
 	// The same picture at another size and place, so that a repeat is hard to spot
 	vec3 color = mix(texture(sand, uv).rgb, texture(sand, uv.yx * 0.61 + 0.21).rgb, smoothstep(-0.12, 0.12, broad.g));
@@ -70,6 +88,9 @@ void fragment() {
 	float drift = smoothstep(0.92, 0.55, shaped.r) * smoothstep(-0.10, 0.22, bend.g + broad.g) * 0.75;
 	stone = mix(stone, color * 0.92, drift);
 	color = raise(color, stone, face, shaped.r, vec2(slope_x.r, slope_y.r), 0.34);
-	color = raise(color, texture(mountain, uv).rgb * 1.25, face * 0.75, shaped.b, vec2(slope_x.b, slope_y.b), 0.42);
+	// The side of a mountain that faces the sun is bright
+	float sunny = dot(rise, vec2(0.93, 0.37)) * RELIEF + bend.r * 0.35;
+	vec3 peak = texture(mountain, uv).rgb * 1.35 * clamp(1.0 + sunny, 0.35, 1.9);
+	color = raise(color, peak, face * 0.75, shaped.b, vec2(slope_x.b, slope_y.b), 0.42);
 	COLOR = vec4(color, 1.0);
 }

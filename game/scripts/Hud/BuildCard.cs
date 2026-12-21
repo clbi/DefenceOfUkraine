@@ -199,7 +199,7 @@ internal partial class BuildCard(Hud hud, CardKind kind, Definition definition) 
     {
         var picture = new Rect2(0, 0, CardWidth, PictureHeight);
         DrawRect(new Rect2(Vector2.Zero, Size), HudStyle.PanelLight);
-        Color shade = _state.Locked ? new Color(0.35f, 0.33f, 0.32f) : Colors.White;
+        Color shade = _state.Locked ? new Color(0.50f, 0.47f, 0.45f) : Colors.White;
         DrawTextureRect(_picture, picture, false, shade);
         DrawTextureRect(_team, picture, false, PlayerColors.ColorOf(_state.Color) * shade);
 

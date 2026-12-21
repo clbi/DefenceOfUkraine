@@ -97,10 +97,12 @@ public partial class TerrainView : Node2D
             kinds[cell * 4 + 3] = Full(kind is Terrain.Crystal or Terrain.RichCrystal);
             ground.SetCell(TileOf(cell), 0, Vector2I.Zero);
         }
+        Image heights = Image.CreateFromData(_world.Width, _world.Height, false, Image.Format.R8, MountainHeights());
         Image cells = Image.CreateFromData(_world.Width, _world.Height, false, Image.Format.Rgba8, kinds);
 
         var material = new ShaderMaterial { Shader = ResourceLoader.Load<Shader>("res://assets/art/terrain/ground.gdshader") };
         material.SetShaderParameter("cells", ImageTexture.CreateFromImage(cells));
+        material.SetShaderParameter("heights", ImageTexture.CreateFromImage(heights));
         foreach (string picture in GroundPictures)
         {
             material.SetShaderParameter(picture, ArtLibrary.TerrainTexture(picture));
@@ -109,6 +111,31 @@ public partial class TerrainView : Node2D
         AddChild(ground);
 
         static byte Full(bool there) => there ? byte.MaxValue : (byte)0;
+    }
+
+    /// <summary>Mountains rise from their edge toward the middle.</summary>
+    private byte[] MountainHeights()
+    {
+        const int peak = 4;
+        const int step = byte.MaxValue / peak;
+        byte[] heights = new byte[_world.CellCount];
+        for (int level = 0; level < peak; level++)
+        {
+            for (int cell = 0; cell < _world.CellCount; cell++)
+            {
+                int x = _world.CellX(cell), y = _world.CellY(cell);
+                // A tile gets one step higher when all its neighbors have reached the level before.
+                if (_world.Terrain[cell] == Terrain.Mountain && heights[cell] == level * step
+                    && Reached(x - 1, y) && Reached(x + 1, y) && Reached(x, y - 1) && Reached(x, y + 1))
+                {
+                    heights[cell] += step;
+                }
+            }
+
+            bool Reached(int x, int y) =>
+                x < 0 || y < 0 || x >= _world.Width || y >= _world.Height || heights[y * _world.Width + x] >= level * step;
+        }
+        return heights;
     }
 
     /// <summary>A layer at double density with one tile set source per picture.</summary>
@@ -160,9 +187,12 @@ public partial class TerrainView : Node2D
             return;
         }
         int level = _crystalLevel[cell];
-        int variant = (int)((uint)cell * 2654435761u >> 16) % CrystalVariants;
+        Vector2I tile = TileOf(cell);
+        uint mixed = ((uint)tile.X * 374761393u) + ((uint)tile.Y * 668265263u);
+        mixed = (mixed ^ (mixed >> 13)) * 1274126177u;
+        int variant = (int)((mixed ^ (mixed >> 16)) % CrystalVariants);
         _crystals.SetCell(
-            TileOf(cell),
+            tile,
             level == 0 ? -1 : _world.Terrain[cell] == Terrain.RichCrystal ? 1 : 0,
             new Vector2I(variant, Math.Max(level - 1, 0)));
     }

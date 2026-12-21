@@ -70,7 +70,7 @@ def sheets():
     out["sand_beast/sand_beast_warning"] = [(lambda k=k: m.maw_warning((k + 1) / 8), 232, 232, 0, pit) for k in range(8)]
     out["sand_beast/sand_beast_bite"] = [(lambda k=k: m.maw_bite(k), 232, 264, 0, pit) for k in range(len(m.MAW_BITE))]
     out["effects/rubble"] = [(lambda k=k: m.rubble(k + 3), 112, 112, 0, {}) for k in range(4)]
-    out["effects/scaffold"] = [(m.scaffold, 96, 144, 0, {})]
+    out["effects/scaffold"] = [(m.scaffold, 136, 144, 0, {})]
     for name in ("rocket", "shell", "heavy_shell", "hammerfall_missile"):
         out[f"effects/{name}"] = [(getattr(m, name), 128, 96, 0, {"shadow": False})]
     for name, rich in CRYSTALS.items():
@@ -181,6 +181,11 @@ def assemble(name, columns, layers=LAYERS):
     return {**entry, "frameSize": [w, h], "anchor": [full.width / 2 - box[0], full.height / 2 - box[1]], "scale": SCALE}
 
 
+def brighten(picture):
+    """Dark metal has to be readable in a small picture on a dark panel."""
+    return picture.convert("RGB").point(lambda v: min(255, round(275 * (v / 255) ** 0.78)))
+
+
 def thin(picture):
     a = np.asarray(picture).copy()
     a[..., 3] = np.clip((a[..., 3].astype(int) - 14) * 1.0, 0, 215)
@@ -273,11 +278,12 @@ def write_manifest(names):
     cameos = manifest["ui"]["cameos"]
     for name in [n for n in sheets() if n.startswith("ui/cameos/") and wanted(n)]:
         color, team = load(name)[0]
+        color = brighten(color)
         key = name.split("/")[-1]
-        cameos[key] = {"image": save(color.convert("RGB"), f"{name}.png"), "team": save(team, f"{name}_team.png")}
+        cameos[key] = {"image": save(color, f"{name}.png"), "team": save(team, f"{name}_team.png")}
         for alias, source in (("oathguard_call", "oathguard"), ("shade_infiltration", "shade")):
             if key == source:
-                cameos[alias] = {"image": save(color.convert("RGB"), f"ui/cameos/{alias}.png"),
+                cameos[alias] = {"image": save(color, f"ui/cameos/{alias}.png"),
                                  "team": save(team, f"ui/cameos/{alias}_team.png")}
     path.write_text(json.dumps(manifest, indent=2) + "\n")
 

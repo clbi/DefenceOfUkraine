@@ -1037,14 +1037,14 @@ def crystal_field(seed, level, rich=False):
     across = [-0.27, 0.0, 0.27]
     rnd.shuffle(across)
     for i in range(level):
-        y = (i - (level - 1) / 2) * 0.34 + 0.06 + rnd.uniform(-0.14, 0.14)
+        y = (i - (level - 1) / 2) * 0.34 + 0.06 + rnd.uniform(-1, 1) * {1: 0.34, 2: 0.22, 3: 0.14}[level]
         with group((across[i] + rnd.uniform(-0.08, 0.08), y, 0)):
             crystal_cluster(seed * 31 + i * 7 + level, rich, size * rnd.choice((0.62, 0.85, 1.1)))
 
 
 # The Maw ------------------------------------------------------------------------
 
-SAND = "#8f6f4c"
+SAND = "#836345"
 
 
 def _surface(height, half, fade, n=72, name="maw_sand"):
@@ -1059,20 +1059,20 @@ def _surface(height, half, fade, n=72, name="maw_sand"):
 def maw_ripple(t):
     """The animal just below the sand, heading east. t: 0 to 1, loops."""
     def height(x, y):
-        head = 0.34 * math.exp(-((x - 0.35) / 0.34) ** 2 - (y / 0.27) ** 2)
+        head = 0.58 * math.exp(-((x - 0.35) / 0.40) ** 2 - (y / 0.31) ** 2)
         wake = 0.0
         if x < 0.4:
-            wide = 0.16 + 0.42 * (0.4 - x)
+            wide = 0.22 + 0.42 * (0.4 - x)
             roll = 0.5 + 0.5 * math.sin((x * 1.6 + t) * 2 * math.pi)
-            wake = 0.13 * math.exp(-((abs(y) - wide) / 0.13) ** 2) * max(0, 1 - (0.4 - x) / 1.5) * (0.6 + 0.4 * roll)
-            wake -= 0.05 * math.exp(-(y / 0.2) ** 2) * min(1, max(0, 0.1 - x) * 3) * max(0, 1 - (0.4 - x) / 1.5)
+            wake = 0.24 * math.exp(-((abs(y) - wide) / 0.14) ** 2) * max(0, 1 - (0.4 - x) / 1.5) * (0.6 + 0.4 * roll)
+            wake -= 0.10 * math.exp(-(y / 0.2) ** 2) * min(1, max(0, 0.1 - x) * 3) * max(0, 1 - (0.4 - x) / 1.5)
         return head + wake
 
     _surface(height, 1.3, (1.25, 1.0, 0.25, 2.2))
     for k in range(4):  # Back plates cut through the surface
         x = 0.46 - k * 0.17
         z = height(x, 0) - 0.07 + 0.025 * math.sin((t + k * 0.25) * 2 * math.pi)
-        prism([(-0.11, 0), (-0.13, 0.13), (0.07, 0.08), (0.10, 0)], -0.04, 0.04, "chitin", 0.01, axis="y", loc=(x, 0, z))
+        prism([(-0.13, 0), (-0.17, 0.20), (0.07, 0.11), (0.12, 0)], -0.055, 0.055, "chitin", 0.01, axis="y", loc=(x, 0, z))
 
 
 def _crater(radius, depth):
@@ -1084,7 +1084,7 @@ def _crater(radius, depth):
             return -depth * (1 - (d / radius) ** 2.2) + 0.10 * (d / radius) ** 6
         return 0.10 * math.exp(-((d - radius) / 0.16) ** 2)
     edge = (radius + 0.42)
-    _surface(height, 1.55, (edge, edge, 0.62, 2.0), 90, f"maw_sand_{radius:.2f}")
+    _surface(height, 2.4, (edge, edge, 0.62, 2.0), 140, f"maw_sand_{radius:.2f}")
 
 
 def maw_warning(t):

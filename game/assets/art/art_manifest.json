@@ -2149,7 +2149,7 @@
     "scaffold": {
       "image": "effects/scaffold.png",
       "frameSize": [
-        96,
+        136,
         144
       ],
       "scale": 0.5,
@@ -2247,12 +2247,12 @@
     "sand_beast_warning": {
       "image": "sand_beast/sand_beast_warning.png",
       "frameSize": [
-        204,
-        204
+        189,
+        192
       ],
       "anchor": [
-        102.0,
-        102.0
+        93.0,
+        96.0
       ],
       "scale": 0.5,
       "frameCount": 8,
@@ -2262,12 +2262,12 @@
     "sand_beast_bite": {
       "image": "sand_beast/sand_beast_bite.png",
       "frameSize": [
-        204,
-        206
+        189,
+        192
       ],
       "anchor": [
-        102.0,
-        102.0
+        93.0,
+        96.0
       ],
       "scale": 0.5,
       "frameCount": 12,
