@@ -29,7 +29,7 @@ internal partial class ResultsScreen(Hud hud) : ColorRect
     ];
 
     private readonly List<Button> _chartButtons = [];
-    private readonly TimelineChart _chart = new()
+    private readonly TimelineChart _chart = new(hud)
     {
         CustomMinimumSize = new Vector2(0, 340),
         SizeFlagsVertical = SizeFlags.ExpandFill,
@@ -75,7 +75,7 @@ internal partial class ResultsScreen(Hud hud) : ColorRect
         column.AddChild(title);
 
         string[] winners = world is { Finished: true, WinningTeam: >= 0 }
-            ? [.. Players.Where(player => player.Team == world.WinningTeam).Select(Hud.NameOf)]
+            ? [.. Players.Where(player => player.Team == world.WinningTeam).Select(hud.NameOf)]
             : [];
         string length = Loc.T("hud.results.length", HudStyle.Clock(world.Tick));
         Label detail = HudStyle.Label(
@@ -98,7 +98,7 @@ internal partial class ResultsScreen(Hud hud) : ColorRect
         {
             var name = new HBoxContainer { CustomMinimumSize = new Vector2(260, 0), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             name.AddChild(HudStyle.PlayerChip(player.Color));
-            name.AddChild(HudStyle.Label(Hud.NameOf(player), 20));
+            name.AddChild(HudStyle.Label(hud.NameOf(player), 20));
             if (hud.World.Finished && player.Team == hud.World.WinningTeam)
             {
                 name.AddChild(HudStyle.Picture(HudStyle.Icon("host"), 22, HudStyle.Warning));

@@ -53,7 +53,7 @@ internal sealed class Alerts
     {
         Player sender = _hud.World.Players[beacon.Seat];
         LastPlace = Hud.ToPixels(beacon.X, beacon.Y);
-        Feed.Add(Loc.T("hud.alert.beacon", Hud.NameOf(sender)), HudStyle.Text, HudStyle.Icon("ping"), sender.Color);
+        Feed.Add(Loc.T("hud.alert.beacon", _hud.NameOf(sender)), HudStyle.Text, HudStyle.Icon("ping"), sender.Color);
     }
 
     private void Handle(SimEvent e)
@@ -136,7 +136,7 @@ internal sealed class Alerts
 
             case SimEventType.PlayerEliminated:
                 Player loser = _hud.World.Players[e.Seat];
-                Feed.Add(Loc.T(e.Seat == me ? "hud.alert.you_eliminated" : "hud.alert.eliminated", Hud.NameOf(loser)),
+                Feed.Add(Loc.T(e.Seat == me ? "hud.alert.you_eliminated" : "hud.alert.eliminated", _hud.NameOf(loser)),
                     HudStyle.Text, HudStyle.Icon("eliminated"), loser.Color);
                 if (!_hud.World.Finished && e.Seat != me)
                 {
@@ -145,7 +145,7 @@ internal sealed class Alerts
                 break;
             case SimEventType.PlayerTakenOver:
                 Player taken = _hud.World.Players[e.Seat];
-                Feed.Add(Loc.T("hud.alert.taken_over", Hud.NameOf(taken)), HudStyle.Text, HudStyle.Icon("computer"), taken.Color);
+                Feed.Add(Loc.T("hud.alert.taken_over", _hud.NameOf(taken)), HudStyle.Text, HudStyle.Icon("computer"), taken.Color);
                 Sound("ui_player_left", "voice_computer_takeover");
                 break;
             case SimEventType.Paused:
@@ -212,7 +212,7 @@ internal sealed class Alerts
         }
     }
 
-    private string NameOf(int seat) => Hud.NameOf(_hud.World.Players[seat]);
+    private string NameOf(int seat) => _hud.NameOf(_hud.World.Players[seat]);
 
     private bool Sees(SimEvent e) =>
         _hud.Seat < 0 || _hud.Sim.View(_hud.Seat).IsVisible(_hud.World.CellAtWorld(e.X, e.Y));

@@ -5,7 +5,7 @@ using Sandbreaker.Simulation.State;
 namespace Sandbreaker.Game.Hud;
 
 /// <summary>One line per player over the length of the match. Hover to read the values.</summary>
-internal partial class TimelineChart : Control
+internal partial class TimelineChart(Hud hud) : Control
 {
     private const int FontSize = 15;
     private const int Lines = 4;
@@ -118,7 +118,7 @@ internal partial class TimelineChart : Control
             DrawMarker(end, player.Color);
             float x = plot.End.X + 14;
             DrawSymbol(new Vector2(x + 8, rows[i]), player.Color);
-            DrawString(font, new Vector2(x + 22, rows[i] + 6), Hud.NameOf(player), HorizontalAlignment.Left, Right - 40, 16, HudStyle.Text);
+            DrawString(font, new Vector2(x + 22, rows[i] + 6), hud.NameOf(player), HorizontalAlignment.Left, Right - 40, 16, HudStyle.Text);
         }
     }
 
@@ -148,7 +148,7 @@ internal partial class TimelineChart : Control
         {
             Vector2 at = box.Position + new Vector2(12, 30 + (i + 0.5f) * LabelHeight);
             DrawSymbol(at + new Vector2(8, 0), rows[i].Player.Color);
-            DrawString(font, at + new Vector2(22, 6), Hud.NameOf(rows[i].Player), HorizontalAlignment.Left, 168, 16, HudStyle.Text);
+            DrawString(font, at + new Vector2(22, 6), hud.NameOf(rows[i].Player), HorizontalAlignment.Left, 168, 16, HudStyle.Text);
             DrawString(font, at + new Vector2(192, 6), $"{_value(rows[i].Sample):N0}", HorizontalAlignment.Right, 84, 16, HudStyle.Text);
         }
     }

@@ -45,7 +45,7 @@ internal partial class StatusBanner(Hud hud) : PanelContainer
                 Player? pausedBy = hud.World.PausedBy is >= 0 and < MatchSettings.SeatCount ? hud.World.Players[hud.World.PausedBy] : null;
                 Set("pause", Loc.T("hud.pause.title"), pausedBy is null
                     ? ""
-                    : hud.IsOnlyHuman ? "" : Loc.T("hud.pause.by", Hud.NameOf(pausedBy), pausedBy.PausesLeft));
+                    : hud.IsOnlyHuman ? "" : Loc.T("hud.pause.by", hud.NameOf(pausedBy), pausedBy.PausesLeft));
                 break;
             case SessionState.WaitingForReconnect:
                 // The seats include our own when this is the computer that lost the connection.
@@ -79,6 +79,6 @@ internal partial class StatusBanner(Hud hud) : PanelContainer
         IReadOnlyList<int> seats = hud.Session.MissingSeats;
         return seats.Count == 0
             ? Loc.T("hud.waiting.someone")
-            : string.Join(", ", seats.Select(seat => Hud.NameOf(hud.World.Players[seat])));
+            : string.Join(", ", seats.Select(seat => hud.NameOf(hud.World.Players[seat])));
     }
 }

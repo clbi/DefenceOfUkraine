@@ -18,7 +18,7 @@ internal partial class SpectatorPanel(Hud hud) : VBoxContainer
         {
             if (player.IsActive)
             {
-                AddRow(player.Seat, Hud.NameOf(player), player);
+                AddRow(player.Seat, hud.NameOf(player), player);
             }
         }
     }
