@@ -29,8 +29,7 @@ public sealed class SoftSprites
     /// <summary>Broken pieces of metal and stone, one per frame.</summary>
     public Sprite Chunk { get; }
 
-    /// <param name="pack">Copies a picture to the atlas and returns its place.</param>
-    public SoftSprites(Func<Image, Vector2> pack)
+    public SoftSprites(AtlasPacker packer)
     {
         Glow = Make(128, 128, 1, (x, y, _) => MathF.Pow(Math.Max(0, 1 - MathF.Sqrt(x * x + y * y)), 2.2f));
         Ring = Make(128, 128, 1, (x, y, _) =>
@@ -70,7 +69,8 @@ public sealed class SoftSprites
                     }
                 }
             }
-            return new Sprite { Origin = pack(image), Size = new Vector2(width, height), Frames = frames };
+            var size = new Vector2I(width, height);
+            return new Sprite { Cells = packer.Add(image, size), Size = size, Frames = frames };
         }
     }
 

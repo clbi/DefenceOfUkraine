@@ -18,11 +18,13 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
 
     private readonly ArtLibrary _art = ArtLibrary.Instance;
     private readonly SpriteBatch _batch = new(ArtLibrary.Instance);
-    private readonly Sprite?[] _walls = new Sprite?[16];
+    private readonly List<Standing> _standing = [];
     private float _time;
 
     private World World => session.Simulation.World;
     private GameData Data => session.Simulation.Data;
+
+    public override void _Ready() => SpriteBatch.Prepare(this, _art.Filter);
 
     /// <summary>Redraws the part of the map in <paramref name="view"/>.</summary>
     public void Refresh(Rect2 view, double delta)
@@ -38,16 +40,10 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
     {
         _batch.Clear();
         effects.Draw(_batch, EffectLayer.Ground);
-        foreach (RememberedBuilding memory in sight.Remembered)
+        CollectStanding();
+        foreach (Standing thing in _standing)
         {
-            DrawBuilding(Data.Buildings[memory.TypeIndex], memory.TileX, memory.TileY, memory.Owner, MemoryTint, null);
-        }
-        foreach (Building building in World.Buildings)
-        {
-            if (sight.Sees(building))
-            {
-                DrawBuilding(building.Def, building.TileX, building.TileY, building.Owner, Colors.White, building);
-            }
+            DrawShadow(thing);
         }
         foreach (SandBeast beast in World.Beasts)
         {
@@ -56,41 +52,143 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
                 DrawBeast(beast);
             }
         }
-        DrawUnits(UnitCategory.Infantry);
-        DrawUnits(UnitCategory.Vehicle);
+        foreach (Standing thing in _standing)
+        {
+            if (thing.Unit is not null)
+            {
+                DrawUnit(thing.Unit, thing.Place);
+            }
+            else
+            {
+                DrawBuilding(thing);
+            }
+        }
         foreach (Projectile shot in World.Projectiles)
         {
             DrawProjectile(shot);
         }
-        DrawUnits(UnitCategory.Aircraft);
-        effects.Draw(_batch, EffectLayer.High);
-        _batch.Flush(this);
-    }
-
-    private void DrawUnits(UnitCategory category)
-    {
         foreach (Unit unit in World.Units)
         {
-            if (unit.Def.Category == category && !unit.IsCarried && sight.Sees(unit))
+            if (unit.Def.IsAircraft && sight.Sees(unit))
             {
                 DrawUnit(unit, motion.PositionOf(unit));
             }
         }
+        effects.Draw(_batch, EffectLayer.High);
+        _batch.Flush(this);
+    }
+
+    /// <summary>A building or a unit on the ground. Place is the middle of the ground it stands on.</summary>
+    private readonly record struct Standing(
+        float Depth, int Id, Vector2 Place, Sprite Sprite, int Frame, Unit? Unit, BuildingDef? Def, Building? Live, int Owner, Vector2I Tile);
+
+    /// <summary>
+    /// Lists everything in view from back to front. A building stands at the bottom edge of its
+    /// footprint, so units behind a tall one disappear behind it and units in front cover it.
+    /// </summary>
+    private void CollectStanding()
+    {
+        _standing.Clear();
+        // Tall buildings reach into the view from below.
+        Rect2 area = _batch.Area.Grow(TerrainView.TilePixels * 4);
+        foreach (RememberedBuilding memory in sight.Remembered)
+        {
+            AddBuilding(Data.Buildings[memory.TypeIndex], memory.TileX, memory.TileY, memory.Owner, null);
+        }
+        foreach (Building building in World.Buildings)
+        {
+            if (sight.Sees(building))
+            {
+                AddBuilding(building.Def, building.TileX, building.TileY, building.Owner, building);
+            }
+        }
+        foreach (Unit unit in World.Units)
+        {
+            if (unit.Def.IsAircraft || unit.IsCarried)
+            {
+                continue;
+            }
+            Vector2 place = motion.PositionOf(unit);
+            if (area.HasPoint(place) && sight.Sees(unit))
+            {
+                _standing.Add(new Standing(place.Y, unit.Id, place, _art.Units[unit.Def.Id], 0, unit, null, null, unit.Owner, default));
+            }
+        }
+        _standing.Sort(static (a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Id.CompareTo(b.Id));
+
+        void AddBuilding(BuildingDef def, int tileX, int tileY, int owner, Building? live)
+        {
+            const int tile = TerrainView.TilePixels;
+            Vector2 center = new Vector2(tileX + def.Width / 2f, tileY + def.Height / 2f) * tile;
+            if (!area.HasPoint(center) || !_art.Buildings.TryGetValue(def.Id, out Sprite? sprite))
+            {
+                return;
+            }
+            // The wall sheet has one cell for each set of neighbors.
+            int frame = def.Role == BuildingRole.Wall ? WallMask(tileX, tileY) : 0;
+            // Units drive onto a repair pad, so it is always under them.
+            float depth = def.Role == BuildingRole.RepairPad ? float.MinValue : (tileY + def.Height) * tile;
+            _standing.Add(new Standing(depth, live?.Id ?? 0, center, sprite, frame, null, def, live, owner, new Vector2I(tileX, tileY)));
+        }
+    }
+
+    /// <summary>All shadows lie on the ground, so they come before everything that stands on it.</summary>
+    private void DrawShadow(in Standing thing)
+    {
+        float strength = thing.Unit is { Def.Cloaked: true } ? 0.3f : 1;
+        if (thing.Unit is { } unit)
+        {
+            (int frame, float facing) = PoseOf(unit);
+            if (thing.Sprite.Shadow is not null)
+            {
+                _batch.Add(thing.Sprite.Shadow, frame, thing.Place, facing, new Color(1, 1, 1, strength));
+                return;
+            }
+            float blob = Selection.RadiusOf(unit.Def) * 3.2f / _art.Soft.Glow.Size.X;
+            _batch.Add(_art.Soft.Glow, 0, thing.Place + new Vector2(2, 3), 0, Contact with { A = Contact.A * strength }, blob);
+            _batch.Add(thing.Sprite, frame, thing.Place + ShadowOffset, facing, Shadow with { A = Shadow.A * strength });
+            return;
+        }
+        if (IsUnderConstruction(thing.Live))
+        {
+            return;
+        }
+        if (thing.Sprite.Shadow is not null)
+        {
+            _batch.Add(thing.Sprite.Shadow, thing.Frame, thing.Place, 0, Colors.White);
+            return;
+        }
+        for (int i = 2; i <= 8; i += 2)
+        {
+            // Several thin copies make one shadow that is darkest at the wall.
+            _batch.Add(thing.Sprite, thing.Frame, thing.Place + new Vector2(i, i * 0.8f), 0, Shadow with { A = 0.14f });
+        }
+    }
+
+    private bool IsUnderConstruction(Building? building) =>
+        building is { PlacedTick: > 0 } && World.Tick - building.PlacedTick < BuildUpTicks;
+
+    /// <summary>Frame and direction of a unit's body.</summary>
+    private (int Frame, float Facing) PoseOf(Unit unit)
+    {
+        float facing = motion.FacingOf(unit.Id);
+        if (!unit.Def.IsInfantry)
+        {
+            return (0, facing);
+        }
+        // Sheet order: idle, four walking frames, fire, dead.
+        MotionTrack track = motion.Track(unit.Id);
+        int frame = World.Tick - track.LastFireTick < FirePoseTicks ? 5
+            : track.Moving ? 1 + track.WalkSteps * 8 / WorldMath.TicksPerSecond % 4 : 0;
+        return (frame, track.Moving || unit.AttackTarget == 0 ? facing : motion.TurretOf(unit.Id));
     }
 
     private void DrawUnit(Unit unit, Vector2 position)
     {
         Sprite sprite = _art.Units[unit.Def.Id];
         MotionTrack track = motion.Track(unit.Id);
-        float facing = motion.FacingOf(unit.Id);
+        (int frame, float facing) = PoseOf(unit);
         Color color = Colors.White, team = ColorOf(unit.Owner);
-        int frame = 0;
-        if (unit.Def.IsInfantry)
-        {
-            // Sheet order: idle, four walking frames, fire, dead.
-            frame = World.Tick - track.LastFireTick < FirePoseTicks ? 5 : track.Moving ? 1 + track.WalkSteps * 8 / WorldMath.TicksPerSecond % 4 : 0;
-            facing = track.Moving || unit.AttackTarget == 0 ? facing : motion.TurretOf(unit.Id);
-        }
         if (unit.Def.Cloaked)
         {
             color.A = team.A = 0.55f;
@@ -98,18 +196,11 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
 
         if (unit.Def.IsAircraft)
         {
-            _batch.Add(sprite, 0, position + new Vector2(14, 18), facing, Shadow);
+            _batch.Add(sprite.Shadow ?? sprite, 0, position + new Vector2(14, 18), facing, sprite.Shadow is null ? Shadow : Colors.White);
             if (unit.PassengerId != 0 && World.FindUnit(unit.PassengerId) is { } passenger)
             {
                 _batch.AddWithTeam(_art.Units[passenger.Def.Id], 0, position, facing, Colors.White, ColorOf(passenger.Owner));
             }
-        }
-        else
-        {
-            float strength = unit.Def.Cloaked ? 0.3f : 1;
-            float blob = Selection.RadiusOf(unit.Def) * 3.2f / _art.Soft.Glow.Size.X;
-            _batch.Add(_art.Soft.Glow, 0, position + new Vector2(2, 3), 0, Contact with { A = Contact.A * strength }, blob);
-            _batch.Add(sprite, frame, position + ShadowOffset, facing, Shadow with { A = Shadow.A * strength });
         }
         _batch.AddWithTeam(sprite, frame, position, facing, color, team);
         if (unit.Def.Cloaked)
@@ -122,7 +213,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             float aim = unit.Def.TurretTurnRate > 0 ? motion.TurretOf(unit.Id) : facing;
             // The barrel kicks back for a moment after a shot.
             float recoil = Math.Max(0, 3 - (World.Tick - track.LastFireTick)) * 0.7f;
-            _batch.AddWithTeam(turret, 0, position + turret.Pivot.Rotated(facing) - Vector2.FromAngle(aim) * recoil, aim, color, team);
+            _batch.AddWithTeam(turret, 0, position + turret.PivotOn(sprite, facing) - Vector2.FromAngle(aim) * recoil, aim, color, team);
         }
         if (unit.ConvertedTicks > 0)
         {
@@ -131,46 +222,28 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         }
     }
 
-    private void DrawBuilding(BuildingDef def, int tileX, int tileY, int owner, Color tint, Building? live)
+    private void DrawBuilding(in Standing thing)
     {
-        if (!_art.Buildings.TryGetValue(def.Id, out Sprite? sprite))
-        {
-            return;
-        }
         const int tile = TerrainView.TilePixels;
-        Vector2 size = new(def.Width * tile, def.Height * tile);
-        Vector2 center = new Vector2(tileX * tile, tileY * tile) + size / 2;
-        Color team = ColorOf(owner) * tint;
-        if (def.Role == BuildingRole.Wall)
+        (Sprite sprite, BuildingDef def, Building? live, Vector2 center) = (thing.Sprite, thing.Def!, thing.Live, thing.Place);
+        Color tint = live is null ? MemoryTint : Colors.White, team = ColorOf(thing.Owner) * tint;
+        if (IsUnderConstruction(live))
         {
-            // The wall sheet is a 4x4 grid instead of a row.
-            int mask = WallMask(tileX, tileY);
-            sprite = _walls[mask] ??= GridCell(sprite, mask % 4, mask / 4);
-        }
-
-        int age = live is null ? BuildUpTicks : World.Tick - live.PlacedTick;
-        if (age < BuildUpTicks && live!.PlacedTick > 0)
-        {
-            float built = (age + motion.Blend) / BuildUpTicks;
-            _batch.AddWithTeam(sprite, 0, center, 0, tint with { A = built }, team with { A = built });
+            float built = (World.Tick - live!.PlacedTick + motion.Blend) / BuildUpTicks;
+            _batch.AddWithTeam(sprite, thing.Frame, center, 0, tint with { A = built }, team with { A = built });
             Sprite scaffold = _art.Effects["scaffold"];
             for (int y = 0; y < def.Height; y++)
             {
                 for (int x = 0; x < def.Width; x++)
                 {
-                    _batch.Add(scaffold, 0, new Vector2((tileX + x + 0.5f) * tile, (tileY + y + 0.5f) * tile), 0, new Color(1, 1, 1, 1 - built));
+                    _batch.Add(scaffold, 0, new Vector2(thing.Tile.X + x + 0.5f, thing.Tile.Y + y + 0.5f) * tile, 0, new Color(1, 1, 1, 1 - built));
                 }
             }
             return;
         }
 
-        for (int i = 2; i <= 8; i += 2)
-        {
-            // Several thin copies make one shadow that is darkest at the wall.
-            _batch.Add(sprite, 0, center + new Vector2(i, i * 0.8f), 0, Shadow with { A = 0.14f });
-        }
-        _batch.AddWithTeam(sprite, 0, center, 0, tint, team);
-        bool powered = live is null || !def.NeedsPower || !World.Players[owner].LowPower;
+        _batch.AddWithTeam(sprite, thing.Frame, center, 0, tint, team);
+        bool powered = live is null || !def.NeedsPower || !World.Players[thing.Owner].LowPower;
         if (sprite.Top is { } top)
         {
             float angle = top.DegreesPerSecond > 0
@@ -187,7 +260,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             Sprite spark = _art.Effects["repair_spark"];
             for (int i = 0; i < def.Width; i++)
             {
-                _batch.Add(spark, spark.FrameAt(_time + i * 0.4f), Scatter(live.Id + i * 31 + (int)(_time * 2) * 7, center, size * 0.7f), 0, Colors.White, 1.4f);
+                _batch.Add(spark, spark.FrameAt(_time + i * 0.4f), Scatter(live.Id + i * 31 + (int)(_time * 2) * 7, center, new Vector2(def.Width, def.Height) * tile * 0.7f), 0, Colors.White, 1.4f);
             }
         }
     }
@@ -227,13 +300,6 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         bool IsWall(int wallX, int wallY) =>
             World.InBounds(wallX, wallY) && World.FindBuilding(World.BuildingAt[World.CellOf(wallX, wallY)]) is { Def.Role: BuildingRole.Wall };
     }
-
-    private static Sprite GridCell(Sprite sheet, int column, int row) => new()
-    {
-        Origin = sheet.Origin + new Vector2(column, row) * sheet.Size,
-        Size = sheet.Size,
-        Team = sheet.Team is { } team ? GridCell(team, column, row) : null,
-    };
 
     /// <summary>A place inside an area that only depends on the seed.</summary>
     private static Vector2 Scatter(int seed, Vector2 center, Vector2 area)

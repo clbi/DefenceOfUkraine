@@ -68,8 +68,8 @@ public sealed class ParticleList
         Advance(_light, delta);
     }
 
-    public void DrawSolid(SpriteBatch batch) => Draw(_solid, batch);
-    public void DrawLight(SpriteBatch batch) => Draw(_light, batch);
+    public void DrawSolid(SpriteBatch batch) => Draw(_solid, batch, false);
+    public void DrawLight(SpriteBatch batch) => Draw(_light, batch, true);
 
     private static void Advance(List<Particle> particles, float delta)
     {
@@ -116,7 +116,7 @@ public sealed class ParticleList
         particles.RemoveRange(kept, particles.Count - kept);
     }
 
-    private static void Draw(List<Particle> particles, SpriteBatch batch)
+    private static void Draw(List<Particle> particles, SpriteBatch batch, bool light)
     {
         foreach (ref readonly Particle particle in CollectionsMarshal.AsSpan(particles))
         {
@@ -131,7 +131,7 @@ public sealed class ParticleList
             Vector2 place = particle.Position - new Vector2(0, particle.Height);
             float rotation = particle.Aligned
                 ? (particle.Velocity - new Vector2(0, particle.Climb)).Angle() : particle.Rotation;
-            batch.Add(particle.Sprite, particle.Frame, place, rotation, color, size / particle.Sprite.Size.X);
+            batch.Add(particle.Sprite, particle.Frame, place, rotation, color, size / particle.Sprite.Size.X, light);
         }
     }
 }
