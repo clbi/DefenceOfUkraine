@@ -88,18 +88,22 @@ public sealed class Selection(IMatchSession session, Sight sight, Motion motion)
             && World.FindBuilding(World.BuildingAt[World.CellOf(tile.X, tile.Y)]) is { } building && sight.Sees(building) ? building : null;
     }
 
-    /// <summary>Own units inside a dragged box. Fighting units win over harvesters and construction vehicles.</summary>
+    /// <summary>
+    /// Own units inside a dragged box. Harvesters and unarmed aircraft are left to their work when
+    /// anything else is in the box. Construction vehicles come along, as every match starts with one
+    /// in the middle of the first troops.
+    /// </summary>
     public List<int> OwnUnitsIn(Rect2 box)
     {
         List<Unit> units = [.. World.Units.Where(unit =>
             unit.Owner == session.LocalSeat && !unit.IsCarried && box.Grow(4).HasPoint(motion.PositionOf(unit)))];
-        if (units.Any(IsFighter))
+        if (units.Any(IsTroop))
         {
-            units.RemoveAll(unit => !IsFighter(unit));
+            units.RemoveAll(unit => !IsTroop(unit));
         }
         return [.. units.Select(unit => unit.Id)];
 
-        static bool IsFighter(Unit unit) => unit.Def.WeaponDef is not null || unit.Def.CanCapture;
+        static bool IsTroop(Unit unit) => unit.Def.WeaponDef is not null || unit.Def.CanCapture || unit.Def.DeployDef is not null;
     }
 
     public List<int> SameTypeIn(Unit unit, Rect2 view) => [.. World.Units.Where(other =>
@@ -146,5 +150,9 @@ public sealed class Selection(IMatchSession session, Sight sight, Motion motion)
     }
 
     /// <summary>About half the length of the vehicle or soldier in the picture.</summary>
-    public static float RadiusOf(UnitDef unit) => ArtLibrary.Instance.Units[unit.Id].Size.X * (unit.IsInfantry ? 0.33f : 0.42f);
+    public static float RadiusOf(UnitDef unit)
+    {
+        Sprite sprite = ArtLibrary.Instance.Units[unit.Id];
+        return sprite.Radius > 0 ? sprite.Radius : sprite.Size.X * sprite.Scale * (unit.IsInfantry ? 0.33f : 0.42f);
+    }
 }

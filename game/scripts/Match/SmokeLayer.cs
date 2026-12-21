@@ -11,7 +11,7 @@ public partial class SmokeLayer : Node2D
     public SmokeLayer(ParticleList particles)
     {
         _particles = particles;
-        TextureFilter = TextureFilterEnum.Linear;
+        SpriteBatch.Prepare(this, TextureFilterEnum.Linear);
     }
 
     public void Refresh(Rect2 view)

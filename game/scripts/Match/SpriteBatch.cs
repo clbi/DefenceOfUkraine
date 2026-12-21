@@ -26,13 +26,30 @@ public sealed class SpriteBatch(ArtLibrary art)
         _indices.Clear();
     }
 
-    /// <summary>Adds one frame centered on a position.</summary>
-    /// <param name="rotation">Radians. 0 faces east.</param>
-    public void Add(Sprite sprite, int frame, Vector2 center, float rotation, Color color, float scale = 1)
+    /// <summary>Lets a node draw batches. The atlas has its colors multiplied by alpha, so it needs this material.</summary>
+    public static void Prepare(CanvasItem node, CanvasItem.TextureFilterEnum filter)
     {
-        Vector2 half = sprite.Size * (0.5f * scale);
+        node.TextureFilter = filter;
+        node.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.PremultAlpha };
+    }
+
+    /// <summary>Adds one frame that stands on a place on the map.</summary>
+    /// <param name="angle">Radians. 0 faces east. Picks the drawn direction, or turns the picture if there are none.</param>
+    /// <param name="light">Adds light to what is behind instead of covering it.</param>
+    public void Add(Sprite sprite, int frame, Vector2 place, float angle, Color color, float scale = 1, bool light = false)
+    {
+        int index = sprite.Directions > 0 ? frame * sprite.Directions + sprite.DirectionOf(angle) : frame;
+        if (index >= sprite.Cells.Length)
+        {
+            return;
+        }
+        AtlasCell cell = sprite.Cells[index];
+        scale *= sprite.Scale;
+        float rotation = sprite.Directions > 0 ? 0 : angle;
+        Vector2 center = place + (cell.Offset - sprite.AnchorOffset).Rotated(rotation) * scale;
+        Vector2 half = cell.Size * (0.5f * scale);
         float reach = half.X + half.Y;
-        if (center.X + reach < Area.Position.X || center.Y + reach < Area.Position.Y
+        if (reach == 0 || center.X + reach < Area.Position.X || center.Y + reach < Area.Position.Y
             || center.X - reach > Area.End.X || center.Y - reach > Area.End.Y)
         {
             return;
@@ -49,12 +66,11 @@ public sealed class SpriteBatch(ArtLibrary art)
             right = new Vector2(cos * half.X, sin * half.X);
             down = new Vector2(-sin * half.Y, cos * half.Y);
         }
-        Vector2 origin = sprite.Origin + new Vector2(frame * sprite.Size.X, 0);
         AddQuad(center - right - down, center + right - down, center + right + down, center - right + down,
-            origin, sprite.Size, color);
+            cell.Origin, cell.Size, color, light);
     }
 
-    /// <summary>Adds a sprite and its team layer.</summary>
+    /// <summary>Adds a sprite with its team and glow layers.</summary>
     public void AddWithTeam(Sprite sprite, int frame, Vector2 center, float rotation, Color color, Color team)
     {
         Add(sprite, frame, center, rotation, color);
@@ -62,13 +78,17 @@ public sealed class SpriteBatch(ArtLibrary art)
         {
             Add(sprite.Team, frame, center, rotation, team);
         }
+        if (sprite.Glow is not null)
+        {
+            Add(sprite.Glow, frame, center, rotation, color, light: true);
+        }
     }
 
     public void AddRect(Rect2 rect, Color color)
     {
         Vector2 end = rect.End;
         AddQuad(rect.Position, new Vector2(end.X, rect.Position.Y), end, new Vector2(rect.Position.X, end.Y),
-            art.White.Origin, art.White.Size, color);
+            art.White, Vector2.Zero, color);
     }
 
     public void AddOutline(Rect2 rect, float width, Color color)
@@ -83,7 +103,7 @@ public sealed class SpriteBatch(ArtLibrary art)
     public void AddLine(Vector2 from, Vector2 to, float width, Color color)
     {
         Vector2 side = (to - from).Orthogonal().Normalized() * (width / 2);
-        AddQuad(from + side, to + side, to - side, from - side, art.White.Origin, art.White.Size, color);
+        AddQuad(from + side, to + side, to - side, from - side, art.White, Vector2.Zero, color);
     }
 
     public void AddCircle(Vector2 center, float radius, float width, Color color)
@@ -111,8 +131,9 @@ public sealed class SpriteBatch(ArtLibrary art)
             ReadOnlySpan<int>.Empty, ReadOnlySpan<float>.Empty, art.Atlas.GetRid(), -1);
     }
 
-    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 origin, Vector2 size, Color color)
+    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 origin, Vector2 size, Color color, bool light = false)
     {
+        color = new Color(color.R * color.A, color.G * color.A, color.B * color.A, light ? 0 : color.A);
         int first = _points.Count;
         _points.Add(a);
         _points.Add(b);

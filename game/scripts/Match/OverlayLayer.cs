@@ -22,6 +22,8 @@ public partial class OverlayLayer(
     private float _time;
     private float _unit = 1;
 
+    public override void _Ready() => SpriteBatch.Prepare(this, _art.Filter);
+
     private World World => session.Simulation.World;
 
     public void AddBeacon(Vector2 place, Color color) => _beacons.Add((place, color, _time + BeaconSeconds));
@@ -81,7 +83,7 @@ public partial class OverlayLayer(
             if (!unit.IsCarried)
             {
                 float radius = Selection.RadiusOf(unit.Def);
-                DrawFrame(motion.PositionOf(unit), new Vector2(radius, radius), unit.Health, unit.MaxHealth, unit.Owner, selected);
+                DrawFrame(motion.PositionOf(unit), new Vector2(radius, radius), radius, unit.Health, unit.MaxHealth, unit.Owner, selected);
                 if (unit.Def.IsHarvester && unit.Owner == session.LocalSeat)
                 {
                     DrawBar(motion.PositionOf(unit) + new Vector2(0, radius + 5), radius * 2, (float)unit.Cargo / unit.Def.CargoCapacity, new Color(0.72f, 0.45f, 1));
@@ -91,12 +93,14 @@ public partial class OverlayLayer(
         else if (World.FindBuilding(id) is { } building)
         {
             Vector2 half = new Vector2(building.Def.Width, building.Def.Height) * (TilePixels / 2);
-            DrawFrame(Motion.ToPixels(building.CenterX, building.CenterY), half, building.Health, building.MaxHealth, building.Owner, selected);
+            float height = _art.Buildings.TryGetValue(building.Def.Id, out Sprite? sprite) ? Math.Max(half.Y, sprite.Height) : half.Y;
+            DrawFrame(Motion.ToPixels(building.CenterX, building.CenterY), half, height, building.Health, building.MaxHealth, building.Owner, selected);
         }
     }
 
     /// <summary>Corners around a selected thing, with its health and the symbol of its owner above.</summary>
-    private void DrawFrame(Vector2 center, Vector2 half, int health, int maxHealth, int owner, bool selected)
+    /// <param name="height">How far up from the center the thing reaches.</param>
+    private void DrawFrame(Vector2 center, Vector2 half, float height, int health, int maxHealth, int owner, bool selected)
     {
         if (selected)
         {
@@ -110,7 +114,7 @@ public partial class OverlayLayer(
             }
         }
         float share = maxHealth > 0 ? (float)health / maxHealth : 0;
-        Vector2 bar = center - new Vector2(0, half.Y + 5);
+        Vector2 bar = center - new Vector2(0, height + 5);
         DrawBar(bar, half.X * 2, share, share > 0.5f ? new Color(0.35f, 0.9f, 0.35f) : share > 0.25f ? new Color(1, 0.8f, 0.2f) : new Color(1, 0.3f, 0.2f));
         int color = World.Players[owner].Color % _art.PlayerSymbols.Count;
         Vector2 symbol = bar - new Vector2(half.X + 7, 0);
