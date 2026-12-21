@@ -2,9 +2,9 @@ using Godot;
 
 namespace Sandbreaker.Game.Match;
 
-public enum EffectLayer { Ground, Low, High }
+public enum EffectLayer { Ground, High }
 
-/// <summary>Short-lived pictures: explosions, smoke, tracers and marks on the ground.</summary>
+/// <summary>Short-lived pictures from the art folder, and marks on the ground.</summary>
 public sealed class EffectList
 {
     private const int MaxMarks = 900;
