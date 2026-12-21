@@ -31,7 +31,7 @@ Advisor: **Ilse Varrant**, Keeper of Records. See [the campaign design](README.m
 
 **Objectives:**
 
-1. `bank(4000)`: Store 4,000 credits
+1. `bank(5000)`: Store 5,000 credits
 2. `destroy(korrath_survey_post, 1)`, optional, 500 credits: Remove the Korrath survey post in the south
 
 **Events:**

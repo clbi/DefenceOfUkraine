@@ -16,6 +16,7 @@ public partial class MapCamera : Camera2D
     private const float EdgeSize = 6;
     private const float PanSpeed = 1100;
 
+    private float _shake;
     private float _targetZoom = StartZoom;
     private Vector2 _zoomAnchor;
     private bool _mouseInWindow = true;
@@ -61,6 +62,9 @@ public partial class MapCamera : Camera2D
         _zoomAnchor = pointer;
     }
 
+    /// <summary>Shakes the picture for a moment. Around 1 is a large explosion in view.</summary>
+    public void Shake(float strength) => _shake = Math.Min(Math.Max(_shake, strength * 5), 9);
+
     public void Drag(Vector2 screenDistance) => MoveTo(Focus - screenDistance / ZoomLevel);
 
     public override void _Notification(int what)
@@ -84,6 +88,9 @@ public partial class MapCamera : Camera2D
             SetZoomLevel(Mathf.Lerp(ZoomLevel, _targetZoom, 1 - MathF.Exp(-18 * delta)));
             Focus += before - ToWorld(_zoomAnchor);
         }
+
+        _shake = Math.Max(0, _shake - 22 * delta);
+        Offset = _shake > 0 ? Vector2.FromAngle((float)GD.RandRange(0, Math.Tau)) * _shake / ZoomLevel : Vector2.Zero;
 
         Vector2I edge = allowEdges ? EdgeDirection() : Vector2I.Zero;
         Vector2 move = edge;

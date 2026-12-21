@@ -30,3 +30,7 @@ Original placeholder art. `art_manifest.json` lists every file with its frame si
 `dual_grid` layers sit half a tile up and to the left, at (-16, -16), and need one extra row and column. For the tile at (x, y), mask = cell (x-1, y-1) 1 + cell (x, y-1) 2 + cell (x-1, y) 4 + cell (x, y) 8, counting the cells that have that terrain. Mask 0 is empty. Cells outside the map should copy the nearest cell inside it.
 
 Layer order from the bottom: sand, dunes, crystal, rock, mountain, foundation slab, ground marks, buildings and units, effects, fog, shroud. Treat mountain cells as rock too if the mountain should rise out of rock.
+
+## Made in the engine
+
+Fire, smoke, sparks, debris, dust, muzzle light, tracers and the glow of crystals are particles, built in `Pyrotechnics.cs` and `LightLayer.cs`. The fog of war and the drifting sand are shaders in `FogView.cs` and `GroundShade.cs`. The pictures for those effects in this folder are only used where the code asks for them by name.
