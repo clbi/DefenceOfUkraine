@@ -2,6 +2,7 @@ using Sandbreaker.Simulation.Ai;
 using Sandbreaker.Simulation.Commands;
 using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
+using Sandbreaker.Simulation.Scenario;
 using Sandbreaker.Simulation.State;
 using Sandbreaker.Simulation.Systems;
 
@@ -19,6 +20,9 @@ public sealed partial class Simulation
     public GameData Data { get; }
     public MapData Map { get; }
     public MatchSettings Settings { get; }
+
+    /// <summary>The campaign mission being played, or null in a skirmish.</summary>
+    public Mission? Mission { get; }
     public World World { get; } = new();
 
     /// <summary>What happened during the last <see cref="Step"/>.</summary>
@@ -34,8 +38,14 @@ public sealed partial class Simulation
     internal CommandSystem Commands { get; }
     internal RulesSystem MatchRules { get; }
 
-    public Simulation(GameData data, MapData map, MatchSettings settings)
+    /// <param name="mission">The mission that <see cref="MatchSettings.MissionId"/> names, or null in a skirmish.</param>
+    public Simulation(GameData data, MapData map, MatchSettings settings, Mission? mission = null)
     {
+        if ((mission?.Key ?? "") != settings.MissionId)
+        {
+            throw new InvalidDataException($"The match needs mission '{settings.MissionId}'.");
+        }
+        Mission = mission;
         Data = data;
         Map = map;
         Settings = settings;
@@ -92,7 +102,7 @@ public sealed partial class Simulation
     {
         foreach (Player player in World.Players)
         {
-            if (!player.IsAi || player.Eliminated)
+            if (!player.IsAi || player.Eliminated || World.Scenario.IsPassive(player.Seat))
             {
                 continue;
             }
@@ -128,10 +138,10 @@ public sealed partial class Simulation
         return writer.ToArray();
     }
 
-    /// <summary>Continues a match from <see cref="Save"/>. Data, map and settings must be the original ones.</summary>
-    public static Simulation Load(GameData data, MapData map, MatchSettings settings, byte[] saved)
+    /// <summary>Continues a match from <see cref="Save"/>. Data, map, settings and mission must be the original ones.</summary>
+    public static Simulation Load(GameData data, MapData map, MatchSettings settings, byte[] saved, Mission? mission = null)
     {
-        var simulation = new Simulation(data, map, settings);
+        var simulation = new Simulation(data, map, settings, mission);
         simulation.World.Sync(new StateReader(saved), data);
         simulation.Movement.Rebuild();
         return simulation;

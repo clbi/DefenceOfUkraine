@@ -19,7 +19,8 @@ public partial class MainMenu : Control
         title.AddThemeFontSizeOverride("font_size", 120);
         column.Add(new Control { CustomMinimumSize = new Vector2(0, 40) });
 
-        Button first = AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
+        Button first = AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()));
+        AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
         AddEntry("menu.main.settings", () => App.App.Instance.Show(new SettingsScreen()));
         AddEntry("menu.main.quit", () => GetTree().Quit());
         first.GrabFocus();

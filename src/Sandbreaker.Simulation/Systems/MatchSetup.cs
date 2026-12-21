@@ -1,5 +1,6 @@
 using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
+using Sandbreaker.Simulation.Scenario;
 using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Simulation.Systems;
@@ -64,7 +65,11 @@ internal static class MatchSetup
         sim.Production.RollSpaceportPrices();
         sim.Movement.Rebuild();
 
-        if (sim.Settings.MissionId.Length == 0)
+        if (sim.Mission is not null)
+        {
+            ScenarioSetup.Build(sim, sim.Mission);
+        }
+        else
         {
             foreach (Player player in world.Players)
             {
