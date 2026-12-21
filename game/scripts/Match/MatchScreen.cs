@@ -17,6 +17,7 @@ public partial class MatchScreen : Node2D, IMatchControl
     private const int GroundInterval = 3;
 
     private readonly EffectList _effects = new();
+    private readonly ParticleList _particles = new();
     private readonly EffectList _markers = new();
     private readonly Motion _motion = new();
     private readonly MapCamera _camera = new();
@@ -26,6 +27,10 @@ public partial class MatchScreen : Node2D, IMatchControl
     private EventPlayer _events = null!;
     private MatchAmbience _ambience = null!;
     private EntityLayer _entities = null!;
+    private SmokeLayer _smoke = null!;
+    private LightLayer _light = null!;
+    private GroundShade _shade = null!;
+    private GroundShade _wind = null!;
     private OverlayLayer _overlay = null!;
     private Node2D _ground = null!;
     private Node2D _fogHolder = null!;
@@ -63,16 +68,26 @@ public partial class MatchScreen : Node2D, IMatchControl
         _selection = new Selection(Session, _sight, _motion);
         var planner = new OrderPlanner(Session, _sight, _selection);
         _input = new MatchInput(Session, _motion, _camera, _selection, planner, _markers);
-        _events = new EventPlayer(Session, _sight, _motion, _effects);
+        _events = new EventPlayer(Session, _sight, _motion, _effects, new Pyrotechnics(_particles));
         _ambience = new MatchAmbience(Session, _sight, _motion);
         _events.Fighting += _ambience.Fighting;
+
+        _events.Shaken += ShakeNear;
 
         _ground = new Node2D();
         _fogHolder = new Node2D();
         _entities = new EntityLayer(Session, _sight, _motion, _effects);
         _overlay = new OverlayLayer(Session, _motion, _selection, planner, _input, _markers);
         AddChild(_ground);
+        _shade = new GroundShade(World, 1, 1);
+        _wind = new GroundShade(World, 0, 0.45f);
+        _smoke = new SmokeLayer(_particles);
+        _light = new LightLayer(Session, _sight, _motion, _particles);
+        AddChild(_shade);
         AddChild(_entities);
+        AddChild(_smoke);
+        AddChild(_wind);
+        AddChild(_light);
         AddChild(_fogHolder);
         AddChild(_overlay);
         AddChild(_camera);
@@ -110,6 +125,10 @@ public partial class MatchScreen : Node2D, IMatchControl
         _motion.Blend = moving ? Session.Interpolation : 1;
         double matchDelta = moving ? delta : 0;
         _effects.Advance(matchDelta);
+        _particles.Advance((float)matchDelta);
+        _shade.Advance(matchDelta);
+        _wind.Advance(matchDelta);
+        _fog.Advance((float)delta);
         _markers.Advance(delta);
 
         bool free = !_hud.IsModal;
@@ -120,6 +139,8 @@ public partial class MatchScreen : Node2D, IMatchControl
 
         Rect2 view = _camera.View.GrowSide(Side.Right, _hud.SidebarWidth * _camera.ScreenUnit);
         _entities.Refresh(view, matchDelta);
+        _smoke.Refresh(view);
+        _light.Refresh(view, matchDelta);
         _overlay.Refresh(view, _camera.ScreenUnit, delta);
         _ambience.Advance(delta);
     }
@@ -166,7 +187,6 @@ public partial class MatchScreen : Node2D, IMatchControl
     private void RefreshGround()
     {
         _terrain.Refresh();
-        _fog.Refresh();
     }
 
     /// <summary>Builds the map. Runs again when a reconnect replaces the simulation.</summary>
@@ -183,6 +203,13 @@ public partial class MatchScreen : Node2D, IMatchControl
         _ground.AddChild(_terrain);
         _fogHolder.AddChild(_fog);
         _motion.AfterStep(World);
+    }
+
+    private void ShakeNear(Vector2 place, float strength)
+    {
+        Rect2 view = _camera.View;
+        float distance = place.DistanceTo(view.GetCenter()) / view.Size.Length();
+        _camera.Shake(strength * Mathf.Clamp(1.2f - distance * 1.5f, 0, 1));
     }
 
     private void ShowBeacon(Beacon beacon)

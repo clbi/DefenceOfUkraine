@@ -11,7 +11,9 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
 {
     private const int BuildUpTicks = 30;
     private const int FirePoseTicks = 4;
-    private static readonly Color Shadow = new(0, 0, 0, 0.3f);
+    private static readonly Color Shadow = new(0.05f, 0.02f, 0.05f, 0.4f);
+    private static readonly Color Contact = new(0.05f, 0.02f, 0.05f, 0.5f);
+    private static readonly Vector2 ShadowOffset = new(3, 3);
     private static readonly Color MemoryTint = new(0.8f, 0.8f, 0.85f);
 
     private readonly ArtLibrary _art = ArtLibrary.Instance;
@@ -56,7 +58,6 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         }
         DrawUnits(UnitCategory.Infantry);
         DrawUnits(UnitCategory.Vehicle);
-        effects.Draw(_batch, EffectLayer.Low);
         foreach (Projectile shot in World.Projectiles)
         {
             DrawProjectile(shot);
@@ -105,7 +106,10 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         }
         else
         {
-            _batch.Add(sprite, frame, position + new Vector2(2, 2), facing, unit.Def.Cloaked ? Shadow with { A = 0.1f } : Shadow);
+            float strength = unit.Def.Cloaked ? 0.3f : 1;
+            float blob = Selection.RadiusOf(unit.Def) * 3.2f / _art.Soft.Glow.Size.X;
+            _batch.Add(_art.Soft.Glow, 0, position + new Vector2(2, 3), 0, Contact with { A = Contact.A * strength }, blob);
+            _batch.Add(sprite, frame, position + ShadowOffset, facing, Shadow with { A = Shadow.A * strength });
         }
         _batch.AddWithTeam(sprite, frame, position, facing, color, team);
         if (unit.Def.Cloaked)
@@ -125,7 +129,6 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             Sprite gas = _art.Effects["gas_cloud"];
             _batch.Add(gas, gas.FrameAt(_time + unit.Id), position, 0, new Color(1, 1, 1, 0.45f), 0.6f);
         }
-        DrawDamage(unit.Id, unit.Health, unit.MaxHealth, position, unit.Def.IsVehicle ? 0.8f : 0);
     }
 
     private void DrawBuilding(BuildingDef def, int tileX, int tileY, int owner, Color tint, Building? live)
@@ -161,6 +164,11 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             return;
         }
 
+        for (int i = 2; i <= 8; i += 2)
+        {
+            // Several thin copies make one shadow that is darkest at the wall.
+            _batch.Add(sprite, 0, center + new Vector2(i, i * 0.8f), 0, Shadow with { A = 0.14f });
+        }
         _batch.AddWithTeam(sprite, 0, center, 0, tint, team);
         bool powered = live is null || !def.NeedsPower || !World.Players[owner].LowPower;
         if (sprite.Top is { } top)
@@ -181,33 +189,6 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             {
                 _batch.Add(spark, spark.FrameAt(_time + i * 0.4f), Scatter(live.Id + i * 31 + (int)(_time * 2) * 7, center, size * 0.7f), 0, Colors.White, 1.4f);
             }
-        }
-        if (def.Role != BuildingRole.Wall)
-        {
-            DrawDamage(live.Id, live.Health, live.MaxHealth, center, def.Width * 0.9f);
-        }
-    }
-
-    /// <summary>Smoke below half health and fire below a quarter.</summary>
-    private void DrawDamage(int id, int health, int maxHealth, Vector2 center, float size)
-    {
-        if (size <= 0 || health * 2 > maxHealth)
-        {
-            return;
-        }
-        Sprite smoke = _art.Effects["smoke"], fire = _art.Effects["fire"];
-        bool burning = health * 4 <= maxHealth;
-        int spots = size > 1.5f ? 3 : 1;
-        for (int i = 0; i < spots; i++)
-        {
-            Vector2 spot = spots == 1 ? center : Scatter(id + i * 17, center, new Vector2(size, size) * 22);
-            float phase = _time + id * 0.37f + i * 0.5f;
-            if (burning)
-            {
-                _batch.Add(fire, fire.FrameAt(phase), spot, 0, Colors.White);
-            }
-            float age = phase % smoke.Duration;
-            _batch.Add(smoke, smoke.FrameAt(age), spot + new Vector2(age * 8, -age * 22), 0, new Color(1, 1, 1, 0.8f));
         }
     }
 

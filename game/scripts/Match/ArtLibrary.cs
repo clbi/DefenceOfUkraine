@@ -62,6 +62,7 @@ public sealed class ArtLibrary
 
     /// <summary>A small white area for plain rectangles.</summary>
     public Sprite White { get; }
+    public SoftSprites Soft { get; }
     public IReadOnlyDictionary<string, Sprite> Units { get; }
     public IReadOnlyDictionary<string, Sprite> Buildings { get; }
     public IReadOnlyDictionary<string, Sprite> Effects { get; }
@@ -83,6 +84,7 @@ public sealed class ArtLibrary
         white.Fill(Colors.White);
         White = new Sprite { Origin = Pack(white) + new Vector2(1, 1), Size = new Vector2(2, 2) };
 
+        Soft = new SoftSprites(Pack);
         Units = LoadAll(root.GetProperty("units"));
         Buildings = LoadAll(root.GetProperty("buildings"));
         Effects = LoadAll(root.GetProperty("effects"));
