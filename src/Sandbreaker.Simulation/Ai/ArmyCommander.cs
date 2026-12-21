@@ -35,6 +35,10 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
         Defend();
         RunWave();
         RunRaid();
+        if (_profile.Experienced)
+        {
+            new FireControl(situation, orders).Run([.. _wave, .. _home, .. _raid]);
+        }
     }
 
     private void Sort()
@@ -129,6 +133,15 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
 
         Unit nearest = situation.Threats.MinBy(threat => Situation.Distance(situation.Base, situation.TileOf(threat)))!;
         TilePoint place = situation.TileOf(nearest);
+        if (_profile.Experienced && Situation.Distance(situation.Base, place) > 2 * GatherTiles
+            && situation.ValueOf(situation.Threats) > situation.ValueOf(_home))
+        {
+            // Too strong to meet in the open. The turrets at home make up for it.
+            orders.Send(CommandType.Move, [.. _home.Where(unit => Situation.Distance(gather, situation.TileOf(unit)) > GatherTiles
+                && (unit.Order != UnitOrder.Move || unit.OrderCell < 0
+                    || Situation.Distance(gather, situation.TileOf(unit.OrderCell)) > GatherTiles))], gather);
+            return;
+        }
         orders.Send(CommandType.AttackMove, [.. _home.Where(unit => !IsHeadingFor(unit, place))], place);
 
         // The base is worth more than an attack that has not got anywhere yet.
@@ -218,10 +231,18 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             return;
         }
         _memory.WaveSeat = enemy;
+        int wanted = _profile.AttacksWithAll || _memory.BankruptTick >= 0 ? value : _profile.NeededFor(_memory.WaveCount);
+        foreach (Unit unit in _home)
+        {
+            if (wanted > 0)
+            {
+                _wave.Add(unit);
+                wanted -= situation.ValueOf(unit.Def);
+            }
+        }
+        _home.RemoveAll(_wave.Contains);
+        _memory.WaveStartValue = situation.ValueOf(_wave);
         _memory.WaveCount++;
-        _memory.WaveStartValue = value;
-        _wave.AddRange(_home);
-        _home.Clear();
         Remember();
         ChooseTarget(situation.Base);
         TilePoint goal = situation.TileOf(_memory.WaveCell);

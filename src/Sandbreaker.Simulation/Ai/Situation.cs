@@ -124,6 +124,20 @@ internal sealed class Situation
     public bool IsBeastNear(TilePoint tile) => World.Beasts.Any(beast =>
         _view.CanSee(beast) && Distance(tile, TileOf(World.CellAtWorld(beast.X, beast.Y))) <= BeastDangerTiles);
 
+    /// <summary>Where the Maw is coming up right next to a tile, or null.</summary>
+    public TilePoint? SurfacingBeastAt(TilePoint tile)
+    {
+        foreach (SandBeast beast in World.Beasts)
+        {
+            TilePoint place = TileOf(World.CellAtWorld(beast.X, beast.Y));
+            if (beast.Phase == SandBeastPhase.Surfacing && _view.CanSee(beast) && Distance(tile, place) <= 3)
+            {
+                return place;
+            }
+        }
+        return null;
+    }
+
     /// <summary>A random tile to look at, preferably one never seen, that vehicles can stand on.</summary>
     public TilePoint RandomSearchTile()
     {

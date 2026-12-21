@@ -24,6 +24,12 @@ internal sealed record AiProfile
     /// <summary>Units waiting in each factory.</summary>
     public required int QueueLength { get; init; }
 
+    /// <summary>
+    /// Credits left untouched by soldiers and luxury. A cautious player who saves is slower, but survives
+    /// the loss of a harvester.
+    /// </summary>
+    public required int Reserve { get; init; }
+
     /// <summary>Stops producing at this army value in credits.</summary>
     public required int MaxArmyValue { get; init; }
 
@@ -33,6 +39,8 @@ internal sealed record AiProfile
     public required int WaveValue { get; init; }
     public required int WaveGrowth { get; init; }
     public required int MaxWaveValue { get; init; }
+    /// <summary>Attacks with everything it has. Otherwise only with what the wave asks for.</summary>
+    public required bool AttacksWithAll { get; init; }
     /// <summary>Goes home when less than this is left of the attack. 0 fights to the end.</summary>
     public required int RetreatPercent { get; init; }
 
@@ -42,7 +50,7 @@ internal sealed record AiProfile
 
     /// <summary>
     /// The habits of an experienced player: scouts all match, builds what beats the units it has
-    /// seen, saves harvesters and damaged vehicles, and joins the attacks of its team.
+    /// seen, concentrates its fire, and avoids fights it would lose in the open.
     /// </summary>
     public required bool Experienced { get; init; }
 
@@ -71,12 +79,14 @@ internal sealed record AiProfile
         RepairBelowPercent = 0,
         Harvesters = 2,
         QueueLength = 1,
-        MaxArmyValue = 5000,
-        FirstWaveTick = 10800,
+        Reserve = 3000,
+        MaxArmyValue = 7000,
+        FirstWaveTick = 12000,
         WaveInterval = 4800,
         WaveValue = 800,
-        WaveGrowth = 400,
-        MaxWaveValue = 4000,
+        WaveGrowth = 600,
+        MaxWaveValue = 6000,
+        AttacksWithAll = false,
         RetreatPercent = 0,
         RaidSize = 1,
         RaidInterval = 6000,
@@ -97,12 +107,14 @@ internal sealed record AiProfile
         RepairBelowPercent = 60,
         Harvesters = 3,
         QueueLength = 1,
+        Reserve = 400,
         MaxArmyValue = 12000,
         FirstWaveTick = 8400,
         WaveInterval = 3600,
         WaveValue = 1500,
         WaveGrowth = 800,
         MaxWaveValue = 9000,
+        AttacksWithAll = true,
         RetreatPercent = 25,
         RaidSize = 2,
         RaidInterval = 3600,
@@ -123,12 +135,14 @@ internal sealed record AiProfile
         RepairBelowPercent = 80,
         Harvesters = 7,
         QueueLength = 2,
+        Reserve = 1000,
         MaxArmyValue = 25000,
-        FirstWaveTick = 7200,
-        WaveInterval = 1800,
+        FirstWaveTick = 9000,
+        WaveInterval = 2400,
         WaveValue = 4000,
         WaveGrowth = 1200,
         MaxWaveValue = 16000,
+        AttacksWithAll = true,
         RetreatPercent = 35,
         RaidSize = 3,
         RaidInterval = 2400,

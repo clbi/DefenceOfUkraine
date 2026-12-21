@@ -10,10 +10,17 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
     private const int BlockedTicks = 600;
     private const int MaxSilos = 4;
     private const int ConcedeTicks = 2400;
+    /// <summary>Nobody gives up early, so that a human still gets to win.</summary>
+    private const int EarliestConcedeTick = 18000;
     /// <summary>Ticks to wait for units that stand in the way of the hub.</summary>
     private const int DeployPatience = 200;
 
     private readonly SitePlanner _sites = new(situation);
+
+    /// <summary>With a single harvester one bite of the Maw ends the income, so everything goes to the next one.</summary>
+    private readonly bool _isFragile = situation.Rules.Settings.MissionId.Length == 0 && situation.Harvesters.Count < 2;
+
+    private static bool IsBasic(BuildingDef def) => def.Role is BuildingRole.Power or BuildingRole.Refinery or BuildingRole.Factory;
 
     /// <summary>Returns the credits to save for the next building.</summary>
     public int Run()
@@ -108,7 +115,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         {
             memory.BankruptTick = situation.Tick;
         }
-        else if (situation.Army.Count == 0 && situation.Tick - memory.BankruptTick > ConcedeTicks)
+        else if (situation.Army.Count == 0 && situation.Tick >= EarliestConcedeTick && situation.Tick - memory.BankruptTick > ConcedeTicks)
         {
             orders.Surrender();
         }
@@ -195,6 +202,10 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         {
             return 0;
         }
+        if (!IsBasic(goal) && situation.Profile.Reserve > 0 && situation.Player.Credits < goal.Cost + situation.Profile.Reserve)
+        {
+            return 0;
+        }
         if (_sites.Find(goal) is not { } site)
         {
             Block(goal);
@@ -216,9 +227,8 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
     /// <summary>The economy comes before the army, and the army before luxury until the next wave is ready.</summary>
     private int SavingsFor(BuildingDef def, int left)
     {
-        bool isBasic = def.Role is BuildingRole.Power or BuildingRole.Refinery or BuildingRole.Factory;
         bool armyIsReady = situation.ValueOf(situation.Army) >= situation.Profile.NeededFor(situation.Memory.WaveCount);
-        return isBasic || armyIsReady ? Math.Max(0, left) : 0;
+        return IsBasic(def) || armyIsReady ? Math.Max(0, left) : 0;
     }
 
     private BuildingDef Slab() => situation.Data.Buildings.First(def => def.Role == BuildingRole.Foundation);
@@ -300,7 +310,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
     }
 
     private bool IsPossible(BuildingDef def) =>
-        def.IsBuildable && !situation.Memory.BlockedTypes.Contains(def.Index) && situation.CanBuild(def);
+        def.IsBuildable && (IsBasic(def) || !_isFragile) && !situation.Memory.BlockedTypes.Contains(def.Index) && situation.CanBuild(def);
 
     private BuildingDef? NeedsSilo()
     {

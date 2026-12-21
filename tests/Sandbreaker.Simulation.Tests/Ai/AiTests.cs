@@ -267,7 +267,7 @@ public class AiTests
                 Spawn(sim, 0, "trooper", 15, 15);
             }
             Assert.DoesNotContain(Think(sim), command => command.Type == CommandType.Surrender);
-            sim.World.Tick = 6000;
+            sim.World.Tick = LateTick;
             Assert.Equal(!hasArmy, Think(sim).Any(command => command.Type == CommandType.Surrender));
         }
     }
@@ -288,6 +288,37 @@ public class AiTests
         GameCommand advance = Assert.Single(Think(sim), command => command.Type == CommandType.AttackMove);
         Assert.Equal(WavePhase.Assault, memory.WavePhase);
         Assert.True(target.Covers(advance.X, advance.Y));
+    }
+
+    [Theory]
+    [MemberData(nameof(Levels))]
+    public void HarvestersLeaveTheSpotWhereTheMawSurfaces(Controller level)
+    {
+        Simulation sim = Create(level);
+        BuildBase(sim);
+        Reveal(sim, 24, 24, 16);
+        Unit harvester = Spawn(sim, 0, "harvester", 31, 31);
+        sim.World.Beasts.Add(new SandBeast
+        {
+            Id = sim.World.NextId++, Phase = SandBeastPhase.Surfacing, PhaseTicks = 60, TargetId = harvester.Id,
+            X = harvester.X + WorldMath.TileSize, Y = harvester.Y,
+        });
+        GameCommand dodge = Assert.Single(Think(sim), command => command.UnitIds.Contains(harvester.Id));
+        Assert.Equal(CommandType.Move, dodge.Type);
+        Assert.True(dodge.X < 31);
+    }
+
+    [Fact]
+    public void HardFinishesOffTheWeakestEnemyInRange()
+    {
+        Simulation sim = Create(Controller.AiHard);
+        BuildBase(sim);
+        Reveal(sim, 0, 0, 24);
+        SpawnMany(sim, 0, "battle_tank", 2, 15, 15);
+        Spawn(sim, 1, "battle_tank", 17, 15);
+        Unit weak = Spawn(sim, 1, "battle_tank", 17, 17);
+        weak.Health = 60;
+        Assert.Contains(Think(sim), command => command.Type == CommandType.Attack && command.TargetId == weak.Id);
     }
 
     [Fact]

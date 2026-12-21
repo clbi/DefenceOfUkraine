@@ -15,7 +15,7 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
     public void Run(int savings)
     {
         List<UnitDef> essentials = Essentials();
-        int free = situation.Player.Credits - savings;
+        int free = situation.Player.Credits - savings - (situation.Threats.Count == 0 ? situation.Profile.Reserve : 0);
         int armyLimit = IsOpening() && situation.Threats.Count == 0 ? OpeningArmyValue : situation.Profile.MaxArmyValue;
         bool armyIsFull = situation.ValueOf(situation.Army) + QueuedValue() >= armyLimit;
         foreach (ProductionQueue queue in situation.Player.Queues)
