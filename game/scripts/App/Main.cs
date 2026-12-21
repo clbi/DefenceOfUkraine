@@ -14,6 +14,7 @@ public partial class Main : Node
         if (Skirmish.IsRequested(args))
         {
             App.Instance.StartMatch(Skirmish.Create(App.Instance.Content, args));
+            GD.Print("Skirmish started");
         }
         else
         {

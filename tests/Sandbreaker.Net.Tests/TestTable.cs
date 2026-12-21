@@ -18,6 +18,9 @@ internal sealed class TestTable
 
     public SimulatedNetwork Network { get; } = new();
     public List<Seat> Seats { get; } = [];
+
+    /// <summary>Steps between the checksums that the test keeps.</summary>
+    public int ChecksumInterval { get; set; } = 1;
     public HostLobby HostLobby => (HostLobby)Seats[0].Lobby;
     public HostSession Host => (HostSession)Seats[0].Session!;
 
@@ -36,6 +39,9 @@ internal sealed class TestTable
         public bool Frozen { get; set; }
         public NetworkSession Net => (NetworkSession)Session!;
     }
+
+    public static MapData RealMap(string id) => MapData.Parse(File.ReadAllText(
+        Path.GetFullPath(Path.Combine(SourceDirectory(), $"../../game/data/maps/{id}.json"))));
 
     private static string SourceDirectory([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
 
@@ -82,18 +88,19 @@ internal sealed class TestTable
         Assert.All(Seats, seat => Assert.NotNull(seat.Session));
     }
 
-    public void AddHost()
+    public void AddHost(MapData? map = null)
     {
         var files = new Dictionary<string, byte[]>();
-        Add(new HostLobby(Context(files), Network.Listen(), "Host", "big"), files);
+        map ??= BigMap;
+        Add(new HostLobby(Context(files, maps: [map, SmallMap]), Network.Listen(), "Host", map.Id), files);
     }
 
-    public Seat Join(string name, GameContext? context = null, ulong ticket = 0)
+    public Seat Join(string name, GameContext? context = null, ulong ticket = 0, params MapData[] maps)
     {
         var files = new Dictionary<string, byte[]>();
         Seat? seat = null;
         SimulatedNetwork.ClientTransport? first = null;
-        var lobby = new ClientLobby(context ?? Context(files), () =>
+        var lobby = new ClientLobby(context ?? Context(files, maps: maps), () =>
         {
             SimulatedNetwork.ClientTransport transport = Network.Connect();
             first ??= transport;
@@ -117,7 +124,14 @@ internal sealed class TestTable
         {
             seat.Session = session;
             session.ChatReceived += chat => seat.Chat.Add($"{chat.Seat}: {chat.Text}");
-            session.Stepped += () => seat.Checksums.Add(session.Simulation.Checksum());
+            int steps = 0;
+            session.Stepped += () =>
+            {
+                if (steps++ % ChecksumInterval == 0)
+                {
+                    seat.Checksums.Add(session.Simulation.Checksum());
+                }
+            };
         };
         Seats.Add(seat);
         return seat;
