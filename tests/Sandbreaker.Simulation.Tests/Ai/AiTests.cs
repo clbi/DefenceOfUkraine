@@ -186,17 +186,18 @@ public class AiTests
         Simulation sim = Create(level);
         AiMemory memory = sim.World.Players[0].Ai;
         BuildBase(sim);
-        List<Unit> tanks = SpawnMany(sim, 0, "battle_tank", 4, 15, 15);
+        List<Unit> tanks = SpawnMany(sim, 0, "battle_tank", 6, 15, 15);
         Think(sim);
         Assert.Equal(WavePhase.None, memory.WavePhase);
 
         sim.World.Tick = LateTick;
         Think(sim);
         Assert.Equal(WavePhase.Gathering, memory.WavePhase);
-        Assert.Equal(tanks.Select(unit => unit.Id), memory.Wave);
+        AiProfile profile = AiProfile.For(level);
+        // Easy keeps the rest at home. The first tanks already cover what the wave asks for.
+        Assert.Equal(tanks.Take(profile.AttacksWithAll ? tanks.Count : 2).Select(unit => unit.Id), memory.Wave);
         Assert.Equal(1, memory.WaveSeat);
 
-        AiProfile profile = AiProfile.For(level);
         Assert.True(profile.NeededFor(1) > profile.NeededFor(0));
     }
 
@@ -233,6 +234,92 @@ public class AiTests
         Think(sim);
         Assert.Equal(AiProfile.For(level).RaidSize, sim.World.Players[0].Ai.Raid.Count);
         Assert.Contains(Think(sim), command => command.Type == CommandType.Attack && command.TargetId == prey.Id);
+    }
+
+    [Fact]
+    public void SellsWhatItCanSpareForANewHarvester()
+    {
+        Simulation sim = Create(Controller.AiNormal);
+        BuildBase(sim);
+        Build(sim, 0, "heavy_factory", 16, 5);
+        Building radar = Build(sim, 0, "radar", 5, 15);
+        sim.Economy.UpdateTotals();
+        sim.World.Players[0].Cash = 1000;
+        List<GameCommand> commands = Think(sim);
+        GameCommand sell = Assert.Single(commands, command => command.Type == CommandType.SellBuilding);
+        Assert.Equal(radar.Id, sell.TargetId);
+        Assert.Contains(commands, command => command.Type == CommandType.QueueUnit && sim.Data.Units[command.TypeIndex].IsHarvester);
+        Assert.DoesNotContain(commands, command => command.Type == CommandType.QueueBuilding);
+    }
+
+    [Theory]
+    [MemberData(nameof(Levels))]
+    public void ConcedesOnlyWithoutIncomeAndArmy(Controller level)
+    {
+        foreach (bool hasArmy in new[] { true, false })
+        {
+            Simulation sim = Create(level);
+            Build(sim, 0, "fabrication_hub", 5, 5);
+            Build(sim, 0, "power_plant", 10, 5);
+            sim.Economy.UpdateTotals();
+            sim.World.Players[0].Cash = 10;
+            if (hasArmy)
+            {
+                Spawn(sim, 0, "trooper", 15, 15);
+            }
+            Assert.DoesNotContain(Think(sim), command => command.Type == CommandType.Surrender);
+            sim.World.Tick = LateTick;
+            Assert.Equal(!hasArmy, Think(sim).Any(command => command.Type == CommandType.Surrender));
+        }
+    }
+
+    [Fact]
+    public void TheWaveLeavesTheStagingTileForTheTarget()
+    {
+        Simulation sim = Create(Controller.AiNormal);
+        AiMemory memory = sim.World.Players[0].Ai;
+        BuildBase(sim);
+        Building target = Build(sim, 1, "barracks", 50, 50);
+        Reveal(sim, 49, 49, 4);
+        List<Unit> tanks = SpawnMany(sim, 0, "battle_tank", 4, 15, 15);
+        sim.World.Tick = LateTick;
+        Think(sim);
+        int staging = memory.WaveCell;
+        tanks.ForEach(tank => sim.Movement.PlaceAt(tank, staging));
+        GameCommand advance = Assert.Single(Think(sim), command => command.Type == CommandType.AttackMove);
+        Assert.Equal(WavePhase.Assault, memory.WavePhase);
+        Assert.True(target.Covers(advance.X, advance.Y));
+    }
+
+    [Theory]
+    [MemberData(nameof(Levels))]
+    public void HarvestersLeaveTheSpotWhereTheMawSurfaces(Controller level)
+    {
+        Simulation sim = Create(level);
+        BuildBase(sim);
+        Reveal(sim, 24, 24, 16);
+        Unit harvester = Spawn(sim, 0, "harvester", 31, 31);
+        sim.World.Beasts.Add(new SandBeast
+        {
+            Id = sim.World.NextId++, Phase = SandBeastPhase.Surfacing, PhaseTicks = 60, TargetId = harvester.Id,
+            X = harvester.X + WorldMath.TileSize, Y = harvester.Y,
+        });
+        GameCommand dodge = Assert.Single(Think(sim), command => command.UnitIds.Contains(harvester.Id));
+        Assert.Equal(CommandType.Move, dodge.Type);
+        Assert.True(Situation.Distance(new TilePoint(dodge.X, dodge.Y), new TilePoint(32, 31)) >= 4);
+    }
+
+    [Fact]
+    public void HardFinishesOffTheWeakestEnemyInRange()
+    {
+        Simulation sim = Create(Controller.AiHard);
+        BuildBase(sim);
+        Reveal(sim, 0, 0, 24);
+        SpawnMany(sim, 0, "battle_tank", 2, 15, 15);
+        Spawn(sim, 1, "battle_tank", 17, 15);
+        Unit weak = Spawn(sim, 1, "battle_tank", 17, 17);
+        weak.Health = 60;
+        Assert.Contains(Think(sim), command => command.Type == CommandType.Attack && command.TargetId == weak.Id);
     }
 
     [Fact]

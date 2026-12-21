@@ -47,6 +47,9 @@ public sealed class AiMemory
     public int DeployCell = -1;
     public int DeployTries;
 
+    /// <summary>When income was lost for good, or -1.</summary>
+    public int BankruptTick = -1;
+
     // The main attack.
     public List<int> Wave = [];
     public WavePhase WavePhase;
@@ -65,6 +68,9 @@ public sealed class AiMemory
     public int RaidEndTick;
     public int RaidCell = -1;
 
+    /// <summary>Vehicles sent to a repair pad.</summary>
+    public List<int> InRepair = [];
+
     public void Sync(StateSync s)
     {
         s.Int(ref NextThinkTick);
@@ -79,6 +85,7 @@ public sealed class AiMemory
         s.Int(ref BlockedUntil);
         s.Int(ref DeployCell);
         s.Int(ref DeployTries);
+        s.Int(ref BankruptTick);
         s.IntList(Wave);
         s.Enum(ref WavePhase);
         s.Int(ref WaveCount);
@@ -92,5 +99,6 @@ public sealed class AiMemory
         s.Int(ref NextRaidTick);
         s.Int(ref RaidEndTick);
         s.Int(ref RaidCell);
+        s.IntList(InRepair);
     }
 }

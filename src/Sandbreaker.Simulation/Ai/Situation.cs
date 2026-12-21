@@ -27,7 +27,7 @@ internal sealed class Situation
     /// <summary>Units under full control: not carried and not borrowed from someone else.</summary>
     public List<Unit> Units { get; }
     public List<Unit> Harvesters { get; }
-    /// <summary>Armed units, except those on their way to repairs and those that blow themselves up.</summary>
+    /// <summary>Armed units, except scouts and those that blow themselves up.</summary>
     public List<Unit> Army { get; }
     public List<Building> Buildings { get; }
     public List<Unit> EnemyUnits { get; }
@@ -44,7 +44,7 @@ internal sealed class Situation
         Units = [.. view.OwnUnits().Where(unit => unit.TrueOwner == Seat && !unit.IsCarried && !unit.IsDead)];
         Harvesters = [.. Units.Where(unit => unit.Def.IsHarvester)];
         Army = [.. Units.Where(unit =>
-            unit.Def.WeaponDef is { SelfDestruct: false } && unit.Def.Id != Ids.Scout && unit.Order != UnitOrder.Repair)];
+            unit.Def.WeaponDef is { SelfDestruct: false } && unit.Def.Id != Ids.Scout)];
         Buildings = [.. view.OwnBuildings().Where(building => !building.IsDead)];
         EnemyUnits = [.. view.VisibleEnemyUnits().Where(unit => !unit.IsDead)];
         EnemyBuildings = [.. view.VisibleEnemyBuildings().Where(building => !building.IsDead)];
@@ -123,6 +123,20 @@ internal sealed class Situation
 
     public bool IsBeastNear(TilePoint tile) => World.Beasts.Any(beast =>
         _view.CanSee(beast) && Distance(tile, TileOf(World.CellAtWorld(beast.X, beast.Y))) <= BeastDangerTiles);
+
+    /// <summary>Where the Maw is coming up right next to a tile, or null.</summary>
+    public TilePoint? SurfacingBeastAt(TilePoint tile)
+    {
+        foreach (SandBeast beast in World.Beasts)
+        {
+            TilePoint place = TileOf(World.CellAtWorld(beast.X, beast.Y));
+            if (beast.Phase == SandBeastPhase.Surfacing && _view.CanSee(beast) && Distance(tile, place) <= 3)
+            {
+                return place;
+            }
+        }
+        return null;
+    }
 
     /// <summary>A random tile to look at, preferably one never seen, that vehicles can stand on.</summary>
     public TilePoint RandomSearchTile()
