@@ -214,14 +214,17 @@ public sealed class ArtLibrary
 
     private Sprite LoadPicture(string path)
     {
-        Vector2 size = ResourceLoader.Load<Texture2D>(Folder + path).GetSize();
+        using Texture2D picture = ResourceLoader.Load<Texture2D>(Folder + path, null, ResourceLoader.CacheMode.Ignore);
+        Vector2 size = picture.GetSize();
         return new Sprite { Cells = LoadCells(path, size), Size = size };
     }
 
     private AtlasCell[] LoadCells(string path, Vector2 size)
     {
         // Without a display there are no textures to read back. Nothing is drawn then either.
-        Image? image = ResourceLoader.Load<Texture2D>(Folder + path).GetImage();
+        // Only the atlas is drawn, so the sheet itself does not stay loaded.
+        using Texture2D sheet = ResourceLoader.Load<Texture2D>(Folder + path, null, ResourceLoader.CacheMode.Ignore);
+        Image? image = sheet.GetImage();
         if (image is null || image.IsEmpty())
         {
             return [];
