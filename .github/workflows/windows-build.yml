@@ -51,3 +51,21 @@ jobs:
           name: Sandbreaker-windows
           path: build/windows
           retention-days: 30
+  smoke:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Sandbreaker-windows
+      - name: Start a match on Windows
+        shell: pwsh
+        run: |
+          $log = Join-Path $PWD "smoke.log"
+          $game = Start-Process .\Sandbreaker.exe -PassThru -ArgumentList "--headless", "--quit-after", "600", "--log-file", $log, "--", "--skirmish", "--ais", "3"
+          if (-not $game.WaitForExit(120000)) { $game.Kill(); throw "The game did not exit in time." }
+          Get-Content $log
+          if ($game.ExitCode -ne 0) { throw "Exit code $($game.ExitCode)" }
+          if (Select-String -Path $log -Pattern "Exception") { throw "The log contains an exception." }
+          if (-not (Select-String -Path $log -Pattern "Skirmish started")) { throw "The match did not start." }
