@@ -44,6 +44,13 @@ public interface IMatchSession
     /// <summary>Round trip time to a seat in milliseconds, or -1 when unknown.</summary>
     int PingOf(int seat);
 
+    /// <summary>Saved replay and desync log relative to user://, or null until saved.</summary>
+    string? ReplayPath => null;
+    string? DesyncLogPath => null;
+
+    /// <summary>Seats the match is waiting for.</summary>
+    IReadOnlyList<int> MissingSeats => [];
+
     /// <summary>Raised after every step, while <c>Simulation.Events</c> holds what happened in it.</summary>
     event Action? Stepped;
     event Action<ChatMessage>? ChatReceived;
@@ -57,4 +64,11 @@ public interface IMatchSession
     /// <summary>Call every frame with the time since the last call.</summary>
     void Update(double deltaSeconds);
     void Leave();
+}
+
+public interface IReplaySession : IMatchSession
+{
+    int SpeedPercent { get; set; }
+    bool Paused { get; set; }
+    int LengthTicks { get; }
 }
