@@ -1,0 +1,18 @@
+# Godot
+.godot/
+.import/
+*.translation
+export_credentials.cfg
+/build/
+
+# C#
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+TestResults/
+
+# OS
+.DS_Store
+Thumbs.db
