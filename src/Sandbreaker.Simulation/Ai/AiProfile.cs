@@ -64,8 +64,8 @@ internal sealed record AiProfile
         ThinkInterval = 60,
         BuildOrder =
         [
-            "power_plant", "refinery", "barracks", "light_factory", "cannon_turret", "radar", "heavy_factory",
-            "cannon_turret", "refinery", "research_center",
+            "power_plant", "refinery", "barracks", "refinery", "light_factory", "cannon_turret", "radar", "heavy_factory",
+            "cannon_turret", "research_center",
         ],
         LaysFoundations = false,
         RepairBelowPercent = 0,
@@ -86,7 +86,7 @@ internal sealed record AiProfile
 
     private static readonly AiProfile Normal = new()
     {
-        ThinkInterval = 25,
+        ThinkInterval = 40,
         BuildOrder =
         [
             "power_plant", "refinery", "barracks", "light_factory", "refinery", "cannon_turret", "heavy_factory", "radar",
@@ -95,11 +95,11 @@ internal sealed record AiProfile
         ],
         LaysFoundations = true,
         RepairBelowPercent = 60,
-        Harvesters = 4,
+        Harvesters = 3,
         QueueLength = 1,
         MaxArmyValue = 12000,
-        FirstWaveTick = 7200,
-        WaveInterval = 3000,
+        FirstWaveTick = 8400,
+        WaveInterval = 3600,
         WaveValue = 1500,
         WaveGrowth = 800,
         MaxWaveValue = 9000,
@@ -115,18 +115,18 @@ internal sealed record AiProfile
         ThinkInterval = 10,
         BuildOrder =
         [
-            "power_plant", "refinery", "barracks", "light_factory", "refinery", "heavy_factory", "cannon_turret", "radar",
-            "refinery", "repair_pad", "heavy_factory", "research_center", "rocket_turret", "cannon_turret", "palace",
-            "spaceport", "rocket_turret", "barracks", "cannon_turret", "refinery", "rocket_turret",
+            "power_plant", "refinery", "barracks", "light_factory", "refinery", "cannon_turret", "heavy_factory", "radar",
+            "cannon_turret", "refinery", "rocket_turret", "heavy_factory", "repair_pad", "research_center", "cannon_turret",
+            "rocket_turret", "palace", "barracks", "cannon_turret", "refinery", "spaceport", "rocket_turret",
         ],
         LaysFoundations = true,
         RepairBelowPercent = 80,
         Harvesters = 7,
         QueueLength = 2,
         MaxArmyValue = 25000,
-        FirstWaveTick = 4800,
+        FirstWaveTick = 7200,
         WaveInterval = 1800,
-        WaveValue = 2000,
+        WaveValue = 4000,
         WaveGrowth = 1200,
         MaxWaveValue = 16000,
         RetreatPercent = 35,

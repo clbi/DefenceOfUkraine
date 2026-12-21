@@ -9,6 +9,9 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
 {
     private const int BlockedTicks = 600;
     private const int MaxSilos = 4;
+    private const int ConcedeTicks = 2400;
+    /// <summary>Ticks to wait for units that stand in the way of the hub.</summary>
+    private const int DeployPatience = 200;
 
     private readonly SitePlanner _sites = new(situation);
 
@@ -23,7 +26,106 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
             Deploy(hub);
             return 0;
         }
-        return Build(situation.Rules.QueueOf(situation.Seat, hub));
+        ProductionQueue queue = situation.Rules.QueueOf(situation.Seat, hub);
+        return RescueEconomy(queue) ?? Build(queue);
+    }
+
+    /// <summary>
+    /// Without harvesters there is no income, and everything started competes for the last credits.
+    /// Drops it all for one harvester, or a refinery that comes with one, and sells what it takes.
+    /// Returns the credits to save, or null when there is no emergency.
+    /// </summary>
+    private int? RescueEconomy(ProductionQueue queue)
+    {
+        if (situation.Rules.Settings.MissionId.Length > 0)
+        {
+            // Missions decide themselves what the enemy has. A base without income may be meant that way.
+            return null;
+        }
+        BuildingDef refinery = situation.Data.Buildings.First(def => def.Role == BuildingRole.Refinery);
+        UnitDef harvester = situation.Data.Units.First(def => def.IsHarvester);
+        if (situation.World.Units.Any(unit => unit.TrueOwner == situation.Seat && unit.Def.IsHarvester)
+            || !refinery.RequiresDefs.All(required => situation.CountOf(required) > 0))
+        {
+            situation.Memory.BankruptTick = -1;
+            return null;
+        }
+        bool viaFactory = situation.CountOf(refinery) > 0 && situation.CanBuild(harvester);
+        if (!viaFactory && !IsPossible(refinery))
+        {
+            return null;
+        }
+
+        int price = viaFactory ? situation.Rules.CostOf(situation.Seat, harvester) : refinery.Cost;
+        int missing = price - situation.Player.Credits - situation.Player.Queues.Sum(other => other.Items.Count > 0 && !other.Ready ? other.Paid : 0);
+        List<Building> sellable = [.. SellOrder(viaFactory ? harvester.ProducerDef : null)];
+        if (missing > sellable.Sum(RefundOf))
+        {
+            GiveUp();
+            return null;
+        }
+        situation.Memory.BankruptTick = -1;
+        if (price > situation.Player.Credits)
+        {
+            DropAllBut(viaFactory ? harvester : refinery, queue);
+        }
+        if (missing > 0)
+        {
+            orders.Use(CommandType.SellBuilding, sellable[0]);
+        }
+        if (!viaFactory || queue.Ready)
+        {
+            Build(queue, viaFactory ? null : refinery);
+        }
+        return price;
+    }
+
+    private void DropAllBut(Definition wanted, ProductionQueue buildingQueue)
+    {
+        foreach (ProductionQueue queue in situation.Player.Queues)
+        {
+            bool isBuildings = queue == buildingQueue;
+            for (int i = queue.Items.Count - 1; i >= 0; i--)
+            {
+                Definition item = isBuildings ? situation.Data.Buildings[queue.Items[i]] : situation.Data.Units[queue.Items[i]];
+                bool isFinished = i == 0 && queue.Ready;
+                if (item != wanted && !isFinished)
+                {
+                    orders.Produce(isBuildings ? CommandType.CancelBuilding : CommandType.CancelUnit, item);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// There is no way back to an income. The last credits go to soldiers and the last soldiers attack,
+    /// and with nobody left to send the match is conceded instead of dragged out.
+    /// </summary>
+    private void GiveUp()
+    {
+        AiMemory memory = situation.Memory;
+        if (memory.BankruptTick < 0)
+        {
+            memory.BankruptTick = situation.Tick;
+        }
+        else if (situation.Army.Count == 0 && situation.Tick - memory.BankruptTick > ConcedeTicks)
+        {
+            orders.Surrender();
+        }
+    }
+
+    private int RefundOf(Building building) => (int)((long)building.Def.Cost * situation.Data.Rules.Economy.SellRefundPercent
+        * building.Health / (100L * building.MaxHealth));
+
+    /// <summary>What to sell in an emergency, least needed first.</summary>
+    private IEnumerable<Building> SellOrder(BuildingDef? neededFactory)
+    {
+        BuildingRole[] roles =
+        [
+            BuildingRole.Palace, BuildingRole.Spaceport, BuildingRole.Research, BuildingRole.RepairPad, BuildingRole.Radar,
+            BuildingRole.Silo, BuildingRole.Turret, BuildingRole.Factory,
+        ];
+        return roles.SelectMany(role => situation.Buildings.Where(building => building.Def.Role == role && building.Def != neededFactory));
     }
 
     private void Deploy(BuildingDef hub)
@@ -39,7 +141,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         bool arrived = memory.DeployCell >= 0
             ? crawler.Cell == memory.DeployCell || crawler.Order == UnitOrder.Idle
             : crawler.Order == UnitOrder.Idle;
-        if (arrived && memory.DeployTries < 3 && _sites.IsOpen(here.X - hub.Width / 2, here.Y - hub.Height / 2, hub.Width, hub.Height))
+        if (arrived && memory.DeployTries * situation.Profile.ThinkInterval < DeployPatience && _sites.IsOpen(here.X - hub.Width / 2, here.Y - hub.Height / 2, hub.Width, hub.Height))
         {
             MoveAside(crawler, here);
             orders.Send(CommandType.Deploy, crawler);
@@ -67,14 +169,15 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
             here.X + 5 * Math.Sign(situation.World.Width / 2 - here.X), here.Y + 5 * Math.Sign(situation.World.Height / 2 - here.Y)));
     }
 
-    private int Build(ProductionQueue queue)
+    private int Build(ProductionQueue queue) => Build(queue, NextGoal());
+
+    private int Build(ProductionQueue queue, BuildingDef? goal)
     {
         AiMemory memory = situation.Memory;
         if (situation.Tick >= memory.BlockedUntil)
         {
             memory.BlockedTypes.Clear();
         }
-        BuildingDef? goal = NextGoal();
         if (queue.Items.Count > 0)
         {
             BuildingDef current = situation.Data.Buildings[queue.Items[0]];

@@ -61,21 +61,25 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
 
     private void SendToRepairs()
     {
-        if (_profile.RetreatPercent == 0 || !situation.Buildings.Any(building => building.Def.Role == BuildingRole.RepairPad))
-        {
-            return;
-        }
-        List<Unit> damaged = [.. situation.Army.Where(unit => unit.Def.IsVehicle && unit.Health * 100L < unit.MaxHealth * 35L)];
-        if (damaged.Count == 0)
-        {
-            return;
-        }
-        orders.Send(CommandType.Repair, damaged);
+        // Units stay on the list until they are nearly whole, or they would leave the pad half repaired.
+        bool canRepair = _profile.RetreatPercent > 0 && situation.Buildings.Any(building => building.Def.Role == BuildingRole.RepairPad)
+            && situation.Player.Credits > 0;
+        List<Unit> damaged = [.. situation.Army.Where(unit => canRepair && unit.Def.IsVehicle
+            && unit.Health * 100L < unit.MaxHealth * (_memory.InRepair.Contains(unit.Id) ? 90L : 35L))];
+        List<Unit> sent = [.. damaged.Where(unit => !_memory.InRepair.Contains(unit.Id))];
+        _memory.InRepair.Clear();
+        _memory.InRepair.AddRange(damaged.Select(unit => unit.Id));
+        // One at a time fits on the pad centre, so those left waiting beside it ask again.
+        orders.Send(CommandType.Repair, [.. damaged.Where(unit => sent.Contains(unit) || (unit.Order == UnitOrder.Idle && !IsOnPad(unit)))]);
         _wave.RemoveAll(damaged.Contains);
         _raid.RemoveAll(damaged.Contains);
         _home.RemoveAll(damaged.Contains);
         Remember();
     }
+
+    private bool IsOnPad(Unit unit) =>
+        situation.Buildings.Any(building => building.Def.Role == BuildingRole.RepairPad
+            && building.Covers(situation.World.CellX(unit.Cell), situation.World.CellY(unit.Cell)));
 
     /// <summary>Saboteurs go for the most expensive building known, engineers for one within reach of the wave.</summary>
     private void SendSpecialists()
@@ -151,7 +155,7 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             return;
         }
         int value = situation.ValueOf(_wave);
-        bool beaten = value * 100L < _memory.WaveStartValue * (long)_profile.RetreatPercent && HasFactory();
+        bool beaten = value * 100L < _memory.WaveStartValue * (long)_profile.RetreatPercent && HasFactory() && _memory.BankruptTick < 0;
         if (_wave.Count == 0 || beaten || situation.Tick - _memory.WavePhaseTick > WaveTicks)
         {
             EndWave();
@@ -166,6 +170,7 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             if (arrived * 10 >= _wave.Count * 7 || met || situation.Tick - _memory.WavePhaseTick > GatheringTicks)
             {
                 SetPhase(WavePhase.Assault);
+                ChooseTarget(CenterOf(_wave));
                 Advance(_wave);
             }
             else
@@ -192,8 +197,8 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
         {
             return;
         }
-        // Without factories waiting only makes it worse, so everything goes.
-        if (HasFactory())
+        // Without factories or income waiting only makes it worse, so everything goes.
+        if ((HasFactory() && _memory.BankruptTick < 0) || situation.Tick < _profile.FirstWaveTick)
         {
             int needed = _profile.NeededFor(_memory.WaveCount);
             int earliest = Math.Max(_memory.NextWaveTick, _profile.FirstWaveTick);
@@ -266,6 +271,8 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
                 _memory.WaveSeat = ChooseEnemy() ?? -1;
             }
             ChooseTarget(here);
+            // A wave that keeps finding targets is getting somewhere.
+            _memory.WavePhaseTick = situation.Tick;
             Advance(_wave);
         }
         else

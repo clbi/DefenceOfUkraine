@@ -27,7 +27,7 @@ internal sealed class Situation
     /// <summary>Units under full control: not carried and not borrowed from someone else.</summary>
     public List<Unit> Units { get; }
     public List<Unit> Harvesters { get; }
-    /// <summary>Armed units, except those on their way to repairs and those that blow themselves up.</summary>
+    /// <summary>Armed units, except scouts and those that blow themselves up.</summary>
     public List<Unit> Army { get; }
     public List<Building> Buildings { get; }
     public List<Unit> EnemyUnits { get; }
@@ -44,7 +44,7 @@ internal sealed class Situation
         Units = [.. view.OwnUnits().Where(unit => unit.TrueOwner == Seat && !unit.IsCarried && !unit.IsDead)];
         Harvesters = [.. Units.Where(unit => unit.Def.IsHarvester)];
         Army = [.. Units.Where(unit =>
-            unit.Def.WeaponDef is { SelfDestruct: false } && unit.Def.Id != Ids.Scout && unit.Order != UnitOrder.Repair)];
+            unit.Def.WeaponDef is { SelfDestruct: false } && unit.Def.Id != Ids.Scout)];
         Buildings = [.. view.OwnBuildings().Where(building => !building.IsDead)];
         EnemyUnits = [.. view.VisibleEnemyUnits().Where(unit => !unit.IsDead)];
         EnemyBuildings = [.. view.VisibleEnemyBuildings().Where(building => !building.IsDead)];

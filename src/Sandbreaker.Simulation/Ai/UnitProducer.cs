@@ -8,11 +8,16 @@ namespace Sandbreaker.Simulation.Ai;
 /// <summary>Keeps the factories busy with harvesters, scouts and an army that fits the enemy.</summary>
 internal sealed class UnitProducer(Situation situation, Orders orders)
 {
+    /// <summary>Guards to have while the credits go to the economy.</summary>
+    private const int OpeningArmyValue = 600;
+    private const int OpeningHarvesters = 3;
+
     public void Run(int savings)
     {
         List<UnitDef> essentials = Essentials();
         int free = situation.Player.Credits - savings;
-        bool armyIsFull = situation.ValueOf(situation.Army) >= situation.Profile.MaxArmyValue;
+        int armyLimit = IsOpening() && situation.Threats.Count == 0 ? OpeningArmyValue : situation.Profile.MaxArmyValue;
+        bool armyIsFull = situation.ValueOf(situation.Army) + QueuedValue() >= armyLimit;
         foreach (ProductionQueue queue in situation.Player.Queues)
         {
             BuildingDef producer = situation.Data.Buildings[queue.ProducerIndex];
@@ -47,6 +52,13 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         SetRallyPoints();
     }
 
+    private int QueuedValue() => situation.Player.Queues
+        .Where(queue => situation.Data.Buildings[queue.ProducerIndex].Role != BuildingRole.FabricationHub)
+        .Sum(queue => queue.Items.Select(item => situation.Data.Units[item]).Where(IsFighter).Sum(situation.ValueOf));
+
+    /// <summary>The first harvesters pay for everything else, so an early army costs more than it gives.</summary>
+    private bool IsOpening() => situation.Harvesters.Count < Math.Min(OpeningHarvesters, situation.Profile.Harvesters);
+
     /// <summary>Units to have whatever the army looks like, most important first.</summary>
     private List<UnitDef> Essentials()
     {
@@ -65,7 +77,7 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
             }
             else if (def.Id == Ids.Scout)
             {
-                limit = profile.Experienced || situation.Memory.Buildings.Count == 0 ? 1 : 0;
+                limit = !IsOpening() && (profile.Experienced || situation.Memory.Buildings.Count == 0) ? 1 : 0;
             }
             else if (def.CarriesHarvesters)
             {

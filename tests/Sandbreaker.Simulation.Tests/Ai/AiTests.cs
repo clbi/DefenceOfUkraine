@@ -186,7 +186,7 @@ public class AiTests
         Simulation sim = Create(level);
         AiMemory memory = sim.World.Players[0].Ai;
         BuildBase(sim);
-        List<Unit> tanks = SpawnMany(sim, 0, "battle_tank", 4, 15, 15);
+        List<Unit> tanks = SpawnMany(sim, 0, "battle_tank", 6, 15, 15);
         Think(sim);
         Assert.Equal(WavePhase.None, memory.WavePhase);
 
@@ -233,6 +233,61 @@ public class AiTests
         Think(sim);
         Assert.Equal(AiProfile.For(level).RaidSize, sim.World.Players[0].Ai.Raid.Count);
         Assert.Contains(Think(sim), command => command.Type == CommandType.Attack && command.TargetId == prey.Id);
+    }
+
+    [Fact]
+    public void SellsWhatItCanSpareForANewHarvester()
+    {
+        Simulation sim = Create(Controller.AiNormal);
+        BuildBase(sim);
+        Build(sim, 0, "heavy_factory", 16, 5);
+        Building radar = Build(sim, 0, "radar", 5, 15);
+        sim.Economy.UpdateTotals();
+        sim.World.Players[0].Cash = 1000;
+        List<GameCommand> commands = Think(sim);
+        GameCommand sell = Assert.Single(commands, command => command.Type == CommandType.SellBuilding);
+        Assert.Equal(radar.Id, sell.TargetId);
+        Assert.Contains(commands, command => command.Type == CommandType.QueueUnit && sim.Data.Units[command.TypeIndex].IsHarvester);
+        Assert.DoesNotContain(commands, command => command.Type == CommandType.QueueBuilding);
+    }
+
+    [Theory]
+    [MemberData(nameof(Levels))]
+    public void ConcedesOnlyWithoutIncomeAndArmy(Controller level)
+    {
+        foreach (bool hasArmy in new[] { true, false })
+        {
+            Simulation sim = Create(level);
+            Build(sim, 0, "fabrication_hub", 5, 5);
+            Build(sim, 0, "power_plant", 10, 5);
+            sim.Economy.UpdateTotals();
+            sim.World.Players[0].Cash = 10;
+            if (hasArmy)
+            {
+                Spawn(sim, 0, "trooper", 15, 15);
+            }
+            Assert.DoesNotContain(Think(sim), command => command.Type == CommandType.Surrender);
+            sim.World.Tick = 6000;
+            Assert.Equal(!hasArmy, Think(sim).Any(command => command.Type == CommandType.Surrender));
+        }
+    }
+
+    [Fact]
+    public void TheWaveLeavesTheStagingTileForTheTarget()
+    {
+        Simulation sim = Create(Controller.AiNormal);
+        AiMemory memory = sim.World.Players[0].Ai;
+        BuildBase(sim);
+        Building target = Build(sim, 1, "barracks", 50, 50);
+        Reveal(sim, 49, 49, 4);
+        List<Unit> tanks = SpawnMany(sim, 0, "battle_tank", 4, 15, 15);
+        sim.World.Tick = LateTick;
+        Think(sim);
+        int staging = memory.WaveCell;
+        tanks.ForEach(tank => sim.Movement.PlaceAt(tank, staging));
+        GameCommand advance = Assert.Single(Think(sim), command => command.Type == CommandType.AttackMove);
+        Assert.Equal(WavePhase.Assault, memory.WavePhase);
+        Assert.True(target.Covers(advance.X, advance.Y));
     }
 
     [Fact]
