@@ -34,6 +34,7 @@ public sealed class Unit
 
     /// <summary>Slot 0..3 inside the tile for infantry.</summary>
     public int SubCell;
+    public int NextSubCell;
 
     public int Facing;
     public int TurretFacing;
@@ -41,6 +42,8 @@ public sealed class Unit
     public UnitOrder Order;
     public int OrderCell = -1;
     public int OrderTarget;
+    /// <summary>Shared flow field goal of a group order, or -1.</summary>
+    public int OrderFlow = -1;
 
     /// <summary>Tile the unit is travelling to now, or -1.</summary>
     public int GoalCell = -1;
@@ -95,11 +98,13 @@ public sealed class Unit
         s.Int(ref Cell);
         s.Int(ref NextCell);
         s.Int(ref SubCell);
+        s.Int(ref NextSubCell);
         s.Int(ref Facing);
         s.Int(ref TurretFacing);
         s.Enum(ref Order);
         s.Int(ref OrderCell);
         s.Int(ref OrderTarget);
+        s.Int(ref OrderFlow);
         s.Int(ref GoalCell);
         s.IntList(Path);
         s.Int(ref FlowGoal);
