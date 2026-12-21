@@ -3,7 +3,6 @@ using Sandbreaker.Game.App;
 using Sandbreaker.Game.Audio;
 using Sandbreaker.Game.Hud;
 using Sandbreaker.Net;
-using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
@@ -37,6 +36,9 @@ public partial class MatchScreen : Node2D, IMatchControl
     private int _steps;
 
     public required IMatchSession Session { get; init; }
+
+    /// <summary>Where to go when the match is left. Null shows the main menu.</summary>
+    public Action? OnExit { get; init; }
 
     public int ViewSeat
     {
@@ -135,6 +137,12 @@ public partial class MatchScreen : Node2D, IMatchControl
     public void OrderAt(Vector2 worldPixels) => _input.OrderAt(worldPixels);
     public void Play(string soundId, Vector2? worldPixels = null) => GameAudio.Instance.Play(soundId, worldPixels);
 
+    public void Leave()
+    {
+        Session.Leave();
+        (OnExit ?? App.App.Instance.ShowMainMenu)();
+    }
+
     private void AfterStep()
     {
         if (_shown != Session.Simulation)
@@ -190,11 +198,14 @@ public partial class MatchScreen : Node2D, IMatchControl
         {
             return _camera.MapSize / 2;
         }
+        if (World.Buildings.FirstOrDefault(building => building.Owner == seat) is { } building)
+        {
+            return Motion.ToPixels(building.CenterX, building.CenterY);
+        }
         if (World.Units.FirstOrDefault(unit => unit.Owner == seat) is { } unit)
         {
             return Motion.ToPixels(unit.X, unit.Y);
         }
-        TilePoint start = Session.Simulation.Map.StartPositions[Session.Simulation.Settings.Seats[seat].StartPosition];
-        return Motion.ToPixels(start.X * WorldMath.TileSize, start.Y * WorldMath.TileSize);
+        return _camera.MapSize / 2;
     }
 }
