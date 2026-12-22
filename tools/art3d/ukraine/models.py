@@ -37,6 +37,7 @@ INFANTRY = {
     "ua_rifleman": ("ukraine", "rifleman"),
     "ru_rifleman": ("russia", "rifleman"),
     "javelin_team": ("ukraine", "missile"),
+    "nlaw_team": ("ukraine", "nlaw"),
     "kornet_team": ("russia", "missile"),
     "combat_engineer": ("ukraine", "engineer"),
 }

@@ -213,6 +213,7 @@ def look(name):
         "gun_black": dict(colors=["#1f2021"], metallic=0.3, rough=0.5, wear=0.4, mud=0, streaks=0),
         "gun_tan": dict(colors=["#7b6c4d"], metallic=0.1, rough=0.7, wear=0.3, mud=0, streaks=0),
         "gun_wood": dict(colors=["#5b3522"], metallic=0, rough=0.6, wear=0.3, mud=0, streaks=0.2),
+        "nlaw": dict(colors=["#6f7448"], metallic=0, rough=0.8, wear=0.2, mud=0, streaks=0.1),
         "javelin": dict(colors=["#4b523a"], metallic=0, rough=0.8, wear=0.3, mud=0, streaks=0.1),
         # Nature, towns and bridges
         "straw": dict(colors=["#9a8148"], rough=1.0, wear=0, streaks=0),
