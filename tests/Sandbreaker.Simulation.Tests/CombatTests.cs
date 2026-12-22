@@ -120,6 +120,46 @@ public class CombatTests
         Assert.Equal(UnitOrder.Idle, car.Order);
     }
 
+    /// <summary>A siege vehicle shells a harvester that one soldier stands next to, out of the soldier's range.</summary>
+    private static (Simulation Sim, Unit Soldier, Unit Siege) ShelledNeighbour()
+    {
+        Simulation sim = Arena();
+        Unit victim = sim.Unit(0, "harvester", 12, 10);
+        Unit soldier = sim.Unit(0, "trooper", 10, 10);
+        Unit siege = sim.Unit(1, "siege_vehicle", 20, 10);
+        sim.Unit(0, "scout", 12, 13).Cooldown = 100000;
+        sim.Unit(1, "scout", 20, 13).Cooldown = 100000;
+        victim.Health = victim.MaxHealth = 100000;
+        return (sim, soldier, siege);
+    }
+
+    [Fact]
+    public void IdleUnitsHelpANeighbourAndReturn()
+    {
+        (Simulation sim, Unit soldier, Unit siege) = ShelledNeighbour();
+        soldier.Health = soldier.MaxHealth = 100000;
+        sim.RunUntil(() => soldier.IsRetaliating, 300);
+        sim.RunUntil(() => siege.Health < siege.MaxHealth, 600);
+        sim.Combat.Kill(siege, 0);
+        foreach (Unit enemy in sim.World.Units.Where(unit => unit.Owner == 1 && unit.Def.Id == "scout"))
+        {
+            sim.Combat.Kill(enemy, 0);
+        }
+        sim.RunUntil(() => soldier.Order == UnitOrder.Idle, 600);
+        Assert.Equal((10, 10), soldier.Tile(sim));
+    }
+
+    [Fact]
+    public void AMoveOrderComesBeforeHelping()
+    {
+        (Simulation sim, Unit soldier, _) = ShelledNeighbour();
+        sim.Order(CommandType.Move, soldier, 10, 35);
+        sim.RunUntil(() => soldier.Order == UnitOrder.Idle, 1500);
+        Assert.Equal((10, 35), soldier.Tile(sim));
+        sim.Run(300);
+        Assert.Equal((10, 35), soldier.Tile(sim));
+    }
+
     [Fact]
     public void TurretsNeedPower()
     {

@@ -335,6 +335,7 @@ internal sealed class MovementSystem(Simulation sim)
         {
             unit.Order = order;
             unit.OrderCell = cell;
+            unit.OrderTarget = 0;
             unit.OrderFlow = flow;
             SetGoal(unit, cell, flow);
         }
@@ -480,8 +481,21 @@ internal sealed class MovementSystem(Simulation sim)
         }
     }
 
-    private static void Arrive(Unit unit)
+    /// <summary>Ends a retaliation. The unit walks back, and fights what it meets on the way.</summary>
+    public static void ReturnToGuard(Unit unit)
     {
+        Halt(unit);
+        unit.OrderTarget = 0;
+        unit.OrderCell = unit.GuardCell;
+    }
+
+    public static void Arrive(Unit unit)
+    {
+        if (unit.IsRetaliating)
+        {
+            ReturnToGuard(unit);
+            return;
+        }
         Halt(unit);
         if (unit.Order is UnitOrder.Move or UnitOrder.AttackMove)
         {
