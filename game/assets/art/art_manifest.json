@@ -1377,15 +1377,14 @@
       "kind": "infantry",
       "image": "units/trooper.png",
       "team": "units/trooper_team.png",
-      "glow": "units/trooper_glow.png",
       "shadow": "units/trooper_shadow.png",
       "frameSize": [
-        73,
-        78
+        72,
+        85
       ],
       "anchor": [
-        29.0,
-        44.0
+        28.0,
+        50.0
       ],
       "scale": 0.5,
       "directions": 16,
@@ -1422,14 +1421,13 @@
       "kind": "infantry",
       "image": "units/rocket_trooper.png",
       "team": "units/rocket_trooper_team.png",
-      "glow": "units/rocket_trooper_glow.png",
       "shadow": "units/rocket_trooper_shadow.png",
       "frameSize": [
-        75,
-        91
+        72,
+        85
       ],
       "anchor": [
-        31.0,
+        28.0,
         52.0
       ],
       "scale": 0.5,
@@ -1470,12 +1468,12 @@
       "glow": "units/engineer_glow.png",
       "shadow": "units/engineer_shadow.png",
       "frameSize": [
-        64,
-        70
+        68,
+        76
       ],
       "anchor": [
-        24.0,
-        40.0
+        28.0,
+        45.0
       ],
       "scale": 0.5,
       "directions": 16,
@@ -1512,14 +1510,13 @@
       "kind": "infantry",
       "image": "units/oathguard.png",
       "team": "units/oathguard_team.png",
-      "glow": "units/oathguard_glow.png",
       "shadow": "units/oathguard_shadow.png",
       "frameSize": [
-        78,
-        90
+        72,
+        85
       ],
       "anchor": [
-        34.0,
+        28.0,
         50.0
       ],
       "scale": 0.5,
@@ -1560,12 +1557,12 @@
       "glow": "units/shade_glow.png",
       "shadow": "units/shade_shadow.png",
       "frameSize": [
-        74,
-        84
+        72,
+        81
       ],
       "anchor": [
-        30.0,
-        48.0
+        28.0,
+        50.0
       ],
       "scale": 0.5,
       "directions": 16,

@@ -1,7 +1,6 @@
-"""Life-size infantry for close pictures. One unit is one meter and the figure faces east (+x).
+"""Infantry in life size. One unit is one meter and the figure faces east (+x).
 
-The soldiers in models.py are exaggerated so that they can be told apart at 30 pixels. These have
-human proportions, cloth with folds and layered armor.
+The menu background uses it as it is, and models.py shrinks it to the size of the map.
 """
 import math
 import random

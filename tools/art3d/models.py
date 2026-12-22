@@ -2,6 +2,7 @@
 import math
 import random
 
+import hero
 from kit import _mesh, ball, box, group, lathe, material, pipe, prism, tube
 
 
@@ -193,85 +194,16 @@ def rocket_truck_turret():
 SOLDIER_FRAMES = ["idle", "walk_1", "walk_2", "walk_3", "walk_4", "fire", "dead"]
 
 
+SOLDIER_SIZE = 0.36  # Tiles per meter. Vehicles are smaller for their size, as is usual in the genre.
+
+
 def soldier(kind="trooper", frame="idle"):
-    """Heavily armored desert infantry."""
-    if frame == "dead":
-        with group((-0.22, 0.02, 0.09), (0, 88, 0)):
-            _soldier(kind, 0.7, False)
-        return
-    step = {"walk_1": 1.0, "walk_2": 0.15, "walk_3": -1.0, "walk_4": -0.15, "idle": 0.35, "fire": 0.6}[frame]
-    lean = 9 if frame.startswith("walk") else (6 if frame == "fire" else 0)
-    with group((0, 0, 0.015 if frame in ("walk_2", "walk_4") else 0), (0, lean, 0)):
-        _soldier(kind, step, frame == "fire")
-
-
-def _soldier(kind, step, fire):
-    elite, shade = kind == "oathguard", kind == "shade"
-    suit = "black" if shade else "cloth"
-    if elite:
-        armor = material("pearl", "#a49f90", metallic=0.35, rough=0.3, wear=0.4, dirt=0.9, rust=0.1)
-        trim = material("brass", "#a8752a", metallic=0.85, rough=0.3)
-    else:
-        armor, trim = "dark", "steel"
-    for s in (-1, 1):
-        swing = s * step * 0.11
-        hip, knee, foot = (0, s * 0.055, 0.25), (swing * 0.6 + 0.03, s * 0.065, 0.14), (swing, s * 0.072, 0.03)
-        tube(hip, knee, 0.044, suit, sides=10)
-        tube(knee, foot, 0.042, armor, 0.052, sides=10)
-        box(foot[0] + 0.02, foot[1], 0, 0.13, 0.075, 0.05, "black", 0.01)
-        ball(*knee, 0.047, trim, sides=10)
-    box(0, 0, 0.23, 0.13, 0.17, 0.07, "black", 0.015)
-    if shade:  # Hooded cloak with only a thin team-colored sash
-        cloak = material("cloak", "#232028", metallic=0.0, rough=0.95, wear=0.1, rust=0.0)
-        lathe(-0.02, 0, [(0.17, 0.10), (0.13, 0.28), (0.12, 0.42), (0.05, 0.47)], cloak, 9, smooth=False)
-        lathe(-0.02, 0, [(0.139, 0.27), (0.132, 0.33)], "team", 9, smooth=False)
-        ball(0.0, 0, 0.50, 0.075, cloak, 1.05, 12)
-        box(0.055, 0, 0.485, 0.035, 0.06, 0.022, "violet", 0.004)
-        tube((0.05, -0.12, 0.36), (0.16, -0.10, 0.30), 0.028, cloak, sides=8)
-        prism([(0, -0.012), (0.26, 0), (0, 0.012)], 0, 0.012, "steel", 0.003, loc=(0.15, -0.10, 0.33 if fire else 0.29),
-              rot=(0, -25 if fire else 10, 0))
-        return
-    box(0.005, 0, 0.29, 0.16, 0.22, 0.15, "team", 0.03, top=(0.9, 1.1))
-    box(0.078, 0, 0.31, 0.03, 0.12, 0.09, armor, 0.01)
-    if kind == "engineer":
-        box(-0.12, 0, 0.27, 0.10, 0.20, 0.20, "hazard", 0.02)
-        for s in (-1, 1):
-            tube((-0.13, s * 0.06, 0.46), (-0.13, s * 0.06, 0.53), 0.022, "steel", sides=8)
-    else:
-        box(-0.11, 0, 0.29, 0.08, 0.17, 0.16, armor, 0.015)
-    for s in (-1, 1):
-        ball(0, s * 0.148, 0.425, 0.075 if elite else 0.068, "team", 0.85, sides=16)
-        if elite:
-            tube((-0.02, s * 0.15, 0.46), (-0.06, s * 0.19, 0.58), 0.018, trim, 0.004, sides=6)
-    helmet = "hazard" if kind == "engineer" else (armor if elite else "hull")
-    ball(0.01, 0, 0.49, 0.070, helmet, sides=18)
-    box(0.052, 0, 0.475, 0.045, 0.088, 0.030, "red_lamp" if elite else "cyan", 0.008)
-    if elite:
-        prism([(-0.09, 0.50), (0.05, 0.60), (0.06, 0.55), (-0.02, 0.50)], -0.01, 0.01, trim, 0.003, axis="y")
-    if kind == "rocket_trooper":
-        tube((0, -0.14, 0.41), (0.09, -0.15, 0.40), 0.032, suit, sides=10)
-        tube((0, 0.14, 0.41), (0.13, 0.0, 0.40), 0.032, suit, sides=10)
-        tube((-0.24, -0.14, 0.50), (0.27, -0.14, 0.50), 0.054, "dark", sides=14)
-        tube((-0.27, -0.14, 0.50), (-0.20, -0.14, 0.50), 0.066, "black", sides=14)
-        tube((0.02, -0.14, 0.50), (0.10, -0.14, 0.50), 0.058, "hazard", sides=14)
-        if not fire:
-            tube((0.26, -0.14, 0.50), (0.36, -0.14, 0.50), 0.047, "warhead", 0.006, sides=12)
-        return
-    if kind == "engineer":
-        tube((0, 0.14, 0.41), (0.10, 0.14, 0.29), 0.032, suit, sides=10)
-        tube((0, -0.14, 0.41), (0.14, -0.09, 0.34 if fire else 0.28), 0.032, suit, sides=10)
-        box(0.10, 0.16, 0.14, 0.17, 0.09, 0.11, "rust", 0.012)
-        tube((0.13, -0.09, 0.34 if fire else 0.28), (0.27, -0.08, 0.36 if fire else 0.24), 0.018, "steel", sides=8)
-        ball(0.28, -0.08, 0.36 if fire else 0.24, 0.024, "cyan", sides=8)
-        return
-    k = 1.35 if elite else 1.0
-    z = 0.33 if fire else 0.29
-    tube((0, 0.14, 0.41), (0.13, 0.06, z + 0.04), 0.032, suit, sides=10)
-    tube((0, -0.14, 0.41), (0.05, -0.10, z + 0.02), 0.032, suit, sides=10)
-    box(0.12, -0.05, z, 0.26 * k, 0.045 * k, 0.065 * k, "black", 0.008)
-    tube((0.24, -0.05, z + 0.035 * k), (0.12 + 0.25 * k, -0.05, z + 0.035 * k), 0.014 * k, "steel", sides=8)
-    if elite:
-        box(0.14, -0.05, z + 0.08, 0.16, 0.02, 0.018, "cyan", 0)
+    """The figure from hero.py at the size of the map."""
+    cape = {"oathguard": 0.35, "shade": 0.15}.get(kind)
+    dead = frame == "dead"
+    with group((-0.30, 0.02, 0.10) if dead else (0, 0, 0), (0, 86, 0) if dead else (0, 0, 0)) as whole:
+        whole.scale = (SOLDIER_SIZE,) * 3
+        hero.soldier("stand" if frame in ("idle", "dead") else frame, cape, 3, 0, kind)
 
 
 # Buildings: the origin is the center of the footprint ---------------------------

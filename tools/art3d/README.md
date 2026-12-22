@@ -30,7 +30,7 @@ Afterwards, run `godot --headless --path game --import`.
 - `terrain.py`: the ground pictures. They repeat after 16 tiles. The shader `game/assets/art/terrain/ground.gdshader` blends them and draws the cliffs.
 - `build.py`: sheet sizes, directions and the manifest.
 - `menu.py`: the scene behind the menus.
-- `hero.py`: infantry with human proportions, for close pictures.
+- `hero.py`: infantry with human proportions, for the menu background and for the units.
 
 ## Adding a model
 
