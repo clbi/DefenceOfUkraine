@@ -38,6 +38,10 @@ Coordinates start at 0 in the top left corner.
 | `^` | Mountain, infantry only |
 | `c` | Solite crystal |
 | `C` | Rich Solite crystal |
+| `w` | Water, closed to all ground units |
+| `=` | Bridge, as fast as rock but not for building |
+| `f` | Forest, infantry only |
+| `t` | Town ruins, infantry only |
 
 The amount of Solite in a tile is balance data, not map data.
 

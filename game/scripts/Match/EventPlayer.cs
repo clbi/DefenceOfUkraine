@@ -350,7 +350,7 @@ public sealed class EventPlayer(IMatchSession session, Sight sight, Motion motio
     private bool IsSandAt(Vector2 place)
     {
         Vector2I world = Motion.ToWorld(place);
-        return World.Terrain[World.CellAtWorld(world.X, world.Y)] is not (Terrain.Rock or Terrain.Mountain);
+        return World.Terrain[World.CellAtWorld(world.X, world.Y)].IsSand();
     }
 
     private static Vector2 Random(float radius) =>
