@@ -99,6 +99,18 @@ public class AiTests
     }
 
     [Fact]
+    public void FirstRefineryGoesTowardsTheCrystalOnTheMap()
+    {
+        Simulation sim = Create(Controller.AiNormal, explored: false);
+        Reveal(sim, 0, 0, 20);
+        Build(sim, 0, "fabrication_hub", 9, 9);
+        var situation = new Situation(new PlayerView(sim, 0), sim.World.Players[0].Ai, AiProfile.For(Controller.AiNormal));
+        TilePoint site = new SitePlanner(situation).Find(sim.Data.Building("refinery"))!.Value;
+        // The field starts at 29,29 and the middle of the hub is 10,10.
+        Assert.True(site.X + site.Y > 20, $"The refinery went to {site}.");
+    }
+
+    [Fact]
     public void MovesTheCrawlerWhenTheGroundDoesNotFit()
     {
         Simulation sim = Create(Controller.AiNormal);

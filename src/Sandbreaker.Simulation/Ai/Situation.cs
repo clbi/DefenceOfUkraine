@@ -63,6 +63,13 @@ internal sealed class Situation
 
     public TilePoint Clamp(int x, int y) => new(Math.Clamp(x, 0, World.Width - 1), Math.Clamp(y, 0, World.Height - 1));
 
+    /// <summary>
+    /// Settles which of two equally good tiles to take. Fixed for a tile during a match, and without a
+    /// favourite side, unlike taking the first one found.
+    /// </summary>
+    public uint Lot(TilePoint tile) =>
+        (uint)(new DeterministicRandom(Rules.Settings.Seed ^ ((ulong)CellOf(tile) << 32) ^ ((ulong)Seat << 60)).NextULong() >> 32);
+
     public bool IsExplored(TilePoint tile) => _view.IsExplored(CellOf(tile));
     public bool IsVisible(TilePoint tile) => _view.IsVisible(CellOf(tile));
 
@@ -82,9 +89,13 @@ internal sealed class Situation
         World.FindBuilding(World.BuildingAt[cell]) is { } building
         && (_view.IsVisible(cell) || World.AreAllies(Seat, building.Owner) || Memory.Buildings.Any(seen => seen.Id == building.Id));
 
-    /// <summary>Explored crystal. Where it is out of sight it may have been harvested since.</summary>
+    /// <summary>
+    /// Crystal in sight, or where the map has it. The map preview in the lobby shows the fields to
+    /// everyone, but not what has been harvested since. A mission has no preview, so there they have to be found.
+    /// </summary>
     public bool IsKnownCrystal(int cell) =>
-        _view.IsVisible(cell) ? World.Crystal[cell] > 0 : _view.IsExplored(cell) && World.CrystalMax[cell] > 0;
+        _view.IsVisible(cell) ? World.Crystal[cell] > 0
+        : World.CrystalMax[cell] > 0 && (_view.IsExplored(cell) || Rules.Settings.MissionId.Length == 0);
 
     /// <summary>The building with a role that this faction can have.</summary>
     public BuildingDef TypeOf(BuildingRole role) =>
@@ -235,7 +246,7 @@ internal sealed class Situation
         if (Buildings.Count > 0)
         {
             return new TilePoint(
-                Buildings.Sum(building => building.TileX) / Buildings.Count, Buildings.Sum(building => building.TileY) / Buildings.Count);
+                Buildings.Sum(building => TileOf(building).X) / Buildings.Count, Buildings.Sum(building => TileOf(building).Y) / Buildings.Count);
         }
         if (Units.Find(unit => unit.Def.DeployDef is not null) is { } crawler)
         {
