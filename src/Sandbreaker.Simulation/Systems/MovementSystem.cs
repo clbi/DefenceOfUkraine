@@ -188,6 +188,22 @@ internal sealed class MovementSystem(Simulation sim)
         return -1;
     }
 
+    /// <summary>The closest tile that no other aircraft hangs over or is heading for.</summary>
+    public int FindFreeAir(int near)
+    {
+        for (int radius = 0; radius < Math.Max(World.Width, World.Height); radius++)
+        {
+            foreach (int cell in _paths.Ring(near, radius))
+            {
+                if (!World.Units.Any(unit => unit.Def.IsAircraft && !unit.IsDead && (unit.Cell == cell || unit.GoalCell == cell)))
+                {
+                    return cell;
+                }
+            }
+        }
+        return near;
+    }
+
     /// <summary>Puts a unit on a tile at once.</summary>
     public void PlaceAt(Unit unit, int cell)
     {
@@ -272,9 +288,22 @@ internal sealed class MovementSystem(Simulation sim)
                 }
             }
         }
+        // Armed aircraft spread out, or a whole group would hang in one spot. Skylifts work alone.
+        Unit[] squadron = [.. sorted.Where(unit => unit.Def.IsAircraft && unit.Def.WeaponDef is not null)];
+        int placed = 0;
+        for (int radius = 0; placed < squadron.Length; radius++)
+        {
+            foreach (int cell in _paths.Ring(target, radius))
+            {
+                if (placed < squadron.Length)
+                {
+                    Order(squadron[placed++], cell, -1);
+                }
+            }
+        }
         foreach (Unit unit in sorted)
         {
-            if (unit.Def.IsAircraft)
+            if (unit.Def.IsAircraft && unit.Def.WeaponDef is null)
             {
                 Order(unit, target, -1);
             }

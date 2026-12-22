@@ -13,7 +13,7 @@ public sealed partial class Simulation
     /// </summary>
     internal Unit? SpawnUnit(int seat, UnitDef def, int nearCell, int maxRadius = 12)
     {
-        int cell = def.IsAircraft ? nearCell : Movement.FindFreeCell(def, nearCell, maxRadius);
+        int cell = def.IsAircraft ? def.WeaponDef is null ? nearCell : Movement.FindFreeAir(nearCell) : Movement.FindFreeCell(def, nearCell, maxRadius);
         if (cell < 0)
         {
             return null;

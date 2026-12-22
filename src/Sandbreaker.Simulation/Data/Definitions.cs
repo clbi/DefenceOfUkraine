@@ -74,6 +74,9 @@ public sealed record UnitDef : ProducedItem
     public bool IsVehicle => Category == UnitCategory.Vehicle;
     public bool IsAircraft => Category == UnitCategory.Aircraft;
 
+    /// <summary>Flies into its target. Finds one by itself, unlike a saboteur on the ground.</summary>
+    public bool IsDrone => IsAircraft && WeaponDef is { SelfDestruct: true };
+
     // Resolved after loading.
     public WeaponDef? WeaponDef { get; internal set; }
     public BuildingDef? ProducerDef { get; internal set; }
