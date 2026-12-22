@@ -54,6 +54,8 @@ public partial class App : Node
 
     public void ShowMainMenu() => Show(new Menus.MainMenu());
 
+    public void ShowGameSelect() => Show(new Menus.GameSelectScreen());
+
     private static void SaveUserFile(string path, byte[] content)
     {
         string full = ProjectSettings.GlobalizePath($"user://{path}");

@@ -22,9 +22,7 @@ public sealed record GameEdition(string Id, string Folder, bool HasCampaign)
     public static GameEdition? Find(string id) => All.FirstOrDefault(edition => edition.Id == id);
 
     /// <summary>Path of a picture in assets/art: this game's own, or else the shared one.</summary>
-    public string ArtPath(string file)
-    {
-        string own = $"{ArtRoot}{Folder}{file}";
-        return Folder.Length > 0 && ResourceLoader.Exists(own) ? own : ArtRoot + file;
-    }
+    public string ArtPath(string file) => HasOwnArt(file) ? $"{ArtRoot}{Folder}{file}" : ArtRoot + file;
+
+    public bool HasOwnArt(string file) => ResourceLoader.Exists($"{ArtRoot}{Folder}{file}");
 }

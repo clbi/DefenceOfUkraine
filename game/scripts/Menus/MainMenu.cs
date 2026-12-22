@@ -17,24 +17,19 @@ public partial class MainMenu : Control
         VBoxContainer column = this.Add(new VBoxContainer { Position = new Vector2(110, 120) });
         column.CustomMinimumSize = new Vector2(420, 0);
         column.AddThemeConstantOverride("separation", 6);
-        column.Add(new TextureRect
-        {
-            Texture = MenuUi.Art("title"),
-            CustomMinimumSize = new Vector2(1000, 203),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspect,
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-            TextureFilter = TextureFilterEnum.Linear,
-        });
+        column.Add(Title(App.App.Instance.Edition));
         column.Add(new Control { CustomMinimumSize = new Vector2(0, 50) });
 
-        Button first = AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()));
-        AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
+        Button? campaign = App.App.Instance.Edition.HasCampaign
+            ? AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()))
+            : null;
+        Button skirmish = AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
         AddEntry("menu.main.multiplayer", () => App.App.Instance.Show(new MultiplayerScreen()));
         AddEntry("menu.main.replays", () => App.App.Instance.Show(new ReplaysScreen()));
         AddEntry("menu.main.settings", () => App.App.Instance.Show(new SettingsScreen()));
+        AddEntry("menu.main.change_game", () => App.App.Instance.ShowGameSelect());
         AddEntry("menu.main.quit", () => GetTree().Quit());
-        first.GrabFocus();
+        (campaign ?? skirmish).GrabFocus();
 
         Label version = this.Add(MenuUi.Label(
             Loc.T("menu.main.version", ProjectSettings.GetSetting("application/config/version").AsString()), MenuTheme.MutedLabel));
@@ -51,5 +46,27 @@ public partial class MainMenu : Control
             button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
             return button;
         }
+    }
+
+    /// <summary>The game's name as a picture, or as text while the game has no picture of its own.</summary>
+    private static Control Title(GameEdition edition)
+    {
+        var size = new Vector2(1000, 203);
+        if (!edition.HasOwnArt("ui/title.png"))
+        {
+            Label name = MenuUi.Label(edition.Name, MenuTheme.TitleLabel);
+            name.AddThemeFontSizeOverride("font_size", 110);
+            name.CustomMinimumSize = size;
+            return name;
+        }
+        return new TextureRect
+        {
+            Texture = MenuUi.Art("title"),
+            CustomMinimumSize = size,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspect,
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+            TextureFilter = TextureFilterEnum.Linear,
+        };
     }
 }

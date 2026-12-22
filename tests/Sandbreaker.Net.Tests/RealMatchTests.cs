@@ -109,4 +109,53 @@ public class RealMatchTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.True(returned.Checksums.Count > 200);
         Assert.InRange(table.Host.Record.StepCount - returned.Net.Record.StepCount, 0, 5);
     }
+
+    [Fact]
+    public void TwoFriendsDefendUkraineUntilReinforcementsCome()
+    {
+        MapData map = TestTable.RealMap("pinwheel-dunes");
+        var files = new Dictionary<string, byte[]>();
+        var table = new TestTable { ChecksumInterval = 20 };
+        (table.Network.Delay, table.Network.Jitter, table.Network.Loss) = (0.080, 0.02, 0.02);
+        table.AddHost(map, TestTable.UkraineContext(maps: map));
+        table.Join("Friend", TestTable.UkraineContext(files, map));
+        table.Run(2);
+        table.Seats[1].Lobby.SetFaction(0);
+        foreach (int seat in new[] { 2, 3 })
+        {
+            table.HostLobby.SetSeat(seat, SeatKind.AiEasy);
+            table.HostLobby.SetAiFaction(seat, 1);
+        }
+        table.HostLobby.SetSpeed(200);
+        table.StartMatch();
+        table.Seats.ForEach(seat => new Bot(seat.Session!).Attach());
+
+        World world = table.Host.Simulation.World;
+        Assert.Equal([0, 0, 1, 1], world.Players.Select(player => player.Team));
+        int[] arrivals = new int[4];
+        table.Host.Stepped += () =>
+        {
+            foreach (SimEvent happened in table.Host.Simulation.Events.Where(happened => happened.Type == SimEventType.ReinforcementsArrived))
+            {
+                arrivals[happened.Seat]++;
+            }
+        };
+        for (int i = 0; i < 40 && arrivals[..2].Contains(0); i++)
+        {
+            table.Run(10);
+        }
+        table.Run(10);
+        Assert.All(arrivals[..2], count => Assert.True(count > 0));
+        Assert.Equal([0, 0], arrivals[2..]);
+        table.AssertInSync(atLeastSteps: 250);
+
+        table.Seats[1].Session!.Leave();
+        ReplaySession replay = ReplayFile.Open(TestTable.UkraineContext(maps: map), new MemoryStream(files[table.Seats[1].Session!.ReplayPath!]));
+        replay.SpeedPercent = ReplaySession.MaxSpeedPercent;
+        while (replay.State == SessionState.Running)
+        {
+            replay.Update(1);
+        }
+        Assert.False(replay.Diverged);
+    }
 }
