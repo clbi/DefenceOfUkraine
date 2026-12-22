@@ -115,8 +115,7 @@ public sealed class GameUpdates : IDisposable
     /// </summary>
     private void StartAfterExit()
     {
-        // Only .NET calls: commands such as Start-Process are missing when the game was started from a
-        // newer PowerShell, which leaves its own module folders in the environment.
+        // Only .NET calls, so that it does not depend on which PowerShell modules can be found.
         const string Script = """
             $ErrorActionPreference = 'Stop'
             try {

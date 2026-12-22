@@ -168,15 +168,15 @@ jobs:
           $code = Start-Game old update.log $arguments
           if ($code -ne 0) { throw "Nothing was installed." }
           if ((Get-FileHash old\DefenceOfUkraine.exe).Hash -ne (Get-FileHash new\DefenceOfUkraine.exe).Hash) { throw "The program was not replaced." }
-          # The new version has started by itself, with its own code.
+          # The new version has started by itself, with its own code. The game puts the log next to itself.
           foreach ($i in 1..60) {
             Start-Sleep 2
-            if ((Test-Path restarted.log) -and -not (Get-Process DefenceOfUkraine -ErrorAction SilentlyContinue)) { break }
+            if ((Test-Path old\restarted.log) -and -not (Get-Process DefenceOfUkraine -ErrorAction SilentlyContinue)) { break }
           }
           Get-Content "$env:APPDATA\Godot\app_userdata\Sandbreaker\updates\restart.log" -ErrorAction SilentlyContinue
-          if (-not (Test-Path restarted.log)) { throw "The new version did not start." }
-          Get-Content restarted.log
-          if (-not (Select-String -Path restarted.log -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The new version did not start." }
+          if (-not (Test-Path old\restarted.log)) { throw "The new version did not start." }
+          Get-Content old\restarted.log
+          if (-not (Select-String -Path old\restarted.log -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The new version did not start." }
           # The next start tidies up and does not update again.
           $code = Start-Game old updated.log $arguments
           if ($code -ne 1) { throw "Exit code $code, expected 1 for no update." }
