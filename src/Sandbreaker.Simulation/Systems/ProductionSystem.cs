@@ -269,7 +269,7 @@ internal sealed class ProductionSystem(Simulation sim)
         }
         if (def.IsHarvester)
         {
-            sim.Economy.StartHarvesting(unit, unit.Cell);
+            sim.Economy.StartHarvestingNearHome(unit);
         }
         else if (building.RallyCell >= 0)
         {

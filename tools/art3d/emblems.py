@@ -1,6 +1,7 @@
 """Render the faction emblems and the players' badges: enamel and worn metal seen from above.
 
 Usage: python3 emblems.py [output folder]
+The symbols of the players are drawn in tools/art/symbols.py.
 """
 import json
 import math
@@ -14,7 +15,11 @@ import kit
 from build import ART
 from kit import ball, lathe, material, prism, std
 
+sys.path.append(str(Path(__file__).parent.parent / "art"))
+from symbols import SHAPES
+
 SIZE = 256
+REACH = 0.66  # Size of the symbol on a badge
 
 
 def enamel(name, color, wear=0.55):
@@ -90,18 +95,12 @@ def badge(color, symbol):
     lathe(0, 0, [(0.78, 0.08), (0.78, 0.135), (0.62, 0.165), (0.3, 0.18), (0.01, 0.185)], enamel("face", color, 0.25), 64)
     mark = metal("mark", "#1d1a19" if light else "#efe9df")
     mark.node_tree.nodes["Lit"].inputs["Metallic"].default_value = 0.1
-    top = 0.28
-    if symbol == "triangle":
-        prism([(0, 0.50), (0.48, -0.31), (-0.48, -0.31)], 0.08, top, mark, 0.03)
-    elif symbol == "square":
-        prism([(-0.32, -0.32), (0.32, -0.32), (0.32, 0.32), (-0.32, 0.32)], 0.08, top, mark, 0.03)
-    elif symbol == "cross":
-        a, b = 0.16, 0.50
-        prism([(-a, -b), (a, -b), (a, -a), (b, -a), (b, a), (a, a), (a, b), (-a, b), (-a, a), (-b, a), (-b, -a), (-a, -a)], 0.08, top, mark, 0.03)
-    elif symbol == "ring":
-        lathe(0, 0, [(0.48, 0.08), (0.48, top - 0.02), (0.45, top), (0.30, top), (0.27, top - 0.02), (0.27, 0.15)], mark, 48)
-    else:
-        raise ValueError(f"No badge is drawn for the symbol {symbol}.")
+    solid, holes = SHAPES[symbol]
+    for k, points in enumerate(solid):
+        prism([(x * REACH, y * REACH) for x, y in points], 0.08, 0.27 + 0.03 * k, mark, 0.018)
+    pit = material("pit", "#8d8578" if light else "#1b0a08", metallic=0.0, rough=0.9, wear=0.0, rust=0.0, dust=0.0)
+    for points in holes:
+        prism([(x * REACH, y * REACH) for x, y in points], 0.20, 0.274, pit, 0.0)
 
 
 def shoot(build, target):

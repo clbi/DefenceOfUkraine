@@ -32,6 +32,38 @@ public class EconomyTests
         sim.RunUntil(() => harvester.HarvestPhase == HarvestPhase.Harvesting, 600);
     }
 
+    /// <summary>Half the bases on a symmetric map have their crystal above them, and the others below.</summary>
+    [Fact]
+    public void CrystalAboveTheRefineryIsWorthAsMuchAsBelow()
+    {
+        int above = HarvestedWithFieldAt(14, 30), below = HarvestedWithFieldAt(42, 31);
+        Assert.InRange(above, below * 95 / 100, below * 105 / 100);
+
+        static int HarvestedWithFieldAt(int top, int harvesterY)
+        {
+            Simulation sim = TestActions.Empty(TestWorld.FlatMap(64, paint: rows =>
+            {
+                for (int y = top; y < top + 6; y++)
+                {
+                    for (int x = 28; x < 34; x++)
+                    {
+                        rows[y][x] = 'c';
+                    }
+                }
+            }));
+            sim.World.Players[0].StorageCapacity = 100000;
+            for (int i = 0; i < 8; i++)
+            {
+                sim.Building(0, "silo", 4 + 3 * i, 30);
+            }
+            sim.Building(0, "refinery", 30, 30);
+            Unit harvester = sim.Unit(0, "harvester", 28, harvesterY);
+            sim.Order(CommandType.Harvest, harvester, 31, top + 3);
+            sim.Run(12000);
+            return sim.World.Players[0].Stats.CreditsHarvested;
+        }
+    }
+
     [Fact]
     public void FullStoreMakesTheHarvesterWaitAndASiloHelps()
     {

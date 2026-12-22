@@ -5,22 +5,22 @@
     {
       "id": "blue",
       "color": "#1e54d6",
-      "symbol": "triangle"
+      "symbol": "falcon"
     },
     {
       "id": "red",
       "color": "#c60c08",
-      "symbol": "square"
+      "symbol": "skull"
     },
     {
       "id": "white",
       "color": "#f6f6fa",
-      "symbol": "ring"
+      "symbol": "swords"
     },
     {
       "id": "lime",
       "color": "#6ef014",
-      "symbol": "cross"
+      "symbol": "bolt"
     }
   ],
   "units": {
@@ -5618,10 +5618,10 @@
       "latency_poor": "ui/icons/latency_poor.png"
     },
     "symbols": {
-      "triangle": "ui/symbols/triangle.png",
-      "square": "ui/symbols/square.png",
-      "ring": "ui/symbols/ring.png",
-      "cross": "ui/symbols/cross.png"
+      "falcon": "ui/symbols/falcon.png",
+      "skull": "ui/symbols/skull.png",
+      "swords": "ui/symbols/swords.png",
+      "bolt": "ui/symbols/bolt.png"
     },
     "factions": {
       "halcyon": "ui/factions/halcyon.png",

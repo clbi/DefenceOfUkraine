@@ -3,9 +3,6 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Game.Menus;
 
-/// <summary>What stands on a start position in the preview. No symbol means that it is free.</summary>
-public sealed record StartMarker(Texture2D? Symbol, Color Color);
-
 /// <summary>A small picture of a map with its start positions. Click a position to choose it.</summary>
 public partial class MapPreview : Control
 {
@@ -25,16 +22,21 @@ public partial class MapPreview : Control
 
     private MapData? _map;
     private Texture2D? _picture;
-    private IReadOnlyList<StartMarker> _markers = [];
+    private IReadOnlyList<Texture2D?> _markers = [];
 
     /// <summary>Raised with the index of the start position that was clicked.</summary>
     public event Action<int>? StartClicked;
 
     private float MarkerRadius => Math.Clamp(Size.X * 0.045f, 14, 24);
 
-    public override void _Ready() => MouseDefaultCursorShape = CursorShape.PointingHand;
+    public override void _Ready()
+    {
+        MouseDefaultCursorShape = CursorShape.PointingHand;
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+    }
 
-    public void ShowMap(MapData map, IReadOnlyList<StartMarker> markers)
+    /// <param name="markers">The badge of the player on each start position, or null where it is free.</param>
+    public void ShowMap(MapData map, IReadOnlyList<Texture2D?> markers)
     {
         if (_map != map)
         {
@@ -57,16 +59,14 @@ public partial class MapPreview : Control
         for (int i = 0; i < _markers.Count; i++)
         {
             Vector2 center = MarkerCenter(i);
-            StartMarker marker = _markers[i];
-            DrawCircle(center, MarkerRadius + 3, Colors.Black);
-            DrawCircle(center, MarkerRadius, marker.Symbol is null ? new Color("38241f") : marker.Color);
-            if (marker.Symbol is not null)
+            DrawCircle(center, MarkerRadius + 3, Colors.Black, antialiased: true);
+            if (_markers[i] is { } badge)
             {
-                Color ink = marker.Color.Luminance > 0.5f ? Colors.Black : Colors.White;
-                var size = new Vector2(MarkerRadius, MarkerRadius) * 1.3f;
-                DrawTextureRect(marker.Symbol, new Rect2(center - size / 2, size), false, ink);
+                Vector2 size = Vector2.One * (MarkerRadius + 3) * 2.1f;
+                DrawTextureRect(badge, new Rect2(center - size / 2, size), false);
                 continue;
             }
+            DrawCircle(center, MarkerRadius, new Color("38241f"), antialiased: true);
             Font font = ThemeDB.FallbackFont;
             string number = $"{i + 1}";
             int fontSize = (int)(MarkerRadius * 1.2f);

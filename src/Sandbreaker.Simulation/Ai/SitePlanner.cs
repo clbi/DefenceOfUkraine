@@ -4,11 +4,19 @@ using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Simulation.Ai;
 
-/// <summary>Chooses where buildings go. The same situation always gives the same site.</summary>
+/// <summary>
+/// Chooses where buildings go. The same situation always gives the same site. No side of the map may
+/// count more than another, so distances run between centres and lots decide between equal tiles.
+/// </summary>
 internal sealed class SitePlanner(Situation situation)
 {
     private const int SearchMargin = 4;
     private const int HubSearchTiles = 30;
+    /// <summary>
+    /// Sites this many points apart count as equal. With one fixed layout per start, a slightly better
+    /// one would win nearly every match from there.
+    /// </summary>
+    private const int Variation = 20;
 
     /// <summary>Top left tile of the best allowed site, or null when there is none.</summary>
     public TilePoint? Find(BuildingDef def)
@@ -36,7 +44,7 @@ internal sealed class SitePlanner(Situation situation)
                     continue;
                 }
                 var tile = new TilePoint(x, y);
-                int score = Score(def, tile, front, crystal);
+                int score = Score(def, tile, front, crystal) + (int)(situation.Lot(tile) % Variation);
                 if (score < bestScore)
                 {
                     best = tile;
@@ -47,6 +55,10 @@ internal sealed class SitePlanner(Situation situation)
         return best;
     }
 
+    /// <summary>Distance from the middle of a building on a site to a tile, 10 points per tile.</summary>
+    private static int Points(BuildingDef def, TilePoint site, TilePoint to) => WorldMath.Distance(
+        5 * (2 * site.X + def.Width - 1), 5 * (2 * site.Y + def.Height - 1), 10 * to.X, 10 * to.Y);
+
     /// <summary>Lower is better. One tile of distance is 10 points.</summary>
     private int Score(BuildingDef def, TilePoint tile, TilePoint front, TilePoint? crystal)
     {
@@ -54,7 +66,7 @@ internal sealed class SitePlanner(Situation situation)
         int score = 40 * BlockedRing(def, tile);
         if (def.Role == BuildingRole.Turret)
         {
-            score = 10 * Situation.Distance(tile, front);
+            score = Points(def, tile, front);
             foreach (Building other in situation.Buildings)
             {
                 if (other.Def.Role == BuildingRole.Turret && Situation.Distance(tile, Situation.TileOf(other)) < 4)
@@ -64,15 +76,15 @@ internal sealed class SitePlanner(Situation situation)
             }
             return score;
         }
-        score += 10 * Situation.Distance(tile, situation.Base);
+        score += Points(def, tile, situation.Base);
         if (crystal is { } field)
         {
-            score += 20 * Situation.Distance(tile, field);
+            score += 2 * Points(def, tile, field);
         }
         else
         {
             // Everything but the refinery is safer at the back.
-            score -= 3 * Situation.Distance(tile, front);
+            score -= 3 * Points(def, tile, front) / 10;
         }
         return score;
     }
@@ -125,12 +137,18 @@ internal sealed class SitePlanner(Situation situation)
     public TilePoint? NearestCrystal(TilePoint from)
     {
         TilePoint? best = null;
-        int bestDistance = int.MaxValue;
+        (long, uint) bestDistance = (long.MaxValue, 0);
         for (int cell = 0; cell < situation.World.CellCount; cell++)
         {
-            if (situation.IsKnownCrystal(cell) && Situation.Distance(from, situation.TileOf(cell)) is var distance && distance < bestDistance)
+            if (!situation.IsKnownCrystal(cell))
             {
-                best = situation.TileOf(cell);
+                continue;
+            }
+            TilePoint tile = situation.TileOf(cell);
+            (long, uint) distance = (WorldMath.DistanceSquared(from.X, from.Y, tile.X, tile.Y), situation.Lot(tile));
+            if (distance.CompareTo(bestDistance) < 0)
+            {
+                best = tile;
                 bestDistance = distance;
             }
         }
@@ -156,7 +174,7 @@ internal sealed class SitePlanner(Situation situation)
     public TilePoint? FindHubSite(TilePoint from, BuildingDef hub, int exceptCell)
     {
         TilePoint? best = null;
-        int bestScore = int.MaxValue;
+        (int, uint) bestScore = (int.MaxValue, 0);
         for (int y = Math.Max(0, from.Y - HubSearchTiles); y <= Math.Min(situation.World.Height - 1, from.Y + HubSearchTiles); y++)
         {
             for (int x = Math.Max(0, from.X - HubSearchTiles); x <= Math.Min(situation.World.Width - 1, from.X + HubSearchTiles); x++)
@@ -173,10 +191,11 @@ internal sealed class SitePlanner(Situation situation)
                         room += situation.IsOpenRock(x + dx, y + dy) ? 1 : 0;
                     }
                 }
-                int score = 2 * Situation.Distance(from, new TilePoint(x, y)) - room;
-                if (score < bestScore)
+                var tile = new TilePoint(x, y);
+                (int, uint) score = (2 * Situation.Distance(from, tile) - room, situation.Lot(tile));
+                if (score.CompareTo(bestScore) < 0)
                 {
-                    best = new TilePoint(x, y);
+                    best = tile;
                     bestScore = score;
                 }
             }

@@ -157,19 +157,24 @@ internal sealed class MovementSystem(Simulation sim)
         return true;
     }
 
+    /// <summary>True when the unit type can stand on the tile without pushing anyone, new units included.</summary>
+    public bool IsFree(UnitDef def, int cell, int connectedTo = -1)
+    {
+        int kind = Pathfinder.ClassOf(def);
+        return _paths.IsOpen(kind, cell) && (!HasGroundUnit(cell) || (!def.IsVehicle && HasRoom(def, 0, cell)))
+            && (connectedTo < 0 || _paths.AreConnected(kind, connectedTo, cell));
+    }
+
     /// <summary>The closest tile with room for the unit type, or -1.</summary>
     public int FindFreeCell(UnitDef def, int near, int maxRadius, int connectedTo = -1)
     {
-        int kind = Pathfinder.ClassOf(def);
         for (int radius = 0; radius <= maxRadius; radius++)
         {
             int best = -1;
             long bestDistance = long.MaxValue;
             foreach (int cell in _paths.Ring(near, radius))
             {
-                // Seat -1 is nobody's enemy here: new units never land on top of infantry.
-                if (!_paths.IsOpen(kind, cell) || HasGroundUnit(cell) && (def.IsVehicle || !HasRoom(def, 0, cell))
-                    || (connectedTo >= 0 && !_paths.AreConnected(kind, connectedTo, cell)))
+                if (!IsFree(def, cell, connectedTo))
                 {
                     continue;
                 }
@@ -258,6 +263,13 @@ internal sealed class MovementSystem(Simulation sim)
         unit.BlockedTicks = 0;
     }
 
+    /// <summary>
+    /// A ring starting on the side the units come from. In plain order every half-filled ring would lie
+    /// above its centre, which helps whoever attacks upwards.
+    /// </summary>
+    private IEnumerable<int> RingTowards(int center, int radius, int from) =>
+        _paths.Ring(center, radius).OrderBy(cell => _paths.CellDistanceSquared(cell, from));
+
     /// <summary>Gives every unit of a group its own tile around the target.</summary>
     public void OrderGroup(List<Unit> units, int target, UnitOrder order)
     {
@@ -275,7 +287,7 @@ internal sealed class MovementSystem(Simulation sim)
             int index = 0;
             for (int radius = 0; index < group.Count && radius < 40; radius++)
             {
-                foreach (int cell in _paths.Ring(center, radius))
+                foreach (int cell in RingTowards(center, radius, group[0].Cell))
                 {
                     if (!_paths.AreConnected(kind, center, cell))
                     {
@@ -293,7 +305,7 @@ internal sealed class MovementSystem(Simulation sim)
         int placed = 0;
         for (int radius = 0; placed < squadron.Length; radius++)
         {
-            foreach (int cell in _paths.Ring(target, radius))
+            foreach (int cell in RingTowards(target, radius, squadron[0].Cell))
             {
                 if (placed < squadron.Length)
                 {
@@ -650,7 +662,7 @@ internal sealed class MovementSystem(Simulation sim)
             int kind = Pathfinder.ClassOf(unit.Def);
             for (int radius = Math.Max(width, height) / 2 + 1; radius < 8 && unit.GoalCell < 0; radius++)
             {
-                foreach (int cell in _paths.Ring(center, radius))
+                foreach (int cell in RingTowards(center, radius, unit.Cell))
                 {
                     if (_paths.AreConnected(kind, unit.Cell, cell) && HasRoom(unit.Def, seat, cell)
                         && !World.Units.Any(other => other.GoalCell == cell))

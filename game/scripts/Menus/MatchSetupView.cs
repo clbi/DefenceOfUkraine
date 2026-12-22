@@ -74,13 +74,12 @@ public partial class MatchSetupView : HBoxContainer
         MenuUi.SetSwitch(_beast, settings.SandBeastEnabled);
         _map.Disabled = _credits.Disabled = _speed.Disabled = _beast.Disabled = !Setup.CanEditMatch;
 
-        var markers = new List<StartMarker>();
+        var markers = new List<Texture2D?>();
         for (int start = 0; start < Setup.Map.MaxPlayers; start++)
         {
             SeatSettings? owner = settings.Seats.FirstOrDefault(
                 seat => seat.Controller != Controller.Empty && seat.StartPosition == start);
-            PlayerPalette.Entry? look = owner is null ? null : PlayerPalette.Entries[owner.Color];
-            markers.Add(new StartMarker(look?.Symbol, look?.Color ?? Colors.White));
+            markers.Add(owner is null ? null : PlayerPalette.Entries[owner.Color].Badge);
         }
         _preview.ShowMap(Setup.Map, markers);
     }
