@@ -150,6 +150,23 @@ public class CombatTests
     }
 
     [Fact]
+    public void IdleUnitsDefendABuilding()
+    {
+        Simulation sim = Arena();
+        Building barracks = sim.Building(0, "barracks", 12, 10);
+        Unit near = sim.Unit(0, "trooper", 10, 10), far = sim.Unit(0, "trooper", 2, 20);
+        Unit siege = sim.Unit(1, "siege_vehicle", 21, 10);
+        sim.Unit(1, "scout", 20, 14).Cooldown = 100000;
+        sim.Unit(0, "scout", 14, 14).Cooldown = 100000;
+        sim.Run(5);
+        Assert.True(sim.Order(CommandType.Attack, siege, target: barracks.Id));
+        sim.RunUntil(() => near.IsRetaliating, 300);
+        Assert.True(barracks.Health < barracks.MaxHealth);
+        Assert.Equal(siege.Id, near.OrderTarget);
+        Assert.Equal(UnitOrder.Idle, far.Order);
+    }
+
+    [Fact]
     public void AMoveOrderComesBeforeHelping()
     {
         (Simulation sim, Unit soldier, _) = ShelledNeighbour();
