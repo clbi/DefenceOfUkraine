@@ -10,6 +10,9 @@ public static class PlayerPalette
     public sealed record Entry(string Id, Color Color, string SymbolId)
     {
         public Texture2D Symbol { get; } = MenuUi.Art($"symbols/{SymbolId}");
+
+        /// <summary>Color and symbol together, on a metal plate.</summary>
+        public Texture2D Badge { get; } = MenuUi.Art($"badges/{Id}");
     }
 
     private static IReadOnlyList<Entry>? _entries;

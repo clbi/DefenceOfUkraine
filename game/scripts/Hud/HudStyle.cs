@@ -62,16 +62,10 @@ internal static class HudStyle
     };
 
     /// <summary>The symbol of a player on a field of the player color.</summary>
-    public static PanelContainer PlayerChip(int colorIndex, int size = 26)
+    public static TextureRect PlayerChip(int colorIndex, int size = 28)
     {
-        Color color = PlayerColors.ColorOf(colorIndex);
-        var chip = new PanelContainer
-        {
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-        };
-        chip.AddThemeStyleboxOverride("panel", Box(color, color.Lightened(0.35f), 1, 4, 3));
-        chip.AddChild(Picture(PlayerColors.SymbolOf(colorIndex), size - 8, color.Luminance > 0.45f ? Panel : Colors.White));
+        TextureRect chip = Picture(PlayerColors.BadgeOf(colorIndex), size);
+        chip.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         return chip;
     }
 

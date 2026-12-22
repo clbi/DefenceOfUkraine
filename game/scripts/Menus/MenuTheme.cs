@@ -22,6 +22,9 @@ public static class MenuTheme
     public const string PrimaryButton = "PrimaryButton";
     public const string RowPanel = "RowPanel";
 
+    /// <summary>A drop-down list that only gets a frame under the pointer, for rows with many of them.</summary>
+    public const string QuietOption = "QuietOption";
+
     /// <summary>A line in the main menu, without a box around it.</summary>
     public const string EntryButton = "EntryButton";
 
@@ -62,6 +65,11 @@ public static class MenuTheme
             theme.SetColor("font_disabled_color", type, Muted);
         }
         theme.SetConstant("arrow_margin", "OptionButton", 12);
+
+        theme.SetTypeVariation(QuietOption, "OptionButton");
+        var quiet = new StyleBoxEmpty { ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 4, ContentMarginBottom = 4 };
+        theme.SetStylebox("normal", QuietOption, quiet);
+        theme.SetStylebox("disabled", QuietOption, quiet);
 
         theme.SetTypeVariation(PrimaryButton, "Button");
         theme.SetStylebox("normal", PrimaryButton, Frame("primary"));
@@ -131,6 +139,17 @@ public static class MenuTheme
         box.SetExpandMarginAll(Halo);
         box.ContentMarginLeft = box.ContentMarginRight = margin > 0 ? margin : 20;
         box.ContentMarginTop = box.ContentMarginBottom = margin > 0 ? margin : 4;
+        return box;
+    }
+
+    /// <summary>The row of a player, in the player color at the left.</summary>
+    public static StyleBox SeatFrame(Color color)
+    {
+        StyleBoxTexture box = Frame("seat", 12, 24);
+        box.SetExpandMarginAll(0);
+        box.TextureMarginRight = 60;
+        // Bright colors are held back, so that the pale text stays readable.
+        box.ModulateColor = color.Lerp(Colors.White, 0.12f).Darkened(color.Luminance * 0.45f);
         return box;
     }
 
