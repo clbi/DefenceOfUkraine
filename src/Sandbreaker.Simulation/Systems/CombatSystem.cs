@@ -553,7 +553,7 @@ internal sealed class CombatSystem(Simulation sim)
         }
         else
         {
-            DamageBuilding(target.Building!, damage, seat);
+            DamageBuilding(target.Building!, damage, seat, sourceId);
         }
     }
 
@@ -576,7 +576,7 @@ internal sealed class CombatSystem(Simulation sim)
         if (unit.Health <= damage)
         {
             Kill(unit, seat);
-            Retaliate(unit, sourceId);
+            Retaliate(new Target(unit, null), sourceId);
             return;
         }
         unit.Health -= damage;
@@ -586,14 +586,14 @@ internal sealed class CombatSystem(Simulation sim)
             owner.LastHarvesterAlert = World.Tick;
             sim.Raise(SimEventType.HarvesterUnderAttack, unit.Owner, unit.Id, unit.TypeIndex, unit.X, unit.Y);
         }
-        Retaliate(unit, sourceId);
+        Retaliate(new Target(unit, null), sourceId);
     }
 
     /// <summary>
-    /// Idle units go after whoever hits them, or a unit of the same player close by, from beyond their
-    /// own range. Afterwards they return to where they stood. Nobody leaves a trench for it.
+    /// Idle units go after whoever hits them, or a unit or building of the same player close by, from
+    /// beyond their own range. Afterwards they return to where they stood. Nobody leaves a trench for it.
     /// </summary>
-    private void Retaliate(Unit victim, int sourceId)
+    private void Retaliate(Target victim, int sourceId)
     {
         Target source = Find(sourceId);
         if (!source.Exists || World.AreAllies(victim.Owner, source.Owner))
@@ -602,8 +602,7 @@ internal sealed class CombatSystem(Simulation sim)
         }
         foreach (Unit unit in World.Units)
         {
-            if (unit.Owner == victim.Owner && Math.Abs(unit.X - victim.X) <= HelpReach && Math.Abs(unit.Y - victim.Y) <= HelpReach
-                && CanRespond(unit, source))
+            if (unit.Owner == victim.Owner && CanRespond(unit, source) && victim.DistanceFrom(unit.X, unit.Y) <= HelpReach)
             {
                 unit.Order = UnitOrder.AttackMove;
                 unit.OrderFlow = -1;
@@ -626,7 +625,7 @@ internal sealed class CombatSystem(Simulation sim)
         return distance >= weapon.MinRange && distance <= RetaliationTiles * WorldMath.TileSize && CanAttack(unit.Owner, weapon, source);
     }
 
-    private void DamageBuilding(Building building, int damage, int seat)
+    private void DamageBuilding(Building building, int damage, int seat, int sourceId)
     {
         Player owner = World.Players[building.Owner];
         if (World.Tick - owner.LastBaseAlert >= AlertInterval)
@@ -639,6 +638,7 @@ internal sealed class CombatSystem(Simulation sim)
         {
             Destroy(building, seat);
         }
+        Retaliate(new Target(null, building), sourceId);
     }
 
     /// <summary>Kills a unit. Seat is the killer, or -1.</summary>
