@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 
 import palette as P
+import symbols
 from canvas import Sprite, darken, mix, polar
 
 W = (255, 255, 255)
@@ -17,15 +18,8 @@ BAD = (255, 92, 60)
 
 def _symbol(name):
     s = Sprite(24, 24, True)
-    if name == "triangle":
-        s.poly([(0, -9.5), (10, 8), (-10, 8)], W)
-    elif name == "square":
-        s.rect(-8, -8, 8, 8, W)
-    elif name == "ring":
-        s.ring(0, 0, 9.5, 4.4, W)
-    elif name == "cross":
-        s.rect(-9.5, -3.2, 9.5, 3.2, W)
-        s.rect(-3.2, -9.5, 3.2, 9.5, W)
+    s.image = Image.new("RGBA", s.image.size, W + (0,))
+    s.image.putalpha(symbols.mask(name, s.image.width, 0.86))
     return s
 
 

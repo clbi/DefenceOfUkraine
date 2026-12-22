@@ -21,8 +21,8 @@ CONCRETE = (87, 79, 71)
 
 # Player slots: id, color, symbol. `python3 check_colors.py` verifies the colors.
 PLAYERS = [
-    ("blue", (30, 84, 214), "triangle"),
-    ("red", (198, 12, 8), "square"),
-    ("white", (246, 246, 250), "ring"),
-    ("lime", (110, 240, 20), "cross"),
+    ("blue", (30, 84, 214), "falcon"),
+    ("red", (198, 12, 8), "skull"),
+    ("white", (246, 246, 250), "swords"),
+    ("lime", (110, 240, 20), "bolt"),
 ]

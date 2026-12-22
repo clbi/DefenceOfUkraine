@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvasph688clw"
-path="res://.godot/imported/cross.png-f00738aa9ee7d17b67845cfbbecfac96.ctex"
+uid="uid://rbckfb54rb21"
+path="res://.godot/imported/skull.png-a910b46e314f395ddbc130abf538f10b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/ui/symbols/cross.png"
-dest_files=["res://.godot/imported/cross.png-f00738aa9ee7d17b67845cfbbecfac96.ctex"]
+source_file="res://assets/art/ui/symbols/skull.png"
+dest_files=["res://.godot/imported/skull.png-a910b46e314f395ddbc130abf538f10b.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
