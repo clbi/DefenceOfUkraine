@@ -82,11 +82,6 @@ def build_ui(out):
                                   "fps": fps, "loop": loops}
     table["markers"]["rally_flag"] = out.pair("ui/markers/rally_flag", [ui.rally_flag()])
 
-    icon = ui.app_icon()
-    table["appIcon"] = out.save(icon.render(4, outline=False)[0], "ui/app_icon.png")
-    icon.render(4, outline=False)[0].save(out.folder / "ui/app_icon.ico",
-                                          sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
-
 
 def check_ids(manifest):
     """Every unit, building and weapon in the balance data must have art."""
