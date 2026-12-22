@@ -47,6 +47,9 @@ public sealed partial class Simulation
     /// <summary>Infantry standing in a trench.</summary>
     public bool IsInTrench(Unit unit) => Trenches.Shelters(unit);
 
+    /// <summary>All tiles of the trench a soldier stands in, or none for a unit outside.</summary>
+    public IReadOnlyList<int> TrenchAround(Unit unit) => IsInTrench(unit) ? Trenches.Connected(unit.Cell, int.MaxValue) : [];
+
     /// <summary>The tiles an order to dig between two tiles covers.</summary>
     public IReadOnlyList<int> TrenchLine(int from, int to) => Trenches.Line(from, to);
 }

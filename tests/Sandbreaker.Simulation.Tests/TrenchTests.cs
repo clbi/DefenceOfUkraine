@@ -79,6 +79,17 @@ public class TrenchTests
     }
 
     [Fact]
+    public void TheTrenchAroundASoldierIsOnlyTheOneTheyStandIn()
+    {
+        Simulation sim = Arena();
+        Trench(sim, (20, 20), (21, 20), (22, 21), (25, 20), (26, 20));
+        int[] own = [sim.World.CellOf(20, 20), sim.World.CellOf(21, 20), sim.World.CellOf(22, 21)];
+        Assert.Equal(own, sim.TrenchAround(sim.Unit(0, "ua_rifleman", 20, 20)).Order());
+        Assert.Empty(sim.TrenchAround(sim.Unit(0, "ua_rifleman", 23, 23)));
+        Assert.Empty(sim.TrenchAround(sim.Unit(0, "command_vehicle", 25, 20)));
+    }
+
+    [Fact]
     public void OnlyEngineersDigAndOnlyOnOpenGround()
     {
         Simulation sim = Arena(paint: rows => rows[20][25] = '^');
