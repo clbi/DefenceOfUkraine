@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: docker build -t ghcr.io/clbi/sandbreaker-relay:latest --label org.opencontainers.image.source=https://github.com/clbi/Sandbreaker server
+        run: docker build -t ghcr.io/clbi/sandbreaker-relay:latest --label org.opencontainers.image.source=https://github.com/clbi/DefenceOfUkraine server
       - name: Start it
         run: |
           docker run -d --name relay --read-only --cap-drop ALL -p 8080:8080 ghcr.io/clbi/sandbreaker-relay:latest

@@ -10,7 +10,7 @@ You need a machine with Docker, such as a small VM or LXC container in Proxmox (
 
 ```sh
 mkdir relay && cd relay
-curl -fsSLO https://raw.githubusercontent.com/clbi/Sandbreaker/main/server/compose.yml
+curl -fsSLO https://raw.githubusercontent.com/clbi/DefenceOfUkraine/main/server/compose.yml
 (umask 077; echo "RELAY_ADMIN_PASSWORD=$(openssl rand -hex 16)" > .env)
 cat .env
 ```
