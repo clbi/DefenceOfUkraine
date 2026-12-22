@@ -45,7 +45,7 @@ The game sorts by depth: units by their place on the ground and buildings by the
 | `ground` | A 1024x1024 picture that repeats after 16 tiles. `ground.gdshader` blends them by the kind of each tile and draws the cliffs. `cliff` is the side of rocks, and `wobble` is noise that bends the borders. |
 | `crystal_6x3` | Six variants across, and three rows from nearly mined out to full. The middle of the tile is 16 picture pixels below the middle of the cell. |
 | `variants_4x1` | Any of four tiles. |
-| `neighbors_4x4` | `(mask % 4, mask / 4)`, where mask = north 1 + east 2 + south 4 + west 8. Used by walls. |
+| `neighbors_4x4` | `(mask % 4, mask / 4)`, where mask = north 1 + east 2 + south 4 + west 8. Used by walls and trenches. `trench_front` is the near bank alone, drawn over the soldiers. |
 
 The `.import` files of the ground pictures turn on mipmaps, which keeps them calm when zoomed out.
 

@@ -54,6 +54,7 @@ Balance data decides the differences in the rules:
 - `factions` on a unit or building limits it to those factions.
 - `teams.byFaction` in `rules.json` makes each faction a side. The first half of a map's start positions belongs to the first faction. `teams.maxSize` limits a side.
 - `sandBeast` in `rules.json` is `null` in a game without the Maw.
+- `trenches` in `rules.json` lets engineers dig trenches that shelter infantry. `fullDamageFrom` lists the kinds of weapons they do not help against. `null` in a game without trenches.
 - `reinforcements` on a faction sends every player of it free units at intervals. `null` sends none.
 
 Add `--game ukraine` to the skirmish and headless commands above to play the second game.
