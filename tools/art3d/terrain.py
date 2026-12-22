@@ -1,7 +1,10 @@
 """Ground pictures for the terrain shader. Everything repeats seamlessly every 16 tiles."""
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
+ART_UI = Path(__file__).resolve().parents[2] / "game/assets/art/ui"
 N = 1024  # 16 tiles of 64 px
 LIGHT = (0.93, 0.37)  # Direction the light travels on screen: right and a little down
 

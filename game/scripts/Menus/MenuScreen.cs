@@ -21,8 +21,10 @@ public abstract partial class MenuScreen : Control
     public override void _Ready()
     {
         Theme = MenuTheme.Shared;
+        TextureFilter = TextureFilterEnum.Linear;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddBackground(this);
+        // Darker than on the start page, so that the text is easy to read.
+        AddBackground(this).Modulate = new Color(0.55f, 0.52f, 0.52f);
 
         var margin = new MarginContainer();
         foreach (string side in new[] { "left", "top", "right", "bottom" })
@@ -41,7 +43,7 @@ public abstract partial class MenuScreen : Control
         Build();
     }
 
-    public static void AddBackground(Control screen)
+    public static TextureRect AddBackground(Control screen)
     {
         TextureRect background = screen.Add(new TextureRect
         {
@@ -51,6 +53,7 @@ public abstract partial class MenuScreen : Control
             TextureFilter = TextureFilterEnum.Linear,
         });
         background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        return background;
     }
 
     public override void _UnhandledInput(InputEvent input)

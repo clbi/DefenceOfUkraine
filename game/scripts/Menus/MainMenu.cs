@@ -9,15 +9,24 @@ public partial class MainMenu : Control
     public override void _Ready()
     {
         Theme = MenuTheme.Shared;
+        TextureFilter = TextureFilterEnum.Linear;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MenuScreen.AddBackground(this);
         GameAudio.Instance.PlayMusic("music_main_theme");
 
-        VBoxContainer column = this.Add(new VBoxContainer { Position = new Vector2(140, 150) });
+        VBoxContainer column = this.Add(new VBoxContainer { Position = new Vector2(110, 120) });
         column.CustomMinimumSize = new Vector2(420, 0);
-        Label title = column.Add(MenuUi.Label(Loc.T("app.title"), MenuTheme.TitleLabel));
-        title.AddThemeFontSizeOverride("font_size", 120);
-        column.Add(new Control { CustomMinimumSize = new Vector2(0, 40) });
+        column.AddThemeConstantOverride("separation", 6);
+        column.Add(new TextureRect
+        {
+            Texture = MenuUi.Art("title"),
+            CustomMinimumSize = new Vector2(1000, 203),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspect,
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+            TextureFilter = TextureFilterEnum.Linear,
+        });
+        column.Add(new Control { CustomMinimumSize = new Vector2(0, 50) });
 
         Button first = AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()));
         AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
@@ -36,9 +45,10 @@ public partial class MainMenu : Control
         Button AddEntry(string key, Action pressed)
         {
             Button button = column.Add(MenuUi.Button(Loc.T(key), pressed));
-            button.CustomMinimumSize = new Vector2(420, 66);
+            button.CustomMinimumSize = new Vector2(460, 72);
+            button.ThemeTypeVariation = MenuTheme.EntryButton;
+            button.Alignment = HorizontalAlignment.Left;
             button.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-            button.AddThemeFontSizeOverride("font_size", 28);
             return button;
         }
     }

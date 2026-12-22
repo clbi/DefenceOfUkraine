@@ -269,6 +269,7 @@ class group:
         obj.parent, self.outer = _root[0], _root[0]
         obj.location, obj.rotation_euler = self.loc, [math.radians(a) for a in self.rot]
         _root[0] = obj
+        return obj
 
     def __exit__(self, *_):
         _root[0] = self.outer
