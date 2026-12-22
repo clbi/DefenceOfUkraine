@@ -17,6 +17,7 @@ using Sandbreaker.Simulation.State;
 //   --credits <n>       starting credits
 //   --verify            run every match twice in step and compare the state every tick
 //   --quiet             only the summary
+//   --army              also list how many units of each type the factions built per seat
 //   --stress <n>        instead of matches: n units per map marching and fighting, to time the steps
 
 var options = ParseOptions(args);
@@ -86,6 +87,18 @@ if (played.Length > 0)
             Console.WriteLine($"  seat {seat} won {finished.Count(result => result.WinningSeats.Contains(seat))}");
         }
     }
+    if (options.ContainsKey("army"))
+    {
+        foreach (FactionDef faction in data.Factions)
+        {
+            int seats = Math.Max(1, played.Sum(result => result.Factions.Count(f => f == faction.Index)));
+            IEnumerable<string> counts = data.Units
+                .Select(unit => (unit.Id, Count: played.Sum(result => result.Built[faction.Index, unit.Index])))
+                .Where(item => item.Count > 0)
+                .Select(item => $"{item.Id} {(double)item.Count / seats:0.0}");
+            Console.WriteLine($"  {faction.Id} built per seat: {string.Join(", ", counts)}");
+        }
+    }
     Console.WriteLine($"Slowest step {played.Max(result => result.SlowestStepMs):0.0} ms, average {played.Average(result => result.AverageStepMs):0.00} ms, most units {played.Max(result => result.MostUnits)}");
 }
 return failures == 0 ? 0 : 1;
@@ -98,6 +111,7 @@ MatchResult Play(MapData map, ulong seed)
     var step = new Stopwatch();
     double slowest = 0;
     int mostUnits = 0;
+    int[,] built = new int[data.Factions.Count, data.Units.Count];
     while (!sim.World.Finished && sim.World.Tick < limit)
     {
         TimeSpan before = step.Elapsed;
@@ -106,6 +120,10 @@ MatchResult Play(MapData map, ulong seed)
         step.Stop();
         slowest = Math.Max(slowest, (step.Elapsed - before).TotalMilliseconds);
         mostUnits = Math.Max(mostUnits, sim.World.Units.Count);
+        foreach (SimEvent ready in sim.Events.Where(e => e.Type == SimEventType.UnitReady && e.EntityId != 0))
+        {
+            built[sim.World.Players[ready.Seat].FactionIndex, ready.TypeIndex]++;
+        }
         if (twin is not null)
         {
             twin.Step([]);
@@ -119,7 +137,7 @@ MatchResult Play(MapData map, ulong seed)
     return new MatchResult(sim, sim.World.Finished, sim.World.Tick / (60.0 * WorldMath.TicksPerSecond),
         [.. winners.Select(p => p.Seat)], [.. winners.Select(p => p.FactionIndex)],
         [.. sim.World.Players.Where(p => p.IsActive).Select(p => p.FactionIndex)],
-        slowest, step.Elapsed.TotalMilliseconds / Math.Max(1, sim.World.Tick), mostUnits);
+        slowest, step.Elapsed.TotalMilliseconds / Math.Max(1, sim.World.Tick), mostUnits, built);
 }
 
 MatchSettings MakeSettings(MapData map, ulong seed)
@@ -201,4 +219,4 @@ static string FindRoot()
 }
 
 internal sealed record MatchResult(Simulation Sim, bool Finished, double Minutes, int[] WinningSeats, int[] WinningFactions,
-    int[] Factions, double SlowestStepMs, double AverageStepMs, int MostUnits);
+    int[] Factions, double SlowestStepMs, double AverageStepMs, int MostUnits, int[,] Built);

@@ -197,7 +197,7 @@
       "armor": "light",
       "cost": 350,
       "buildTicks": 180,
-      "health": 200,
+      "health": 215,
       "speed": 200,
       "turnRate": 48,
       "sightTiles": 7,
@@ -368,7 +368,7 @@
       "weapon": "howitzer_155mm",
       "producedAt": "tank_plant",
       "requires": [
-        "design_bureau"
+        "radar_station"
       ],
       "factions": [
         "ukraine"
@@ -397,7 +397,7 @@
       "weapon": "howitzer_152mm",
       "producedAt": "tank_plant",
       "requires": [
-        "design_bureau"
+        "radar_station"
       ],
       "factions": [
         "russia"
@@ -417,8 +417,8 @@
       "standsFor": "skylift",
       "category": "aircraft",
       "armor": "aircraft",
-      "cost": 160,
-      "buildTicks": 100,
+      "cost": 220,
+      "buildTicks": 220,
       "health": 35,
       "speed": 230,
       "turnRate": 80,
@@ -444,8 +444,8 @@
       "standsFor": "skylift",
       "category": "aircraft",
       "armor": "aircraft",
-      "cost": 190,
-      "buildTicks": 120,
+      "cost": 260,
+      "buildTicks": 240,
       "health": 45,
       "speed": 215,
       "turnRate": 64,
@@ -473,9 +473,9 @@
       "standsFor": "skylift",
       "category": "aircraft",
       "armor": "aircraft",
-      "cost": 1100,
-      "buildTicks": 460,
-      "health": 180,
+      "cost": 1200,
+      "buildTicks": 480,
+      "health": 160,
       "speed": 154,
       "turnRate": 32,
       "sightTiles": 10,

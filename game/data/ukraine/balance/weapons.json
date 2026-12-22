@@ -39,7 +39,7 @@
         "none": 15,
         "light": 70,
         "heavy": 110,
-        "building": 30,
+        "building": 45,
         "aircraft": 0
       },
       "effect": "none",
@@ -62,7 +62,7 @@
         "none": 15,
         "light": 70,
         "heavy": 110,
-        "building": 30,
+        "building": 45,
         "aircraft": 0
       },
       "effect": "none",
@@ -80,13 +80,13 @@
       "projectileSpeed": 0,
       "splashRadius": 0,
       "targetsGround": true,
-      "targetsAir": false,
+      "targetsAir": true,
       "damageVsPercent": {
         "none": 100,
         "light": 60,
         "heavy": 15,
         "building": 10,
-        "aircraft": 0
+        "aircraft": 60
       },
       "effect": "none",
       "effectTicks": 0,
@@ -108,7 +108,7 @@
         "none": 175,
         "light": 90,
         "heavy": 25,
-        "building": 20,
+        "building": 30,
         "aircraft": 70
       },
       "effect": "none",
@@ -131,7 +131,7 @@
         "none": 70,
         "light": 100,
         "heavy": 100,
-        "building": 60,
+        "building": 75,
         "aircraft": 0
       },
       "effect": "none",
@@ -234,7 +234,7 @@
     {
       "id": "mam_l",
       "standsFor": "hailstorm_rockets",
-      "damage": 62,
+      "damage": 56,
       "range": 5120,
       "minRange": 0,
       "cooldownTicks": 70,
@@ -257,10 +257,10 @@
     {
       "id": "fpv_warhead",
       "standsFor": "shade_charge",
-      "damage": 190,
+      "damage": 230,
       "range": 512,
       "minRange": 0,
-      "cooldownTicks": 20,
+      "cooldownTicks": 200,
       "projectileSpeed": 0,
       "splashRadius": 0,
       "targetsGround": true,
@@ -280,10 +280,10 @@
     {
       "id": "lancet_warhead",
       "standsFor": "shade_charge",
-      "damage": 270,
+      "damage": 290,
       "range": 512,
       "minRange": 0,
-      "cooldownTicks": 20,
+      "cooldownTicks": 120,
       "projectileSpeed": 0,
       "splashRadius": 0,
       "targetsGround": true,
