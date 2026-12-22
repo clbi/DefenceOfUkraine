@@ -36,6 +36,7 @@ public partial class MainMenu : Control
         version.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight, margin: 24);
         version.GrowHorizontal = GrowDirection.Begin;
         version.GrowVertical = GrowDirection.Begin;
+        this.Add(new UpdateNotice());
 
         Button AddEntry(string key, Action pressed)
         {

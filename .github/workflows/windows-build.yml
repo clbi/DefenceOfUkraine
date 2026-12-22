@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: windows-build
+  group: windows-build-${{ github.ref }}
   cancel-in-progress: true
 env:
   GODOT: "4.8"
@@ -15,6 +15,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -36,36 +38,135 @@ jobs:
           unzip -q "Godot_v${GODOT}-stable_mono_linux_x86_64.zip" -d ~/godot
           unzip -q "Godot_v${GODOT}-stable_mono_export_templates.tpz" "templates/windows_release_x86_64*" "templates/version.txt" -d ~/godot
           rm -f Godot_v*
+      # Players update to a higher version, so every build gets its own: 0.1.0 becomes 0.1.<run number>.
+      - name: Choose the version
+        id: version
+        run: |
+          base=$(sed -nE 's|^config/version="([0-9]+\.[0-9]+)\.0"$|\1|p' game/project.godot)
+          test -n "$base"
+          echo "version=$base.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
       - name: Export
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           templates=~/.local/share/godot/export_templates/${GODOT}.stable.mono
-          mkdir -p "$templates" build/windows
+          mkdir -p "$templates" build/new build/old
           cp ~/godot/templates/* "$templates/"
           godot=$(ls ~/godot/Godot_v*/Godot_v*.x86_64)
           dotnet build game/Sandbreaker.csproj
           "$godot" --headless --path game --import
-          "$godot" --headless --path game --export-release Windows ../build/windows/Sandbreaker.exe
-          test -s build/windows/Sandbreaker.exe
+          export_as() {
+            sed -i -E "s|^config/version=.*|config/version=\"$1\"|" game/project.godot
+            sed -i -E "s|<Version>.*</Version>|<Version>$1</Version>|" game/Sandbreaker.csproj
+            "$godot" --headless --path game --export-release Windows "../$2/DefenceOfUkraine.exe"
+            test -s "$2/DefenceOfUkraine.exe"
+          }
+          # The old one is only for trying the update.
+          export_as 0.0.1 build/old
+          export_as "$VERSION" build/new
+      - name: Pack the release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p build/release
+          zip -j build/release/DefenceOfUkraine-windows.zip build/new/DefenceOfUkraine.exe
+          cd build/release
+          jq -n --arg version "$VERSION" --arg file DefenceOfUkraine-windows.zip \
+            --argjson size "$(stat -c %s DefenceOfUkraine-windows.zip)" \
+            --arg sha256 "$(sha256sum DefenceOfUkraine-windows.zip | cut -d ' ' -f 1)" \
+            '{$version, $file, $size, $sha256}' | tee latest.json
       - uses: actions/upload-artifact@v4
         with:
-          name: Sandbreaker-windows
-          path: build/windows
+          name: release
+          path: build/release
+          compression-level: 0
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: old-version
+          path: build/old
+          retention-days: 1
+  test:
+    uses: ./.github/workflows/tests.yml
   smoke:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Sandbreaker-windows
+          name: release
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: old-version
+          path: old
+      - name: Prepare
+        shell: pwsh
+        run: |
+          Expand-Archive release\DefenceOfUkraine-windows.zip new
+          @'
+          function Start-Game($folder, $log, $arguments) {
+            $game = Start-Process "$folder\DefenceOfUkraine.exe" -PassThru -ArgumentList (@("--headless", "--log-file", "$PWD\$log") + $arguments)
+            $null = $game.Handle
+            if (-not $game.WaitForExit(180000)) { $game.Kill(); Get-Content $log; throw "The game did not exit in time." }
+            Get-Content $log | Out-Host
+            if (Select-String -Path $log -Pattern "Exception") { throw "The log contains an exception." }
+            $game.ExitCode
+          }
+          '@ | Set-Content game.ps1
       - name: Start a match on Windows
         shell: pwsh
         run: |
-          $log = Join-Path $PWD "smoke.log"
-          $game = Start-Process .\Sandbreaker.exe -PassThru -ArgumentList "--headless", "--quit-after", "600", "--log-file", $log, "--", "--skirmish", "--ais", "3"
-          if (-not $game.WaitForExit(120000)) { $game.Kill(); throw "The game did not exit in time." }
-          Get-Content $log
-          if ($game.ExitCode -ne 0) { throw "Exit code $($game.ExitCode)" }
-          if (Select-String -Path $log -Pattern "Exception") { throw "The log contains an exception." }
-          if (-not (Select-String -Path $log -Pattern "Skirmish started")) { throw "The match did not start." }
+          . .\game.ps1
+          $code = Start-Game new match.log @("--quit-after", "600", "--", "--skirmish", "--ais", "3")
+          if ($code -ne 0) { throw "Exit code $code" }
+          if (-not (Select-String -Path match.log -Pattern "Skirmish started")) { throw "The match did not start." }
+          if (-not (Select-String -Path match.log -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The version is wrong." }
+      - name: Update an old version to this one
+        shell: pwsh
+        run: |
+          . .\game.ps1
+          New-Item -ItemType Directory "site\latest\download", "site\download\v$env:VERSION" | Out-Null
+          Copy-Item release\latest.json site\latest\download
+          Copy-Item release\DefenceOfUkraine-windows.zip "site\download\v$env:VERSION"
+          $server = Start-Process python -PassThru -ArgumentList "-m", "http.server", "8000", "--bind", "127.0.0.1", "--directory", "site"
+          Start-Sleep 3
+          $arguments = @("--", "--update-from", "http://127.0.0.1:8000/", "--after-update", '"--headless --quit-after 60 --log-file restarted.log"')
+          $code = Start-Game old update.log $arguments
+          if ($code -ne 0) { throw "Nothing was installed." }
+          if ((Get-FileHash old\DefenceOfUkraine.exe).Hash -ne (Get-FileHash new\DefenceOfUkraine.exe).Hash) { throw "The program was not replaced." }
+          # The new version has started by itself, with its own code.
+          foreach ($i in 1..60) {
+            Start-Sleep 2
+            if ((Test-Path restarted.log) -and -not (Get-Process DefenceOfUkraine -ErrorAction SilentlyContinue)) { break }
+          }
+          Get-Content restarted.log
+          if (-not (Select-String -Path restarted.log -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The new version did not start." }
+          # The next start tidies up and does not update again.
+          $code = Start-Game old updated.log $arguments
+          if ($code -ne 1) { throw "Exit code $code, expected 1 for no update." }
+          if (Test-Path old\DefenceOfUkraine.exe.old) { throw "The old program is still there." }
+          $server.Kill()
+  # Every game that is running looks for the newest release, so this reaches all players.
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, test, smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Publish
+        run: |
+          gh release create "v$VERSION" DefenceOfUkraine-windows.zip latest.json \
+            --target "$GITHUB_SHA" --title "Version $VERSION" --generate-notes
