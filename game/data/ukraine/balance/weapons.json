@@ -48,6 +48,29 @@
       "selfDestruct": false
     },
     {
+      "id": "nlaw",
+      "standsFor": "shoulder_rocket",
+      "damage": 50,
+      "range": 3840,
+      "minRange": 0,
+      "cooldownTicks": 60,
+      "projectileSpeed": 410,
+      "splashRadius": 0,
+      "targetsGround": true,
+      "targetsAir": false,
+      "damageVsPercent": {
+        "none": 15,
+        "light": 70,
+        "heavy": 110,
+        "building": 45,
+        "aircraft": 0
+      },
+      "effect": "none",
+      "effectTicks": 0,
+      "inaccuracy": 0,
+      "selfDestruct": false
+    },
+    {
       "id": "kornet",
       "standsFor": "shoulder_rocket",
       "damage": 42,

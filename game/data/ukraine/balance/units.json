@@ -83,6 +83,33 @@
       "spaceportStock": false
     },
     {
+      "id": "nlaw_team",
+      "standsFor": "rocket_trooper",
+      "category": "infantry",
+      "armor": "none",
+      "cost": 85,
+      "buildTicks": 100,
+      "health": 50,
+      "speed": 67,
+      "turnRate": 128,
+      "sightTiles": 5,
+      "weapon": "nlaw",
+      "producedAt": "barracks",
+      "requires": [],
+      "factions": [
+        "ukraine"
+      ],
+      "canCrush": false,
+      "crushable": true,
+      "canCapture": false,
+      "cargoCapacity": 0,
+      "turretTurnRate": 0,
+      "deploysInto": null,
+      "carriesHarvesters": false,
+      "cloaked": false,
+      "spaceportStock": false
+    },
+    {
       "id": "kornet_team",
       "standsFor": "rocket_trooper",
       "category": "infantry",

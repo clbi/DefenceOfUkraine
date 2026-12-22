@@ -49,6 +49,20 @@ def _javelin():
     kit.tube((0.17, 0.13, 0.02), (0.20, 0.13, 0.02), 0.055, look("glass"), sides=16)
 
 
+def _nlaw():
+    """Short disposable tube with thick square ends and a folding sight on its left side."""
+    kit.tube((-0.40, 0, 0), (0.40, 0, 0), 0.088, look("nlaw"), sides=20)
+    for x in (-0.44, 0.44):
+        _box(x, 0, -0.120, 0.15, 0.235, 0.24, "rubber", soft=0.035)
+    for x in (-0.20, 0.17):
+        kit.tube((x, 0, 0), (x + 0.03, 0, 0), 0.093, look("strap"), sides=20)
+    _box(0.02, 0.125, -0.05, 0.24, 0.085, 0.13, "nlaw", soft=0.015)
+    _box(0.05, 0.125, 0.075, 0.12, 0.060, 0.070, "gun_black", soft=0.012)
+    kit.tube((0.112, 0.125, 0.110), (0.120, 0.125, 0.110), 0.024, look("glass"), sides=14)
+    _box(0.02, 0, -0.17, 0.14, 0.05, 0.10, "gun_black", soft=0.012)
+    kit.tube((-0.36, 0, 0.092), (0.36, 0, 0.092), 0.012, look("strap"), sides=8)
+
+
 def _kornet():
     kit.tube((-0.62, 0, 0), (0.58, 0, 0), 0.082, look("ru_green"), sides=20)
     for x in (-0.66, 0.52):
@@ -60,7 +74,7 @@ def _kornet():
 
 
 def soldier(side="ukraine", kind="rifleman", pose="stand", seed=1, turn=0.0, marks=True):
-    """pose: stand, fire or walk_1 to walk_4. kind: rifleman, missile or engineer."""
+    """pose: stand, fire or walk_1 to walk_4. kind: rifleman, missile, nlaw or engineer."""
     suit, vest, hat = (look(m) for m in WEAR[side])
     rnd = random.Random(seed)
     legs = hero.legs_of(pose)
@@ -74,7 +88,7 @@ def soldier(side="ukraine", kind="rifleman", pose="stand", seed=1, turn=0.0, mar
     aim = pose == "fire"
     if aim:
         grip, fore = Vector((0.20, -0.12, 1.42)), Vector((0.48, -0.10, 1.42))
-    if kind == "missile":
+    if kind in ("missile", "nlaw"):
         grip, fore = Vector((0.16, -0.20, 1.42)), Vector((0.24, 0.00, 1.40))
     elif kind == "engineer":
         grip, fore = (Vector((0.36, -0.10, 1.00)), Vector((0.36, 0.10, 0.98))) if aim else (Vector((0.16, -0.24, 0.98)), Vector((0.10, 0.30, 0.88)))
@@ -137,9 +151,9 @@ def soldier(side="ukraine", kind="rifleman", pose="stand", seed=1, turn=0.0, mar
         for s in (-1, 1):
             kit.tube((-0.17 - pack * 0.55, s * 0.10 - 0.012, 1.52), (-0.17 - pack * 0.55, s * 0.10 + 0.012, 1.52), 0.064, look("strap"), sides=20)
 
-    if kind == "missile":
-        with kit.group((0.02, -0.185, 1.56), (0, -3, 0)):
-            (_javelin if side == "ukraine" else _kornet)()
+    if kind in ("missile", "nlaw"):
+        with kit.group((0.02 if kind == "missile" else 0.10, -0.185, 1.56), (0, -3, 0)):
+            (_nlaw if kind == "nlaw" else _javelin if side == "ukraine" else _kornet)()
         return
     if kind == "engineer":
         _box(-0.40, 0, 1.12, 0.12, 0.30, 0.36, "canvas", soft=0.04)  # Tool pack with a spade

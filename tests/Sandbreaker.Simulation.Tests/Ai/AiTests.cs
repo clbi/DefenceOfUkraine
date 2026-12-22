@@ -332,6 +332,67 @@ public class AiTests
         Assert.Contains(Think(sim), command => command.Type == CommandType.Attack && command.TargetId == weak.Id);
     }
 
+    /// <summary>Each factory used to buy what it could pay at once, and infantry took all the money.</summary>
+    [Fact]
+    public void SavesForTheUnitItHasDecidedOn()
+    {
+        Simulation sim = Create(Controller.AiNormal);
+        Player player = sim.World.Players[0];
+        BuildBase(sim);
+        Build(sim, 0, "refinery", 9, 14);
+        Build(sim, 0, "heavy_factory", 16, 5);
+        SpawnMany(sim, 0, "harvester", 3, 20, 20);
+        sim.Economy.UpdateTotals();
+        UnitDef tank = sim.Data.Unit("battle_tank");
+        player.Ai.NextFighter = tank.Index;
+        player.Cash = AiProfile.For(Controller.AiNormal).Reserve + tank.Cost - 1;
+        Assert.Empty(QueuedSoldiers());
+        player.Cash++;
+        Assert.Equal(["battle_tank"], QueuedSoldiers());
+
+        // The scout is bought whatever the army needs.
+        IEnumerable<string> QueuedSoldiers() => Think(sim).Where(command => command.Type == CommandType.QueueUnit)
+            .Select(command => sim.Data.Units[command.TypeIndex].Id).Where(id => id != "scout");
+    }
+
+    [Theory]
+    [InlineData(0, WavePhase.Assault)]
+    [InlineData(4, WavePhase.None)]
+    public void AWeakenedWaveOnlyTurnsBackFromAStrongerEnemy(int enemies, WavePhase expected)
+    {
+        Simulation sim = Create(Controller.AiNormal);
+        AiMemory memory = sim.World.Players[0].Ai;
+        BuildBase(sim);
+        Build(sim, 1, "barracks", 50, 50);
+        Reveal(sim, 42, 42, 14);
+        memory.Wave.Add(Spawn(sim, 0, "battle_tank", 48, 48).Id);
+        memory.WavePhase = WavePhase.Assault;
+        memory.WaveSeat = 1;
+        memory.WaveStartValue = 7000;
+        memory.WaveCell = sim.World.CellOf(50, 50);
+        memory.WavePhaseTick = sim.World.Tick = LateTick;
+        SpawnMany(sim, 1, "battle_tank", enemies, 45, 45);
+        Think(sim);
+        Assert.Equal(expected, memory.WavePhase);
+    }
+
+    [Fact]
+    public void WaitsForAnAlliedComputerOpponentAndThenAttacksWithIt()
+    {
+        Simulation sim = Create(Controller.AiNormal, 4, [0, 1, 0, 1]);
+        AiMemory memory = sim.World.Players[0].Ai, ally = sim.World.Players[2].Ai;
+        sim.World.Players[2].Controller = Controller.AiNormal;
+        BuildBase(sim);
+        SpawnMany(sim, 0, "battle_tank", 6, 15, 15);
+        sim.World.Tick = AiProfile.For(Controller.AiNormal).FirstWaveTick;
+        Think(sim);
+        Assert.Equal(WavePhase.None, memory.WavePhase);
+        ally.WavePhase = WavePhase.Gathering;
+        ally.WaveSeat = 3;
+        Think(sim);
+        Assert.Equal((WavePhase.Gathering, 3), (memory.WavePhase, memory.WaveSeat));
+    }
+
     [Fact]
     public void NeverAttacksAnAlly()
     {

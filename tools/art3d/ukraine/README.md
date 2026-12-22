@@ -9,6 +9,7 @@ Models of real vehicles, soldiers, buildings and landscape for the second game. 
 | `python ukraine/build.py --manifest` | Only cuts the sheets again from frames that are already rendered. |
 | `python ukraine/menu.py` | Renders the menu background and the picture for the choice of game. |
 | `python ukraine/emblems.py` | Renders the shields of the two sides. |
+| `python ukraine/trenches.py` | Renders `trench.png` and `trench_front.png`, one tile for each set of neighbors. |
 | `python ukraine/icons.py` | Draws the wheat icon for money. |
 
 Afterwards, run `godot --headless --path game --import`. New ground, scenery, emblem and slab pictures need `mipmaps/generate=true` in their `.import` file.
