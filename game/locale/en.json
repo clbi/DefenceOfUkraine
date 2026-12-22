@@ -545,6 +545,7 @@
   "hud.card.starved": "NO FUNDS",
   "hud.tooltip.cost": "Cost {0}",
   "hud.tooltip.time": "Time {0}",
+  "hud.tooltip.queue": "Queue {0}/{1}",
   "hud.tooltip.delivery": "Delivery {0}",
   "hud.tooltip.factory_price": "Factory price {0}",
   "hud.tooltip.power_produced": "Power +{0}",

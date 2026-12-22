@@ -90,10 +90,12 @@ internal partial class CardTooltip(Hud hud) : PanelContainer
                 break;
             case CardKind.Unit:
                 facts.Add(Loc.T("hud.tooltip.time", HudStyle.Clock(hud.Sim.BuildTicksOf(seat, (UnitDef)card.Definition))));
+                facts.Add(Queue(seat, ((UnitDef)card.Definition).ProducerDef!));
                 break;
             default:
                 var building = (BuildingDef)card.Definition;
                 facts.Add(Loc.T("hud.tooltip.time", HudStyle.Clock(hud.Sim.BuildTicksOf(seat, building))));
+                facts.Add(Queue(seat, hud.HubDef));
                 if (building.PowerProduced > 0)
                 {
                     facts.Add(Loc.T("hud.tooltip.power_produced", building.PowerProduced));
@@ -106,6 +108,10 @@ internal partial class CardTooltip(Hud hud) : PanelContainer
         }
         return string.Join("   ", facts);
     }
+
+    /// <summary>Places taken and places in all, shared by everything the producer makes.</summary>
+    private string Queue(int seat, BuildingDef producer) =>
+        Loc.T("hud.tooltip.queue", hud.Sim.QueueOf(seat, producer).Items.Count, hud.Sim.QueueLimitOf(seat, producer));
 
     private string Missing(BuildCard card, int seat)
     {
