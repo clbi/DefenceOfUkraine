@@ -15,12 +15,20 @@ public partial class App : Node
     /// <summary>What lobbies, matches and replays need to know about this installation.</summary>
     public GameContext Context { get; private set; } = null!;
 
+    /// <summary>Null when this game does not update itself.</summary>
+    public GameUpdates? Updates { get; private set; }
+
     public override void _EnterTree()
     {
         Instance = this;
         ChooseGame(GameEdition.Main);
         Settings.Load();
+        Updates = GameUpdates.Create();
     }
+
+    public override void _ExitTree() => Updates?.Finish();
+
+    public override void _Process(double delta) => Updates?.Process(GetTree());
 
     /// <summary>Loads another of the games. Screens made before this keep showing the old one.</summary>
     public void ChooseGame(GameEdition edition)
@@ -49,6 +57,7 @@ public partial class App : Node
         _screen?.QueueFree();
         _screen = screen;
         AddChild(screen);
+        Updates?.Follow(screen);
     }
 
     public void StartMatch(IMatchSession session) => Show(new Match.MatchScreen { Session = session });
