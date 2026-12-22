@@ -10,6 +10,8 @@ public partial class Main : Node
 
     private static void Start()
     {
+        // The number of the program file and the number of the code, which is unpacked from it.
+        GD.Print($"Version {GameUpdates.CurrentVersion}, code {typeof(Main).Assembly.GetName().Version!.ToString(3)}");
         string[] args = OS.GetCmdlineUserArgs();
         string? game = Skirmish.Option(args, "--game");
         if (game is not null)

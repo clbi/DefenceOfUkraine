@@ -20,7 +20,7 @@ godot --path game -- --skirmish             # straight into a match; also --map 
 godot --path game --editor                  # open the editor
 
 mkdir -p build/windows                      # Windows build, a single .exe
-godot --headless --path game --export-release Windows ../build/windows/Sandbreaker.exe
+godot --headless --path game --export-release Windows ../build/windows/DefenceOfUkraine.exe
 ```
 
 ## Layout
@@ -77,6 +77,25 @@ The skirmish command above plays Defence of Ukraine unless you add `--game sandb
 - Over the internet, the host gets a room code from the relay server and everyone connects outwards to
   it (`RelayHost`, `RelayGuest`). `CombinedHost` lets players from both ways into the same lobby.
   Joining by address also works over the internet if the host forwards 47624.
+
+## Releases and updates
+
+- `windows-build.yml` publishes a release every night, if `game/` or `src/` has changed since the last
+  one. To publish at once, run it by hand on main: Actions > Windows build > Run workflow.
+- Before that, and after every merge, it runs all tests and tries the game and the update to it on Windows.
+- Friends can only play together with the same version, so avoid publishing in the evening.
+- The version is `0.1.<number of the build>`. Change the first two numbers in `project.godot`, where the
+  last one stays 0. A game with a version that ends with 0 was not made for a release and never updates.
+- A release has two files. `latest.json` has the version, and the name, size and SHA-256 of the zip.
+  The zip has the program and nothing else, because the updater replaces a single file.
+- `Updater` does the work and `GameUpdates` decides when. The program reads its own file all the time it
+  is running, so the file is replaced on exit, and only when no other window of the game is open.
+- What protects the players is HTTPS to GitHub and who may publish in this repository. The checksum finds
+  damaged downloads. It does not help against someone who can publish here, and the program is not signed.
+- To try an update without a release, put the two files where GitHub would have them, in
+  `latest/download/latest.json` and `download/v<version>/`, start any web server there and run the game
+  with `-- --update-from http://localhost:8000/`. The Windows build does the same.
+- To take back a bad release, publish a newer one. Players never go back to a lower version.
 
 ## Rules for the simulation
 

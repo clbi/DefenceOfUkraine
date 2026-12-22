@@ -32,7 +32,7 @@ Ukraine against Russia. Harvest grain to pay for your army, and fight with real 
 <td><img src="docs/images/skirmish.jpg" alt="The skirmish screen with two players for Ukraine and two for Russia, and a map preview of Bakhmut"></td>
 </tr>
 <tr>
-<td><b>Fight over real places.</b> Five maps: Kherson, Bakhmut, Sudzha, Izium and Robotyne.</td>
+<td><b>Fight over real places.</b> Eleven maps, from Kherson and Bakhmut to the woods of Kreminna and the fields outside Belgorod.</td>
 <td><b>Bring a friend.</b> Up to two players on each side, people or computer.</td>
 </tr>
 </table>
@@ -55,13 +55,12 @@ The side game Sandbreaker has all of this too.
 
 ## Get the game
 
-There is no published release yet. Until there is, every change to the game is built automatically:
+1. Download [DefenceOfUkraine-windows.zip](https://github.com/clbi/DefenceOfUkraine/releases/latest/download/DefenceOfUkraine-windows.zip) and unzip it. Both games are in it.
+2. Run `DefenceOfUkraine.exe`. There is nothing to install. If Windows warns about an unknown publisher, choose *More info* and then *Run anyway*.
 
-1. Sign in to GitHub and open the latest successful [Windows build](https://github.com/clbi/DefenceOfUkraine/actions/workflows/windows-build.yml?query=branch%3Amain+is%3Asuccess).
-2. Download **Sandbreaker-windows** under *Artifacts* and unzip it.
-3. Run `Sandbreaker.exe`. There is nothing to install.
+After that, the game keeps itself up to date. It downloads new versions while you are in the menus, never during a match, and puts them in place when you quit. In a hurry before a match with friends? Press **Restart now** in the corner. Everyone in a match needs the same version.
 
-The game is at version 0.1.0 and under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/DefenceOfUkraine/issues).
+The game is under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/DefenceOfUkraine/issues). What is new is on the [releases page](https://github.com/clbi/DefenceOfUkraine/releases).
 
 ## Support Ukraine for real
 

@@ -34,6 +34,7 @@ public partial class GameSelectScreen : Control
 
         Button quit = page.Add(MenuUi.Button(Loc.T("menu.main.quit"), () => GetTree().Quit()));
         quit.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        this.Add(new UpdateNotice());
     }
 
     /// <summary>The picture can be clicked as well as the button below it.</summary>
