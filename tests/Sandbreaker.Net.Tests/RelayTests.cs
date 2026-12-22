@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Sandbreaker.Simulation.Commands;
 
 namespace Sandbreaker.Net.Tests;
@@ -44,6 +45,10 @@ public sealed class RelayServer : IDisposable
         Start();
     }
 
+    /// <summary>The matches that the server has counted so far, as JSON.</summary>
+    public string[] Matches => File.Exists(Path.Combine(_folder, "matches.jsonl"))
+        ? File.ReadAllLines(Path.Combine(_folder, "matches.jsonl")) : [];
+
     public Uri Address => new($"ws://127.0.0.1:{_port}");
     private string Program => Path.Combine(_folder, OperatingSystem.IsWindows() ? "relay.exe" : "relay");
 
@@ -51,6 +56,9 @@ public sealed class RelayServer : IDisposable
     {
         var info = new ProcessStartInfo(Program) { RedirectStandardError = true };
         info.Environment["RELAY_LISTEN"] = $"127.0.0.1:{_port}";
+        // The server only counts matches when it has an admin page.
+        info.Environment["RELAY_ADMIN_PASSWORD"] = "only-for-testing";
+        info.Environment["RELAY_DATA"] = _folder;
         _process = Process.Start(info)!;
         _process.ErrorDataReceived += (_, _) => { };
         _process.BeginErrorReadLine();
@@ -196,7 +204,34 @@ public sealed class RelayTests(RelayServer server) : IClassFixture<RelayServer>
         Assert.Equal(code, relay.Code);
         Run(() => Enumerable.Range(0, 3).All(i => Steps(i) > stopped + 60));
         Assert.All(_computers, computer => Assert.NotEqual(SessionState.Desynced, computer.Session!.State));
+
+        // The new server has heard about the match too.
+        int before = server.Matches.Length;
+        _computers[0].Session!.Leave();
+        Run(() => server.Matches.Length > before);
+        Assert.Contains("\"end\":\"left\"", server.Matches[^1]);
         Finish();
+    }
+
+    [RelayFact]
+    public void TheServerLearnsHowTheMatchWent()
+    {
+        int before = server.Matches.Length;
+        Join(Host().Code);
+        StartMatch();
+        Run(() => Steps(0) > 100);
+        _computers[1].Session!.Submit(new GameCommand { Type = CommandType.Surrender });
+        Run(() => server.Matches.Length > before);
+        Finish();
+
+        JsonElement match = JsonDocument.Parse(Assert.Single(server.Matches[before..])).RootElement;
+        Assert.Equal("sandbreaker", match.GetProperty("game").GetString());
+        Assert.Equal("big", match.GetProperty("map").GetString());
+        Assert.Equal("won", match.GetProperty("end").GetString());
+        Assert.InRange(match.GetProperty("seconds").GetInt32(), 4, 60);
+        Assert.Equal(2, match.GetProperty("countries").GetArrayLength());
+        Assert.Equal([true, false], match.GetProperty("seats").EnumerateArray().Select(seat => seat.GetProperty("won").GetBoolean()));
+        Assert.DoesNotContain("Guest", match.GetRawText());
     }
 
     [RelayFact]

@@ -82,7 +82,7 @@ Both games share the same skirmish, multiplayer and replays.
 
 - **Campaign** (Sandbreaker). Three stories about who really owns Ossara, each with its own advisor.
 - **Skirmish.** Up to three computer opponents on easy, normal or hard. Sandbreaker is free for all or in teams. In Defence of Ukraine it is Ukraine against Russia. Each game has five maps.
-- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over.
+- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over. To help improve the games, the server counts matches played with a room code: the map, the sides, the units, the result and the countries of the players, never names or addresses.
 - **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
 
 ## Get the game

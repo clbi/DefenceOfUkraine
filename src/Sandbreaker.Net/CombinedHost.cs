@@ -64,6 +64,14 @@ public sealed class CombinedHost : ITransport
         }
     }
 
+    public void Report(MatchReport report)
+    {
+        foreach (ITransport part in _parts)
+        {
+            part.Report(report);
+        }
+    }
+
     public int PingOf(int peer) => _peers.TryGetValue(peer, out var target) ? target.Part.PingOf(target.Peer) : -1;
 
     public void Poll()

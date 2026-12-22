@@ -42,7 +42,7 @@ docker compose --profile https up -d
 
 ## The admin page
 
-`https://dou.tootit.se/dou-admin` shows the state of the server and the open rooms, and can close a room.
+`https://dou.tootit.se/dou-admin` shows the state of the server and the open rooms, can close a room, and has [statistics](#statistics).
 
 **Log in right after the first start.** Type the password from `.env`, then register a passkey. The password opens nothing else, and it stops working as soon as the passkey exists. After that the passkey is the only way in. Add a second one on another device from the page, in case you lose the first.
 
@@ -58,6 +58,14 @@ docker compose up -d
 
 The passkeys are in the volume `relay`. Deleting it has the same effect, so do the first login again at once if you ever do. If the page is missing, `docker compose logs relay` says why.
 
+### Statistics
+
+The page shows how many matches were played with a room code, on which maps, with which sides and units, how long they took, how they ended, and which countries the players were in. The game of the host reports this; `matches.go` has the details. Matches against the computer only, and on a local network without a player from outside, are not reported.
+
+Names and addresses are never saved. The country is looked up in a list inside the image ([user-country](https://github.com/sapics/ip-location-db), public domain), so no address is sent anywhere. It is a good guess, and wrong for players with a VPN. Players in the same home as the server may show up as "Unknown".
+
+The newest 10,000 matches are kept in `matches.jsonl` in the volume `relay`, one line of JSON each. `docker compose cp relay:/data/matches.jsonl .` gets a copy.
+
 ## Update it
 
 ```sh
@@ -72,9 +80,10 @@ Matches in progress stop for a few seconds and go on by themselves.
 |---|---|---|
 | `RELAY_LISTEN` | `:8080` | Address and port to listen on. |
 | `RELAY_TRUSTED_PROXIES` | private networks | Comma list of networks whose `X-Forwarded-For` is believed, or `none`. |
-| `RELAY_ADMIN_PASSWORD` | none | At least 12 characters. For the first login only. Without it there is no admin page. |
+| `RELAY_ADMIN_PASSWORD` | none | At least 12 characters. For the first login only. Without it there is no admin page and no statistics. |
 | `RELAY_ADMIN_ORIGIN` | `https://dou.tootit.se` | The address in the browser. Passkeys are tied to it, so changing the host name makes them useless. |
-| `RELAY_DATA` | `/data` | Folder for the passkeys. |
+| `RELAY_DATA` | `/data` | Folder for the passkeys and the statistics. |
+| `RELAY_COUNTRIES` | `/countries.mmdb` | List of which country an address belongs to. |
 
 ## What strangers can do with it
 
@@ -82,9 +91,10 @@ The server is open: the game is public, so a password in it would not be a secre
 
 - A few rooms and connections per address, and a cap for the whole server.
 - Each connection is slowed down to 64 kB per second after a first burst.
+- Reports for the statistics are checked and limited per address. Somebody who tries can still add made-up matches.
 - Wrong room codes are limited per address, and there are 17 million codes.
 - A room closes when its host leaves, and after 12 hours at the latest.
-- Web pages cannot connect to rooms, and nothing about players or matches is stored. The log only says when rooms open and close, and when somebody logs in as admin.
+- Web pages cannot connect to rooms, and no name, address or chat is stored, only the [statistics](#statistics). The log only says when rooms open and close, and when somebody logs in as admin.
 
 The server can read what passes through it, such as chat. Between the players and the server it is encrypted by HTTPS.
 
@@ -102,6 +112,8 @@ With the admin page, at http://localhost:8080/dou-admin:
 ```sh
 RELAY_ADMIN_PASSWORD=only-for-testing RELAY_ADMIN_ORIGIN=http://localhost:8080 RELAY_DATA=/tmp go run .
 ```
+
+The image downloads the list of countries when it is built. To have it here too, get `user-country.mmdb` with the address in the `Dockerfile` and set `RELAY_COUNTRIES` to it.
 
 Then set `"RelayServer": "ws://localhost:8080"` in the game's `settings.json`. It is in `%APPDATA%\Godot\app_userdata\Sandbreaker` on Windows.
 

@@ -13,6 +13,7 @@ internal static class RelayProtocol
     public const byte Data = 0;
     public const byte Join = 1;
     public const byte Leave = 2;
+    public const byte Match = 3;
 
     public const int NoRoom = 4001;
     public const int RoomFull = 4002;

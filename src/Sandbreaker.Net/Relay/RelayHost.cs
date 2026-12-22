@@ -35,6 +35,9 @@ public sealed class RelayHost(Uri server) : ITransport
     private TimeSpan _retry = TimeSpan.Zero;
     private bool _disposed;
 
+    /// <summary>The match played with guests from here, until the server knows how it ended.</summary>
+    private MatchReport? _match;
+
     private sealed class Guest
     {
         public int Ping = -1;
@@ -66,6 +69,18 @@ public sealed class RelayHost(Uri server) : ITransport
         {
             _socket?.Send(RelayProtocol.Frame(RelayProtocol.Leave, peer - FirstPeer, []));
         }
+    }
+
+    /// <summary>Only matches that somebody plays through the server are reported.</summary>
+    public void Report(MatchReport report)
+    {
+        bool starts = report.End.Length == 0;
+        if (starts ? _guests.Count == 0 : _match is null)
+        {
+            return;
+        }
+        _match = report;
+        SendReport();
     }
 
     public void Poll()
@@ -122,6 +137,19 @@ public sealed class RelayHost(Uri server) : ITransport
     private void SendTo(int peer, byte[] data) =>
         _socket?.Send(RelayProtocol.Frame(RelayProtocol.Data, peer - FirstPeer, data));
 
+    private void SendReport()
+    {
+        if (_match is null || State != RelayState.Open || _socket is null)
+        {
+            return;
+        }
+        _socket.Send(RelayProtocol.Frame(RelayProtocol.Match, 0, _match.ToBytes()));
+        if (_match.End.Length > 0)
+        {
+            _match = null;
+        }
+    }
+
     private void Greet(byte[] message)
     {
         string[] parts = Encoding.UTF8.GetString(message).Split(' ');
@@ -135,6 +163,8 @@ public sealed class RelayHost(Uri server) : ITransport
         _secret = parts[1];
         _retry = TimeSpan.Zero;
         State = RelayState.Open;
+        // A server that has restarted knows nothing about the match.
+        SendReport();
     }
 
     private void Handle(byte[] message)
