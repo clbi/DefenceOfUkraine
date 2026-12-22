@@ -213,11 +213,20 @@ public static class ScenarioSetup
         MissionSeat def = mission.Def.Seats[seat];
         TilePoint at = mission.Point(units.At.Length > 0 ? units.At : def.Start);
         UnitDef type = sim.Data.Unit(units.Unit);
-        var ids = new List<int>();
-        for (int i = 0; i < units.Count + units.IfLeft * mission.Left; i++)
+        int count = units.Count + units.IfLeft * mission.Left;
+        if (units.By is not null)
         {
+            Land(sim, mission, seat, units, type, count, at);
+            return;
+        }
+        TilePoint to = units.To.Length > 0 ? mission.Point(units.To) : at;
+        var ids = new List<int>();
+        for (int i = 0; i < count; i++)
+        {
+            int steps = Math.Max(1, count - 1);
+            var place = new TilePoint(at.X + (to.X - at.X) * i / steps, at.Y + (to.Y - at.Y) * i / steps);
             // Without room the unit is left out. A tag may then count fewer, but the match goes on.
-            if (Spawn(sim, seat, type, at) is Unit unit)
+            if (Spawn(sim, seat, type, place) is Unit unit)
             {
                 ids.Add(unit.Id);
                 AddTag(sim.World.Scenario, units.Tag, unit.Id);
@@ -226,6 +235,24 @@ public static class ScenarioSetup
         if (units.Attack.Length > 0)
         {
             AttackMove(sim, seat, ids, mission.Point(units.Attack));
+        }
+    }
+
+    private static void Land(Simulation sim, Mission mission, int seat, MissionUnits units, UnitDef type, int count, TilePoint at)
+    {
+        MissionAircraft by = units.By!;
+        Unit lift = sim.Airlift.SendLanding(
+            seat, sim.Data.Unit(by.Unit), Cell(by.From), sim.World.CellOf(at.X, at.Y), Cell(by.Leave.Length > 0 ? by.Leave : by.From));
+        AddTag(sim.World.Scenario, by.Tag, lift.Id);
+        for (int i = 0; i < count; i++)
+        {
+            AddTag(sim.World.Scenario, units.Tag, sim.Airlift.Board(lift, type, units.Attack.Length > 0 ? Cell(units.Attack) : -1).Id);
+        }
+
+        int Cell(string point)
+        {
+            TilePoint place = mission.Point(point);
+            return sim.World.CellOf(place.X, place.Y);
         }
     }
 

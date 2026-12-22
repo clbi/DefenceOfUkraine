@@ -19,6 +19,13 @@ public sealed record CampaignProgress
     /// <summary>The step to play next, 1 to 9.</summary>
     public int Step => Math.Min(Won.Count + 1, CampaignData.StepCount);
 
+    /// <summary>The step a mission is played at: the next one, or for a mission already won the same as then.</summary>
+    public int StepOf(int number)
+    {
+        int index = Won.ToList().IndexOf(number);
+        return index < 0 ? Step : index + 1;
+    }
+
     /// <summary>Mission numbers the player can choose between now.</summary>
     public IReadOnlyList<int> Available(CampaignData campaign) => IsFinished
         ? []
@@ -45,14 +52,8 @@ public sealed record CampaignProgress
             throw new InvalidDataException($"Saved campaign: {error.Message}", error);
         }
 
-        // Replay the victories, so that a damaged or edited file cannot skip missions.
-        var check = new CampaignProgress { Faction = progress.Faction };
-        bool valid = campaign.Factions.Contains(progress.Faction) && progress.BonusCredits is >= 0 and <= 100_000;
-        foreach (int number in progress.Won)
-        {
-            valid = valid && check.Available(campaign).Contains(number);
-            check = check.WithVictory(number, 0);
-        }
-        return valid ? progress : throw new InvalidDataException("The saved campaign is not valid.");
+        // A damaged or edited file must not skip missions.
+        return campaign.Factions.Contains(progress.Faction) && progress.BonusCredits is >= 0 and <= 100_000
+            && campaign.InOrder(progress.Won) is { } won ? progress with { Won = won } : throw new InvalidDataException("The saved campaign is not valid.");
     }
 }

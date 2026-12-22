@@ -18,6 +18,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
     private static readonly Color Shadow = new(0.05f, 0.02f, 0.05f, 0.4f);
     private static readonly Color Contact = new(0.05f, 0.02f, 0.05f, 0.5f);
     private static readonly Vector2 ShadowOffset = new(3, 3);
+    private static readonly Vector2 ShadowInAir = new(14, 18);
     private static readonly Color MemoryTint = new(0.8f, 0.8f, 0.85f);
 
     private readonly ArtLibrary _art = ArtLibrary.Instance;
@@ -211,6 +212,20 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         return (frame, track.Moving || unit.AttackTarget == 0 ? facing : motion.TurretOf(unit.Id));
     }
 
+    /// <summary>1 at normal height, and less on the way to and from a landing place.</summary>
+    private float HeightOf(Unit unit, Vector2 position)
+    {
+        const float climbTiles = 4;
+        if (unit.Order is not (UnitOrder.Land or UnitOrder.Leave))
+        {
+            return 1;
+        }
+        Vector2 place = new Vector2(World.CellX(unit.OrderCell) + 0.5f, World.CellY(unit.OrderCell) + 0.5f) * TerrainView.TilePixels;
+        // An airplane touches the ground some way before it stops.
+        float rolling = unit.Def.LandingRun * 0.6f;
+        return Mathf.Clamp((position.DistanceTo(place) / TerrainView.TilePixels - rolling) / climbTiles, 0, 1);
+    }
+
     private void DrawUnit(Unit unit, Vector2 position)
     {
         Sprite sprite = _art.Units[unit.Def.Id];
@@ -224,7 +239,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
 
         if (unit.Def.IsAircraft)
         {
-            _batch.Add(sprite.Shadow ?? sprite, 0, position + new Vector2(14, 18), facing, sprite.Shadow is null ? Shadow : Colors.White);
+            _batch.Add(sprite.Shadow ?? sprite, 0, position + ShadowInAir * HeightOf(unit, position), facing, sprite.Shadow is null ? Shadow : Colors.White);
             if (unit.PassengerId != 0 && World.FindUnit(unit.PassengerId) is { } passenger)
             {
                 _batch.AddWithTeam(_art.Units[passenger.Def.Id], 0, position, facing, Colors.White, ColorOf(passenger.Owner));

@@ -5,7 +5,7 @@ using Sandbreaker.Simulation.Scenario;
 
 namespace Sandbreaker.Game.Campaign;
 
-/// <summary>A picture of Ukraine with a marker for every place in the campaign.</summary>
+/// <summary>A picture of Ukraine with a marker for every place in the campaign. Places already won can be fought over again.</summary>
 public partial class CountryMap : CampaignMap
 {
     private const float MarkerRadius = 13;
@@ -16,6 +16,7 @@ public partial class CountryMap : CampaignMap
 
     private readonly Texture2D _picture = MenuUi.Art("campaign_map");
     private readonly Dictionary<string, int> _offers = [];
+    private readonly Dictionary<string, int> _won = [];
     private readonly HashSet<string> _held = [];
     private string _hovered = "";
     private double _time;
@@ -25,7 +26,11 @@ public partial class CountryMap : CampaignMap
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         CampaignData data = CampaignGame.Data;
         _held.Add(data.Home(Progress.Faction).Id);
-        _held.UnionWith(Progress.Won.Select(number => data.MissionDef(Progress.Faction, number).Region));
+        foreach (int number in Progress.Won)
+        {
+            _won[data.MissionDef(Progress.Faction, number).Region] = number;
+        }
+        _held.UnionWith(_won.Keys);
         foreach (int number in Progress.Available(data))
         {
             _offers[data.MissionDef(Progress.Faction, number).Region] = number;
@@ -67,9 +72,10 @@ public partial class CountryMap : CampaignMap
         {
             Vector2 at = PlaceOf(region);
             bool offered = _offers.TryGetValue(region.Id, out int number);
-            bool selected = offered && number == Selected;
-            Color color = _held.Contains(region.Id) ? own.Lightened(0.15f)
-                : offered ? MenuTheme.Accent.Lightened(selected || region.Id == _hovered ? 0.3f : 0)
+            bool selected = Selected > 0 && (offered ? number : _won.GetValueOrDefault(region.Id)) == Selected;
+            float glow = selected || region.Id == _hovered ? 0.3f : 0;
+            Color color = offered ? MenuTheme.Accent.Lightened(glow)
+                : _held.Contains(region.Id) ? own.Lightened(0.15f + glow)
                 : Ahead;
             float radius = offered ? MarkerRadius + 3 : _held.Contains(region.Id) ? MarkerRadius : MarkerRadius - 4;
             if (offered)
@@ -117,11 +123,12 @@ public partial class CountryMap : CampaignMap
     {
         if (input is InputEventMouse mouse)
         {
-            _hovered = _offers.Keys.Where(id => PlaceOf(id).DistanceTo(mouse.Position) < ClickRadius)
+            _hovered = _offers.Keys.Concat(_won.Keys).Where(id => PlaceOf(id).DistanceTo(mouse.Position) < ClickRadius)
                 .MinBy(id => PlaceOf(id).DistanceTo(mouse.Position)) ?? "";
             MouseDefaultCursorShape = _hovered.Length > 0 ? CursorShape.PointingHand : CursorShape.Arrow;
         }
-        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && _offers.TryGetValue(_hovered, out int number))
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } 
+            && (_offers.TryGetValue(_hovered, out int number) || _won.TryGetValue(_hovered, out number)))
         {
             Choose(number);
         }

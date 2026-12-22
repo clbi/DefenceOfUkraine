@@ -32,12 +32,14 @@ dotnet test tests/Sandbreaker.Simulation.Tests --filter "MapFairness|UkraineMap"
 | `startPositions` | Centre tile of each player's 3x3 Fabrication Hub, in slot order |
 | `mawSpawns` | Where each Maw starts. Two on four-player maps, none in Defence of Ukraine |
 | `terrain` | One string per row from the top, one symbol per tile |
+| `roads` | Optional. How the `r` tiles look: `kind` (`highway` or `runway`), `width` and the `points` of the line. Only for drawing |
 
 Coordinates start at 0 in the top left corner.
 
 | Symbol | Terrain |
 |---|---|
 | `.` | Sand |
+| `r` | Road, as fast as rock but not to build on. Only the campaign of Defence of Ukraine uses it |
 | `#` | Rock, the only ground to build on |
 | `~` | Dunes, slow to cross |
 | `^` | Mountain, infantry only |

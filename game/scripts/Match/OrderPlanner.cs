@@ -45,7 +45,7 @@ public sealed class OrderPlanner(IMatchSession session, Sight sight, Selection s
         int cell = World.CellOf(tile.X, tile.Y);
         if (unit is not null && !World.AreAllies(Seat, unit.Owner))
         {
-            return Split(units, member => CanHit(member, unit.Def), CommandType.Attack, unit.Id, tile, "attack", "order_attack", "attack");
+            return Split(units, member => CanHit(member, unit), CommandType.Attack, unit.Id, tile, "attack", "order_attack", "attack");
         }
         if (building is not null && !World.AreAllies(Seat, building.Owner))
         {
@@ -179,8 +179,8 @@ public sealed class OrderPlanner(IMatchSession session, Sight sight, Selection s
         return new OrderPlan(commands, cursor, marker, VoiceOf(doers, voice));
     }
 
-    private static bool CanHit(Unit unit, UnitDef target) =>
-        unit.Def.WeaponDef is { } weapon && (target.IsAircraft ? weapon.TargetsAir : weapon.TargetsGround);
+    private static bool CanHit(Unit unit, Unit target) =>
+        unit.Def.WeaponDef is { } weapon && (target.IsInAir ? weapon.TargetsAir : weapon.TargetsGround);
 
     /// <summary>The line of the most common crew.</summary>
     private static string VoiceOf(List<Unit> units, string order) =>

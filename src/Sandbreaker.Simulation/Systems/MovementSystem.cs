@@ -28,6 +28,9 @@ internal sealed class MovementSystem(Simulation sim)
     // Derived from the units: who holds each tile.
     private int[] _vehicleAt = [];
     private int[] _infantryAt = [];
+
+    /// <summary>How far from its landing place a helicopter starts to brake.</summary>
+    private const int HoverTiles = 5;
     private int _budget;
 
     public Pathfinder Paths => _paths;
@@ -398,6 +401,20 @@ internal sealed class MovementSystem(Simulation sim)
         return Math.Max(1, speed);
     }
 
+    /// <summary>An aircraft brakes on the way to its landing place, and gathers speed on the way from it.</summary>
+    private int LandingSpeed(Unit unit, int speed)
+    {
+        if (unit.Order is not (UnitOrder.Land or UnitOrder.Leave))
+        {
+            return speed;
+        }
+        int x = World.CellX(unit.OrderCell) * WorldMath.TileSize + WorldMath.HalfTile;
+        int y = World.CellY(unit.OrderCell) * WorldMath.TileSize + WorldMath.HalfTile;
+        int brakingDistance = Math.Max(HoverTiles, unit.Def.LandingRun) * WorldMath.TileSize;
+        int away = Math.Min(WorldMath.Distance(unit.X, unit.Y, x, y), brakingDistance);
+        return Math.Max(speed / 5, (int)((long)speed * away / brakingDistance));
+    }
+
     private void Fly(Unit unit)
     {
         if (unit.GoalCell < 0)
@@ -407,7 +424,7 @@ internal sealed class MovementSystem(Simulation sim)
         int x = World.CellX(unit.GoalCell) * WorldMath.TileSize + WorldMath.HalfTile;
         int y = World.CellY(unit.GoalCell) * WorldMath.TileSize + WorldMath.HalfTile;
         int distance = WorldMath.Distance(unit.X, unit.Y, x, y);
-        int speed = SpeedOf(unit);
+        int speed = LandingSpeed(unit, SpeedOf(unit));
         if (distance <= speed)
         {
             (unit.X, unit.Y) = (x, y);

@@ -4403,6 +4403,23 @@
         ]
       },
       "walkFps": 8
+    },
+    "il76": {
+      "kind": "aircraft",
+      "image": "ukraine/units/il76.png",
+      "team": "ukraine/units/il76_team.png",
+      "shadow": "ukraine/units/il76_shadow.png",
+      "frameSize": [
+        280,
+        296
+      ],
+      "anchor": [
+        117.5,
+        161.5
+      ],
+      "scale": 0.8,
+      "directions": 32,
+      "radius": 85
     }
   },
   "buildings": {
@@ -5207,6 +5224,16 @@
     "bridge_ns": {
       "image": "ukraine/terrain/bridge_ns.png",
       "layout": "bridge",
+      "scale": 0.5
+    },
+    "highway": {
+      "image": "ukraine/terrain/highway.png",
+      "layout": "road",
+      "scale": 0.5
+    },
+    "runway": {
+      "image": "ukraine/terrain/runway.png",
+      "layout": "road",
       "scale": 0.5
     }
   },
@@ -6237,6 +6264,10 @@
       "nlaw_team": {
         "image": "ukraine/ui/cameos/nlaw_team.png",
         "team": "ukraine/ui/cameos/nlaw_team_team.png"
+      },
+      "il76": {
+        "image": "ukraine/ui/cameos/il76.png",
+        "team": "ukraine/ui/cameos/il76_team.png"
       }
     },
     "appIcon": "ui/app_icon.png",

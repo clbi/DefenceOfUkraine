@@ -48,4 +48,27 @@ public class CampaignProgressTests
         Assert.Throws<InvalidDataException>(() => Missions.Campaign.Mission("korrath_05@7"));
         Assert.Throws<InvalidDataException>(() => Missions.Campaign.Mission("korrath_05"));
     }
+
+    /// <summary>The first missions about Ukraine were rearranged after the campaign was first played.</summary>
+    [Theory]
+    [InlineData(new int[0], new int[0], 1)]
+    [InlineData(new[] { 1 }, new[] { 1 }, 2)]
+    [InlineData(new[] { 1, 3 }, new[] { 1, 2, 3 }, 4)]
+    [InlineData(new[] { 1, 3, 2, 6, 4 }, new[] { 1, 2, 3, 6, 4 }, 5)]
+    [InlineData(new[] { 1, 3, 2, 6, 4, 5, 8, 7, 9 }, new[] { 1, 2, 3, 6, 4, 5, 8, 7, 9 }, 0)]
+    public void ACampaignFromBeforeTheRearrangementGoesOn(int[] saved, int[] expected, int next)
+    {
+        CampaignData ukraine = Missions.Ukraine.Campaign;
+        string json = new CampaignProgress { Faction = "ukraine", Won = saved, BonusCredits = 750 }.ToJson();
+        CampaignProgress loaded = CampaignProgress.Parse(json, ukraine);
+        Assert.Equal(expected, loaded.Won);
+        Assert.Equal(750, loaded.BonusCredits);
+        Assert.Equal(next, loaded.Available(ukraine).FirstOrDefault());
+        // Every mission already won can be started again.
+        Assert.All(expected, number => Assert.Equal(number, ukraine.Mission(ukraine.Mission("ukraine", number, loaded.StepOf(number)).Key).Number));
+    }
+
+    [Fact]
+    public void AnOrderThatWasNeverPossibleIsRefused() => Assert.Throws<InvalidDataException>(
+        () => CampaignProgress.Parse("""{"faction":"ukraine","won":[1,4]}""", Missions.Ukraine.Campaign));
 }

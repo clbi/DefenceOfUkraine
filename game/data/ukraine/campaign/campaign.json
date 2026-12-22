@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
   "factions": ["ukraine"],
-  "groups": [1, 2, 3, 2, 1],
+  "groups": [1, 1, 1, 3, 2, 1],
+  "formerGroups": [1, 2, 3, 2, 1],
   "homes": {"ukraine": "kyiv"},
   "bases": {
     "player": ["command_post", "generator_station", "grain_elevator"],
@@ -12,10 +13,10 @@
   },
   "technology": {
     "ukraine": [
-      ["command_post", "foundation", "generator_station", "grain_elevator", "grain_silo", "barracks", "ua_rifleman", "nlaw_team", "combine_harvester"],
+      ["command_post", "foundation", "generator_station", "grain_elevator", "grain_silo", "barracks", "ua_rifleman", "nlaw_team", "javelin_team", "combine_harvester"],
       ["motor_pool", "kozak_2m", "btr4", "concrete_barrier"],
       ["radar_station", "mt12_rapira", "combat_engineer"],
-      ["tank_plant", "t64bv", "javelin_team"],
+      ["tank_plant", "t64bv"],
       ["repair_workshop", "skynex", "fpv_drone", "command_vehicle"],
       ["bm21_grad", "mi8"],
       ["design_bureau", "bohdana"],

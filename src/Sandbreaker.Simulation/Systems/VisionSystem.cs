@@ -1,3 +1,5 @@
+using Sandbreaker.Simulation.Data;
+using Sandbreaker.Simulation.Scenario;
 using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Simulation.Systems;
@@ -55,6 +57,17 @@ internal sealed class VisionSystem(Simulation sim)
             {
                 Reveal(vision, building.TileX + building.Def.Width / 2, building.TileY + building.Def.Height / 2,
                     building.Def.SightTiles);
+            }
+        }
+        for (int seat = 0; seat < (sim.Mission?.Def.Seats.Count ?? 0); seat++)
+        {
+            if (world.AreAllies(player.Seat, seat))
+            {
+                foreach (MissionWatch watch in sim.Mission!.Def.Seats[seat].Watch)
+                {
+                    TilePoint place = sim.Mission.Point(watch.At);
+                    Reveal(vision, place.X, place.Y, watch.Radius);
+                }
             }
         }
     }

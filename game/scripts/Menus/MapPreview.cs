@@ -16,6 +16,7 @@ public partial class MapPreview : Control
         [Terrain.RichCrystal] = new Color("b4fff2"),
         [Terrain.Water] = new Color("35586b"),
         [Terrain.Bridge] = new Color("b9b2a4"),
+        [Terrain.Road] = new Color("8d8a83"),
         [Terrain.Forest] = new Color("24381f"),
         [Terrain.Town] = new Color("7d4a3c"),
     };

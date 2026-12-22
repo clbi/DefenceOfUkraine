@@ -26,12 +26,14 @@ VEHICLES = {
     "command_vehicle": (wheeled.command_vehicle_body, None, 0, 2.2),
     "combine_harvester": (wheeled.combine_harvester_body, None, 0, 1.95),
     "mi8": (air.mi8_body, None, 0, 3.0),
+    "il76": (air.il76_body, None, 0, 6.2),
     "bayraktar_tb2": (air.bayraktar_tb2_body, None, 0, 1.95),
     "fpv_drone": (air.fpv_drone_body, None, 0, 1.0),
     "lancet": (air.lancet_body, None, 0, 1.15),
 }
-AIRCRAFT = {"mi8", "bayraktar_tb2", "fpv_drone", "lancet"}
-WIDE = {"mi8": 208, "fpv_drone": 80, "lancet": 96, "kozak_2m": 128, "tigr_m": 128}  # Cells that are not 176 pixels
+AIRCRAFT = {"mi8", "il76", "bayraktar_tb2", "fpv_drone", "lancet"}
+WIDE = {"mi8": 208, "il76": 536, "fpv_drone": 80, "lancet": 96, "kozak_2m": 128, "tigr_m": 128}  # Cells that are not 176 pixels
+DENSITY = {"il76": 0.625}  # At full size its 32 directions would take a third of the texture that holds all art
 # id -> (side, kind), see soldiers.py
 INFANTRY = {
     "ua_rifleman": ("ukraine", "rifleman"),
