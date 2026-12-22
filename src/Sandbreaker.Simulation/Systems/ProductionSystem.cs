@@ -348,6 +348,7 @@ internal sealed class ProductionSystem(Simulation sim)
                     if (World.Terrain[cell] == Terrain.Rock && World.BuildingAt[cell] == 0)
                     {
                         World.Foundation[cell] = 1;
+                        World.Trench[cell] = 0;
                     }
                 }
             }

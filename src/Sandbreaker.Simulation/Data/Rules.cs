@@ -11,6 +11,8 @@ public sealed record Rules
     public required CrystalRules Crystal { get; init; }
     /// <summary>Null in a game without the Maw.</summary>
     public required SandBeastRules? SandBeast { get; init; }
+    /// <summary>Null in a game without trenches.</summary>
+    public required TrenchRules? Trenches { get; init; }
     public required TeamRules Teams { get; init; }
     public required TerrainSpeedRules TerrainSpeedPercent { get; init; }
     public required StartRules Start { get; init; }
@@ -62,6 +64,25 @@ public sealed record CrystalRules
     public required int RichAmountPerTile { get; init; }
     public required int RegrowIntervalTicks { get; init; }
     public required int RegrowAmount { get; init; }
+}
+
+/// <summary>Trenches that engineers dig and any infantry can stand in.</summary>
+public sealed record TrenchRules
+{
+    /// <summary>Time for one engineer to dig one tile. At most 255.</summary>
+    public required int DigTicks { get; init; }
+
+    /// <summary>The longest trench in one order.</summary>
+    public required int MaxTiles { get; init; }
+
+    /// <summary>Share of the damage that reaches infantry in a trench.</summary>
+    public required int DamagePercent { get; init; }
+
+    /// <summary>Weapon range of infantry in a trench.</summary>
+    public required int RangePercent { get; init; }
+
+    /// <summary>Kinds of weapons that strike from above, so that a trench does not help.</summary>
+    public required IReadOnlyList<string> FullDamageFrom { get; init; }
 }
 
 public sealed record TeamRules

@@ -20,6 +20,8 @@ public enum CommandType
     Repair,
     /// <summary>Unfold mobile construction units where they stand.</summary>
     Deploy,
+    /// <summary>Send engineers to dig a trench from the tile at X, Y to the tile with index Amount.</summary>
+    Dig,
 
     // Production. TypeIndex is a unit or building definition index.
     QueueUnit,

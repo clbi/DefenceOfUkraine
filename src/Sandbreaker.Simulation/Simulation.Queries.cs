@@ -34,4 +34,13 @@ public sealed partial class Simulation
 
     public bool CanEnter(UnitDef unit, int tileX, int tileY) => Movement.CanEverEnter(unit, tileX, tileY);
     public bool IsCrystal(int cell) => World.Crystal[cell] > 0;
+
+    public bool IsTrench(int cell) => Trenches.IsTrench(cell);
+    public bool CanDig(int cell) => Trenches.CanDig(cell);
+
+    /// <summary>Infantry standing in a trench.</summary>
+    public bool IsInTrench(Unit unit) => Trenches.Shelters(unit);
+
+    /// <summary>The tiles an order to dig between two tiles covers.</summary>
+    public IReadOnlyList<int> TrenchLine(int from, int to) => Trenches.Line(from, to);
 }

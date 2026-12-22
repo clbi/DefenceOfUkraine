@@ -21,6 +21,16 @@ internal sealed class Orders(int seat, List<GameCommand> output)
     public void Send(CommandType type, Unit unit, TilePoint tile = default, int target = 0) =>
         output.Add(GameCommand.Units(type, seat, [unit.Id], tile.X, tile.Y, target));
 
+    public void Dig(IReadOnlyList<Unit> engineers, TilePoint from, int toCell)
+    {
+        if (engineers.Count > 0)
+        {
+            GameCommand command = GameCommand.Units(CommandType.Dig, seat, engineers.Select(unit => unit.Id), from.X, from.Y);
+            command.Amount = toCell;
+            output.Add(command);
+        }
+    }
+
     public void Produce(CommandType type, Definition item, TilePoint tile = default) =>
         output.Add(GameCommand.Production(type, seat, item.Index, tile.X, tile.Y));
 

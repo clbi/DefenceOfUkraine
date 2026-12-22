@@ -147,10 +147,13 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
     private void Defend()
     {
         TilePoint gather = new SitePlanner(situation).Front();
+        var trench = new Entrenchment(situation);
+        trench.Dig(orders);
         if (situation.Threats.Count == 0)
         {
             List<Unit> away = [.. Idle(_home).Where(unit => Situation.Distance(gather, situation.TileOf(unit)) > GatherTiles)];
             orders.Send(CommandType.AttackMove, away, gather);
+            trench.Man(orders, _home.Except(away));
             return;
         }
 
@@ -169,7 +172,7 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
                     || Situation.Distance(gather, situation.TileOf(unit.OrderCell)) > GatherTiles))], gather);
             return;
         }
-        orders.Send(CommandType.AttackMove, [.. _home.Where(unit => !IsHeadingFor(unit, place))], place);
+        orders.Send(CommandType.AttackMove, [.. _home.Where(unit => !IsHeadingFor(unit, place) && !trench.ShouldStay(unit))], place);
 
         // The base is worth more than an attack that has not got anywhere yet.
         int danger = situation.ValueOf(situation.Threats);

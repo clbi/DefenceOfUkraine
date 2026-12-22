@@ -46,7 +46,7 @@ internal sealed class CommandSystem(Simulation sim)
         }
         return command.Type switch
         {
-            <= CommandType.Deploy => ExecuteUnits(command),
+            <= CommandType.Dig => ExecuteUnits(command),
             <= CommandType.OrderFromSpaceport => ExecuteProduction(command, player),
             <= CommandType.SetPrimary => ExecuteBuilding(command),
             CommandType.FirePalace => sim.Production.FirePalace(player, command.X, command.Y),
@@ -160,6 +160,8 @@ internal sealed class CommandSystem(Simulation sim)
                     }
                 }
                 return deployed;
+            case CommandType.Dig:
+                return Dig(command, units, cell);
             default:
                 return false;
         }
@@ -177,6 +179,24 @@ internal sealed class CommandSystem(Simulation sim)
             unit.Order = UnitOrder.Attack;
             unit.OrderTarget = command.TargetId;
         });
+    }
+
+    private bool Dig(GameCommand command, List<Unit> units, int from)
+    {
+        if (sim.Data.Rules.Trenches is null || (uint)command.Amount >= (uint)World.CellCount || !sim.View(command.Seat).IsExplored(from))
+        {
+            return false;
+        }
+        bool any = false;
+        foreach (Unit unit in units)
+        {
+            if (unit.Def.CanCapture)
+            {
+                Interrupt(unit);
+                any |= sim.Trenches.Order(unit, from, command.Amount);
+            }
+        }
+        return any;
     }
 
     private bool Repair(GameCommand command, List<Unit> units)

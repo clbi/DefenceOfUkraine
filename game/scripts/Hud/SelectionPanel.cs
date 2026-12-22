@@ -131,6 +131,11 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         AddOrder("deploy", "hud.action.deploy", CommandType.Deploy, [.. units.Where(unit => unit.Def.DeployDef is not null)]);
         AddOrder("harvest", "hud.action.return_cargo", CommandType.ReturnCargo, [.. units.Where(unit => unit.Def.IsHarvester)]);
 
+        if (hud.Sim.Data.Rules.Trenches is not null && units.Any(unit => unit.Def.CanCapture))
+        {
+            AddAction(HudStyle.Button(hud, "", () => hud.Match.SetMode(PointerMode.Dig), "dig", Loc.T("hud.action.dig")));
+        }
+
         void AddOrder(string icon, string text, CommandType type, Unit[] group)
         {
             if (group.Length > 0)
@@ -158,6 +163,8 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
             {
                 { ConvertedTicks: > 0 } => Loc.T("hud.selection.converted", HudStyle.Clock(unit.ConvertedTicks + WorldMath.TicksPerSecond - 1)),
                 { Def.IsHarvester: true } => Loc.T("hud.selection.cargo", unit.Cargo * 100 / unit.Def.CargoCapacity),
+                { Order: UnitOrder.Dig } => Loc.T("hud.selection.digging"),
+                _ when hud.Sim.IsInTrench(unit) => Loc.T("hud.selection.in_trench"),
                 _ => "",
             };
         }

@@ -49,6 +49,7 @@ public sealed partial class Simulation
             for (int x = tileX; x < tileX + def.Width; x++)
             {
                 int cell = World.CellOf(x, y);
+                World.Trench[cell] = 0;
                 if (withFoundation)
                 {
                     World.Foundation[cell] = 1;

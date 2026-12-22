@@ -6,7 +6,7 @@ public enum SimEventType
     WeaponFired, ProjectileHit, UnitDestroyed, BuildingDestroyed, UnitCrushed, UnitConverted, SonicBlast, MissileLaunched,
 
     // Economy and base.
-    UnitReady, BuildingReady, BuildingPlaced, BuildingSold, BuildingCaptured, DeliveryArrived, PalaceReady,
+    UnitReady, BuildingReady, BuildingPlaced, BuildingSold, BuildingCaptured, TrenchDug, DeliveryArrived, PalaceReady,
 
     // Free units from allies. TypeIndex is the package of the faction.
     ReinforcementsAnnounced, ReinforcementsArrived,

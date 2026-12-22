@@ -25,6 +25,9 @@ public sealed class World
     /// <summary>1 where a foundation has been laid.</summary>
     public byte[] Foundation = [];
 
+    /// <summary>Ticks of digging per tile. A trench once it reaches <see cref="TrenchRules.DigTicks"/>.</summary>
+    public byte[] Trench = [];
+
     public Player[] Players = [];
     public List<Unit> Units = [];
     public List<Building> Buildings = [];
@@ -119,6 +122,7 @@ public sealed class World
         s.IntArray(Crystal);
         s.IntArray(CrystalMax);
         s.Bytes(ref Foundation);
+        s.Bytes(ref Trench);
         s.IntArray(SpaceportPrices);
         s.Int(ref PausedBy);
         s.Bool(ref Finished);
@@ -141,7 +145,7 @@ public sealed class World
 
     private void Rebuild(GameData data)
     {
-        if (Foundation.Length != CellCount || Players.Any(player => player.Vision.Length != CellCount))
+        if (Foundation.Length != CellCount || Trench.Length != CellCount || Players.Any(player => player.Vision.Length != CellCount))
         {
             throw new InvalidDataException("The saved state does not fit the map.");
         }
