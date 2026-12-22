@@ -1,39 +1,87 @@
 <div align="center">
 
-![Two games side by side: a caped soldier facing the Maw at sunset in Sandbreaker, and Ukrainian soldiers with a tank by a wheat field in Defence of Ukraine](docs/images/two-games.jpg)
+![Ukrainian soldiers and a tank between a field of sunflowers and a field of wheat in Defence of Ukraine, with the side game Sandbreaker in a strip to the right](docs/images/two-games.jpg)
 
-# Sandbreaker + Defence of Ukraine
+# Defence of Ukraine
 
-**Two strategy games in one. Pick your war when you start.**
+**Build your base, dig in, and hold the line.**
 
-Classic base building and real-time battles for Windows, for one to four players.
+Classic base building and real-time battles in the present day, with real weapon systems. For Windows, for one to four players.
 
-[Get the game](#get-the-game) · [Sandbreaker](#sandbreaker) · [Defence of Ukraine](#defence-of-ukraine) · [Ways to play](#ways-to-play) · [Build it yourself](docs/development.md)
+[Get the game](#get-the-game) · [Ways to play](#ways-to-play) · [Support Ukraine for real](#support-ukraine-for-real) · [Side game: Sandbreaker](#side-game-sandbreaker) · [Build it yourself](docs/development.md)
 
 </div>
 
+![Armored vehicles and infantry clash at the edge of a wheat field, below a Ukrainian base](docs/images/ukraine-battle.jpg)
+
+Ukraine against Russia. Harvest grain to pay for your army, and fight with real weapon systems under their real names: Javelin teams, FPV drones, the Bayraktar TB2 and the 2S22 Bohdana against the T-90M, the Lancet and the TOS-1A.
+
+### Why you will want one more match
+
 <table>
 <tr>
-<td width="50%"><a href="#sandbreaker"><img src="docs/images/battle.jpg" alt="Sandbreaker: red and white tanks and infantry attack a blue desert base while its turrets burn"></a></td>
-<td width="50%"><a href="#defence-of-ukraine"><img src="docs/images/ukraine-battle.jpg" alt="Defence of Ukraine: armored vehicles and infantry clash at the edge of a wheat field"></a></td>
+<td width="50%"><img src="docs/images/ukraine-base.jpg" alt="A base with a command post, generators, a radar station, a tank plant and a grain elevator"></td>
+<td width="50%"><img src="docs/images/ukraine-trench.jpg" alt="Infantry firing from a long trench, with more soldiers and a vehicle behind it"></td>
 </tr>
 <tr>
-<td><b><a href="#sandbreaker">Sandbreaker</a>.</b> Three factions fight over a desert planet, and something under the sand eats tanks. With a campaign of 27 missions.</td>
-<td><b><a href="#defence-of-ukraine">Defence of Ukraine</a>.</b> Ukraine against Russia in the present day, with real weapon systems and reinforcements from the EU and NATO.</td>
+<td><b>Build a base that lasts.</b> From the first generator station to the General Staff, which orders long range missile strikes. Keep the power on and guard your combine harvesters.</td>
+<td><b>Dig in.</b> Combat engineers dig trenches, and infantry in a trench takes much less damage.</td>
+</tr>
+<tr>
+<td><img src="docs/images/ukraine-bridge.jpg" alt="Infantry and vehicles fight over a bridge across a river, next to a wheat field"></td>
+<td><img src="docs/images/skirmish.jpg" alt="The skirmish screen with two players for Ukraine and two for Russia, and a map preview of Bakhmut"></td>
+</tr>
+<tr>
+<td><b>Fight over real places.</b> Five maps: Kherson, Bakhmut, Sudzha, Izium and Robotyne.</td>
+<td><b>Bring a friend.</b> Up to two players on each side, people or computer.</td>
 </tr>
 </table>
 
----
+### Choose your side
 
-## Sandbreaker
+| | Style | Special unit | Long range strike |
+|---|---|---|---|
+| **Ukraine** | Well equipped, and now and then the EU and NATO send reinforcements such as Leopard 2A6 tanks and HIMARS | **Bayraktar TB2**: an armed drone that hits vehicles from the air | **FP-5 Flamingo** |
+| **Russia** | Cheaper forces in larger numbers, and heavy tanks | **TOS-1A Solntsepyok**: thermobaric rockets that burn everything nearby | **Iskander-M** |
+
+## Ways to play
+
+- **Campaign.** Nine missions for Ukraine, from the first days of the invasion to the coast of the Sea of Azov. The places are real, but the brigade, the people and the battles are made up.
+- **Skirmish.** Up to three computer opponents on easy, normal or hard. Play for Ukraine or Russia, with or without a computer ally.
+- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over. To help improve the games, the server counts matches played with a room code: the map, the sides, the units, the result and the countries of the players, never names or addresses.
+- **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
+
+The side game Sandbreaker has all of this too.
+
+## Get the game
+
+There is no published release yet. Until there is, every change to the game is built automatically:
+
+1. Sign in to GitHub and open the latest successful [Windows build](https://github.com/clbi/DefenceOfUkraine/actions/workflows/windows-build.yml?query=branch%3Amain+is%3Asuccess).
+2. Download **Sandbreaker-windows** under *Artifacts* and unzip it.
+3. Run `Sandbreaker.exe`. There is nothing to install.
+
+The game is at version 0.1.0 and under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/DefenceOfUkraine/issues).
+
+## Support Ukraine for real
+
+The war is not a game. If you want to help, one way is [Blågula Bilen](https://www.blagulabilen.se/en/donate/), a Swedish organization that collects money mainly to buy vehicles, and delivers them to Ukraine together with donated material.
+
+**[Donate to Blågula Bilen](https://www.blagulabilen.se/en/donate/)** · [På svenska](https://www.blagulabilen.se/donera/)
+
+Your money goes straight to them, and this game takes no part of it. Blågula Bilen has nothing to do with making the game. The same links are in the game, under **Support Ukraine** in the main menu.
+
+## Side game: Sandbreaker
+
+The same program holds a side game, set on a desert planet far from here. Pick it on the start screen or in the main menu.
+
+![Red and white tanks and infantry attack a blue desert base while its turrets burn](docs/images/battle.jpg)
 
 **Three factions. One planet. And something under the sand that eats tanks.**
 
 Ossara has one thing worth taking: **Solite**, the crystal that pays for everything. It grows only in open sand. So does your problem.
 
 Build a base on the rock, send your harvesters out into the dunes, and turn what comes back into an army. Your rivals want the same field, and the **Maw** can feel every engine that crosses the sand.
-
-### Why you will want one more match
 
 <table>
 <tr>
@@ -54,7 +102,7 @@ Build a base on the rock, send your harvesters out into the dunes, and turn what
 </tr>
 </table>
 
-### Choose your side
+### Its three factions
 
 | | Style | Special unit | Palace power |
 |---|---|---|---|
@@ -62,43 +110,11 @@ Build a base on the rock, send your harvesters out into the dunes, and turn what
 | **Sirocco Consortium** | Fast, cheap and sneaky | **Turncoat Gas Truck**: its gas makes enemies change sides for a while | Sends a **Shade**, an invisible saboteur |
 | **Korrath Dominion** | Slow, costly and very hard to stop | **Colossus Tank**: the heaviest tank on the planet | Launches the **Hammerfall** missile |
 
-## Defence of Ukraine
-
-**The same kind of battle, in the present day.**
-
-Harvest grain instead of crystals, and hold the line with real weapon systems under their real names: Javelin teams, FPV drones, the Bayraktar TB2 and the 2S22 Bohdana against the T-90M, the Lancet and the TOS-1A.
-
-![Infantry and vehicles fight over a bridge across a river, next to a wheat field](docs/images/ukraine-bridge.jpg)
-
-- **Pick a side.** Play Ukraine or Russia, with up to two players on each.
-- **Help is on the way.** Now and then the EU and NATO send Ukraine reinforcements, such as Leopard 2A6 tanks and HIMARS.
-- **Real places.** Five maps: Kherson, Bakhmut, Sudzha, Izium and Robotyne.
-
-## Ways to play
-
-Both games share the same skirmish, multiplayer and replays.
-
-![The skirmish screen with four players, their emblems and factions, and a map preview](docs/images/skirmish.jpg)
-
-- **Campaign** (Sandbreaker). Three stories about who really owns Ossara, each with its own advisor.
-- **Skirmish.** Up to three computer opponents on easy, normal or hard. Sandbreaker is free for all or in teams. In Defence of Ukraine it is Ukraine against Russia. Each game has five maps.
-- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over. To help improve the games, the server counts matches played with a room code: the map, the sides, the units, the result and the countries of the players, never names or addresses.
-- **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
-
-## Get the game
-
-There is no published release yet. Until there is, every change to the game is built automatically:
-
-1. Sign in to GitHub and open the latest successful [Windows build](https://github.com/clbi/Sandbreaker/actions/workflows/windows-build.yml?query=branch%3Amain+is%3Asuccess).
-2. Download **Sandbreaker-windows** under *Artifacts* and unzip it.
-3. Run `Sandbreaker.exe`. There is nothing to install.
-
-The game is at version 0.1.0 and under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/Sandbreaker/issues).
-
 ## Build it yourself
 
-Sandbreaker is written in C# with [Godot](https://godotengine.org). To run it from source or change it, start here:
+Defence of Ukraine and Sandbreaker are written in C# with [Godot](https://godotengine.org). To run it from source or change it, start here:
 
 - [Development guide](docs/development.md): tools, commands, project layout and how network play works
 - [Making maps](docs/maps.md): a map is a single file, and the game finds it by itself
-- [Campaign design](docs/campaign/README.md): the story and all 27 missions (spoilers)
+- [Defence of Ukraine campaign design](docs/campaign/ukraine.md): the story and all nine missions (spoilers)
+- [Sandbreaker campaign design](docs/campaign/README.md): the story and all 27 missions (spoilers)

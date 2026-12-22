@@ -378,21 +378,19 @@ def rally_flag():
 # Whole pictures -------------------------------------------------------------
 
 def app_icon():
-    """The Maw's jaws closing around a crystal."""
+    """A tank on a wheat field under a blue sky, for Defence of Ukraine, the main game."""
     s = Sprite(64, 64, True)
-    s.rect(-31, -31, 31, 31, (72, 38, 30), r=12)
-    s.rect(-29.5, -29.5, 29.5, 29.5, (226, 150, 74), r=11)
-    s.ellipse(0, 0, 25, color=(150, 84, 48))
-    s.ellipse(0, 0, 21, color=(48, 18, 26))
-    for k in range(5):
-        a = k * 72 - 54
-        for w, tone in ((25, 0.55), (21, 1.15)):
-            s.poly([polar(0, 0, 28, a - w), polar(0, 0, 29.5, a), polar(0, 0, 28, a + w), polar(0, 0, 13, a)],
-                   darken((150, 78, 58), tone))
-    s.poly([(0, -15), (8, -4), (4.5, 13), (-4.5, 13), (-8, -4)], P.CRYSTAL)
-    s.poly([(0, -15), (-8, -4), (-1.5, -2)], (255, 240, 255))
-    s.poly([(-8, -4), (-1.5, -2), (-4.5, 13)], P.CRYSTAL_LIGHT)
-    s.poly([(8, -4), (-1.5, -2), (4.5, 13)], P.CRYSTAL_DARK)
+    s.rect(-31, -31, 31, 31, (24, 32, 48), r=12)
+    s.rect(-29, -29, 29, 29, (38, 98, 190), r=10)
+    s.rect(-29, 4, 29, 29, (246, 200, 52), r=10)
+    s.rect(-29, 4, 29, 14, (246, 200, 52))
+    tank = (30, 40, 34)
+    s.poly([(4, -9), (27, -13), (27, -9.5), (4, -4)], tank)
+    s.poly([(-13, -1), (-10, -12), (5, -12), (11, -1)], tank)
+    s.poly([(-24, 6), (-20, -1), (19, -1), (25, 6)], tank)
+    s.rect(-25, 5, 25, 17, tank, r=6)
+    for x in (-18, -9, 0, 9, 18):
+        s.ellipse(x, 11, 3.2, color=(122, 134, 112))
     return s
 
 

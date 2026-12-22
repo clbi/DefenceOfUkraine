@@ -13,7 +13,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
-In Claude Code cloud sessions, `gh issue` and `gh pr` are refused because they use GraphQL. Use the REST equivalent there, e.g. `gh api repos/clbi/Sandbreaker/issues`.
+In Claude Code cloud sessions, `gh issue` and `gh pr` are refused because they use GraphQL. Use the REST equivalent there, e.g. `gh api repos/clbi/DefenceOfUkraine/issues`.
 
 ## Pull requests as a triage surface
 

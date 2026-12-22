@@ -1,4 +1,4 @@
-# Developing Sandbreaker
+# Developing Defence of Ukraine and Sandbreaker
 
 How to build, run and change the game. For what the game is, see the [README](../README.md).
 
@@ -40,7 +40,7 @@ godot --headless --path game --export-release Windows ../build/windows/Sandbreak
 
 ## Two games in one program
 
-Sandbreaker and Defence of Ukraine share all code. `GameEdition.cs` lists them. The second one keeps its own files in a folder named `ukraine`:
+Defence of Ukraine is the main game, and Sandbreaker is a side game. They share all code, and `GameEdition.cs` lists them. Sandbreaker was made first, so its files lie at the top of each folder, and the solution, the projects and the folder for settings and saves carry its name. Defence of Ukraine keeps its own files in a folder named `ukraine`:
 
 | Folder | Contents |
 |---|---|
@@ -59,7 +59,9 @@ Balance data decides the differences in the rules:
 - `trenches` in `rules.json` lets engineers dig trenches that shelter infantry. `fullDamageFrom` lists the kinds of weapons they do not help against. `null` in a game without trenches.
 - `reinforcements` on a faction sends every player of it free units at intervals. `null` sends none.
 
-Add `--game ukraine` to the skirmish and headless commands above to play the second game.
+The skirmish command above plays Defence of Ukraine unless you add `--game sandbreaker`. The headless command plays Sandbreaker unless you add `--game ukraine`.
+
+`application/config/name` in `project.godot` has to stay "Sandbreaker". Godot names the folder for settings, replays and campaign progress after it, so players would lose theirs if it changed. The window title follows the chosen game instead.
 
 ## How network play works
 
