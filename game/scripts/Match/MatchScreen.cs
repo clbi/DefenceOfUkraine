@@ -103,6 +103,8 @@ public partial class MatchScreen : Node2D, IMatchControl
 
         Session.Stepped += AfterStep;
         Session.BeaconReceived += ShowBeacon;
+        // Spectators hear the voices of the first player.
+        GameAudio.Instance.VoiceFaction = World.Players[Math.Max(Session.LocalSeat, 0)].Faction.Id;
         _ambience.Start();
     }
 
