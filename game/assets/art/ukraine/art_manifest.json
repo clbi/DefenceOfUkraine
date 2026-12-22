@@ -4894,12 +4894,12 @@
         "image": "ukraine/buildings/mt12_rapira_turret.png",
         "team": "ukraine/buildings/mt12_rapira_turret_team.png",
         "frameSize": [
-          101,
-          103
+          128,
+          130
         ],
         "anchor": [
-          50.0,
-          61.0
+          64.0,
+          78.0
         ],
         "scale": 0.5,
         "directions": 32,

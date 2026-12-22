@@ -94,8 +94,25 @@ GROUND = {"sand": grass, "dunes": mud, "rock": yard, "mountain": litter, "cliff"
 
 
 def slabs():
-    """The foundation plates of ../terrain.py with mud in place of sand."""
-    import terrain
-    plates = terrain.slabs()
-    plates[..., :3] *= (0.86, 0.92, 0.97)
-    return plates
+    """Four tiles of precast road plates, 64 px each, with mud in the joints and one broken corner."""
+    out = np.zeros((64, 256, 4), np.float32)
+    grain, stain, rag = noise(0.8, 71), noise(9, 72), noise(2.2, 73)
+    crack = np.abs(noise(26, 74))
+    y, x = np.mgrid[0:64, 0:64] - 31.5
+    for v in range(4):
+        part = (slice(v * 200, v * 200 + 64), slice(v * 130, v * 130 + 64))
+        joint = np.abs(x) if v % 2 else np.abs(y)  # Two plates side by side, or one above the other
+        rim = np.minimum(31.5 - np.maximum(np.abs(x), np.abs(y)), joint)
+        light = 1 + 0.045 * grain[part] + 0.075 * stain[part] - 0.20 * (1 - smooth(0.0, 0.035, crack[part])) * (v in (1, 2))
+        light *= 0.72 + 0.28 * smooth(0.3, 2.2, rim)
+        light += 0.07 * (smooth(1.6, 2.6, rim) - smooth(3.0, 4.2, rim))
+        across, along = (y, x) if v % 2 else (x, y)
+        for a in (-20, 20):  # Lifting eyes
+            for b in (-16, 16):
+                light -= 0.30 * (1 - smooth(1.2, 2.2, np.hypot(across - a, along - b)))
+        broken = smooth(0, 5, np.hypot(x - 32, y + 32) - 13 - 2.5 * rag[part]) if v == 3 else 1
+        mud = np.clip((1 - smooth(-0.5, 3.0, rim + rag[part] * 1.1)) * 0.75 + 0.20 * smooth(0.6, 1.8, stain[part]) + (1 - broken), 0, 1)[..., None]
+        rgb = np.array([122, 119, 111], np.float32) * light[..., None]
+        out[:, v * 64:v * 64 + 64, :3] = rgb * (1 - mud) + np.array([72, 63, 50], np.float32) * (1 + 0.10 * grain[part][..., None]) * mud
+        out[:, v * 64:v * 64 + 64, 3] = 255 * (0.35 + 0.65 * smooth(0, 2.0, rim + rag[part] * 0.8 + 0.4 + (joint < 3) * 3)) * (0.3 + 0.7 * broken)
+    return np.clip(out, 0, 255)

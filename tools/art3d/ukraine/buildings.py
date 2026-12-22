@@ -577,7 +577,7 @@ def mt12_rapira_body():
 
 
 def mt12_rapira_turret():
-    with metres(6.4):  # The 100 mm gun with its low shield, split trails and long barrel
+    with metres(5.0, (0, 0, 0.02)):  # The 100 mm gun with its low shield, split trails and long barrel
         m = "ru_green"
         for s in (-1, 1):
             truck = (0.05, s * 0.85)
