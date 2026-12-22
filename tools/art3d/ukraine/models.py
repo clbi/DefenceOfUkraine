@@ -1,6 +1,7 @@
 """What is rendered for Defence of Ukraine. The ids match game/data."""
 import air
 import armor
+import buildings as b
 import wheeled
 
 # id -> (body, turret or None, pivot x in tiles, width of the build-menu picture in tiles)
@@ -38,4 +39,38 @@ INFANTRY = {
     "javelin_team": ("ukraine", "missile"),
     "kornet_team": ("russia", "missile"),
     "combat_engineer": ("ukraine", "engineer"),
+}
+# id -> (body, turret or None, footprint in tiles)
+BUILDINGS = {
+    "command_post": (b.command_post, None, (3, 3)),
+    "generator_station": (b.generator_station, None, (2, 2)),
+    "grain_elevator": (b.grain_elevator, None, (3, 2)),
+    "grain_silo": (b.grain_silo, None, (2, 2)),
+    "barracks": (b.barracks, None, (2, 2)),
+    "motor_pool": (b.motor_pool, None, (2, 2)),
+    "tank_plant": (b.tank_plant, None, (3, 2)),
+    "radar_station": (b.radar_station, None, (2, 2)),
+    "repair_workshop": (b.repair_workshop, None, (3, 3)),
+    "mt12_rapira": (b.mt12_rapira_body, b.mt12_rapira_turret, (1, 1)),
+    "skynex": (b.skynex_body, b.skynex_turret, (1, 1)),
+    "pantsir_s1": (b.pantsir_s1_body, b.pantsir_s1_turret, (1, 1)),
+    "design_bureau": (b.design_bureau, None, (2, 2)),
+    "rail_terminal": (b.rail_terminal, None, (3, 3)),
+    "general_staff": (b.general_staff, None, (3, 3)),
+}
+EMPLACEMENTS = {"mt12_rapira", "skynex", "pantsir_s1"}  # Dug into the ground, without a concrete pad
+RADAR_TOWER = 0.36  # Tiles north of the middle of the radar station
+MISSILES = {"ukraine": "flamingo", "russia": "iskander"}  # Strike of the General Staff, see air.py
+
+
+def _looks(projectile, muzzle, impact, *weapons):
+    return {w: {"projectile": projectile, "muzzle": muzzle, "impact": impact} for w in weapons}
+
+
+# Weapons that look different from what they stand for in Sandbreaker
+WEAPON_LOOKS = {
+    **_looks("rocket", "smoke", "explosion_medium", "gmlrs", "thermobaric_rockets"),
+    **_looks(None, None, "explosion_medium", "fpv_warhead", "lancet_warhead"),
+    **_looks("flamingo", None, "explosion_large", "flamingo_warhead"),
+    **_looks("iskander", None, "explosion_large", "iskander_warhead"),
 }

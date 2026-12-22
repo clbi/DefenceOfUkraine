@@ -185,8 +185,8 @@ def tape(kind):
     """Blue tape on the arms and a small flag on the pack."""
     blue = kit.material("tape", "#2358a8", metallic=0.0, rough=0.8, wear=0.0, dirt=0.4, rust=0.0, dust=0.0)
     yellow = kit.material("tape_yellow", "#d9b126", metallic=0.0, rough=0.8, wear=0.0, dirt=0.4, rust=0.0, dust=0.0)
-    kit.tube((-0.015, -0.225, 1.38), (-0.035, -0.265, 1.26), 0.077, blue, 0.074, 18)
-    kit.tube((0.025, 0.225, 1.38), (0.075, 0.262, 1.26), 0.077, blue, 0.074, 18)
+    kit.tube((-0.017, -0.234, 1.342), (-0.037, -0.268, 1.238), 0.094, blue, 0.088, 24)
+    kit.tube((0.058, 0.227, 1.342), (0.126, 0.253, 1.238), 0.094, blue, 0.088, 24)
     if kind == "rifleman":
         kit.box(-0.432, 0, 1.385, 0.012, 0.13, 0.042, blue, 0)
         kit.box(-0.432, 0, 1.343, 0.012, 0.13, 0.042, yellow, 0)

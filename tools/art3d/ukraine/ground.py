@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 from terrain import N, color, light, noise, smooth, stones  # noqa: E402
 
 GRASS, DRY, EARTH, MUD, GRAVEL = (86, 86, 52), (126, 111, 70), (74, 60, 43), (62, 49, 36), (112, 106, 95)
@@ -91,3 +91,11 @@ def water():
 
 # File name -> picture. The first six replace the desert's, the others belong to new terrain kinds.
 GROUND = {"sand": grass, "dunes": mud, "rock": yard, "mountain": litter, "cliff": bank, "town": debris, "water": water}
+
+
+def slabs():
+    """The foundation plates of ../terrain.py with mud in place of sand."""
+    import terrain
+    plates = terrain.slabs()
+    plates[..., :3] *= (0.86, 0.92, 0.97)
+    return plates

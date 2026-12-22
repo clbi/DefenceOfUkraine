@@ -18,6 +18,7 @@ import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("sheet_tools", HERE.parent / "build.py")
 tools = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tools)
+FRAMES = ["idle", "walk_1", "walk_2", "walk_3", "walk_4", "fire", "dead"]
 TURNS = [i * 360 / tools.UNIT_DIRECTIONS for i in range(tools.UNIT_DIRECTIONS)]
 
 
@@ -37,6 +38,9 @@ def with_turret(body, turret, pivot=0.0, turn=0.0):
 
 def sheets():
     """name -> list of (build function, width, height, heading, options), one per cell."""
+    import air
+    import buildings
+    import kit
     import models as m
     import nature
     import soldiers
@@ -50,10 +54,40 @@ def sheets():
             out[f"ukraine/units/{name}_turret"] = [(top, size, size, a, {"shadow": False}) for top in [merged(turret)] for a in TURNS]
         out[f"ukraine/ui/cameos/{name}"] = [(with_turret(body, turret, pivot), *tools.CAMEO, 40, {"portrait": (span, span * 0.10)})]
     for name, (side, kind) in m.INFANTRY.items():
-        poses = [merged(lambda s=side, k=kind, f=f: soldiers.sprite(s, k, f)) for f in soldiers.FRAMES]
+        poses = [merged(lambda s=side, k=kind, f=f: soldiers.sprite(s, k, f)) for f in FRAMES]
         out[f"ukraine/units/{name}"] = [(pose, 96, 112, i * 360 / tools.SOLDIER_DIRECTIONS, {})
                                         for pose in poses for i in range(tools.SOLDIER_DIRECTIONS)]
         out[f"ukraine/ui/cameos/{name}"] = [(lambda s=side, k=kind: soldiers.sprite(s, k, "idle"), *tools.CAMEO, 55, {"portrait": (1.05, 0.36)})]
+    for name, (body, turret, (w, h)) in m.BUILDINGS.items():
+        def ground(b=body, n=name, size=(w, h)):
+            merged(b)()
+            if n not in m.EMPLACEMENTS:
+                buildings.pad(*size)
+
+        def close_up(g=ground, t=turret, n=name):
+            g()
+            if t:
+                with kit.group((0, 0, 0), (0, 0, -35)):
+                    merged(t)()
+            if n == "radar_station":
+                with kit.group((0, m.RADAR_TOWER, 0), (0, 0, -50)):
+                    merged(buildings.radar_antenna)()
+        out[f"ukraine/buildings/{name}"] = [(ground, w * 64 + 128, h * 64 + 160, 0, {})]
+        if turret:
+            out[f"ukraine/buildings/{name}_turret"] = [(top, 144, 176, a, {"shadow": False}) for top in [merged(turret)] for a in TURNS]
+        out[f"ukraine/ui/cameos/{name}"] = [(close_up, *tools.CAMEO, 0, {"portrait": (w * 1.36 + 0.35, 0.12 + 0.17 * h)})]
+    out["ukraine/buildings/radar_antenna"] = [(top, 144, 240, a, {"shadow": False}) for top in [merged(buildings.radar_antenna)] for a in TURNS]
+    out["ukraine/buildings/concrete_barrier"] = [(merged_plain(lambda k=k: buildings.concrete_barrier(k)), 128, 128, 0, {}) for k in range(16)]
+
+    def barriers():
+        for x in (-1, 0, 1):
+            with kit.group((x, 0, 0)):
+                buildings.concrete_barrier(10)
+    out["ukraine/ui/cameos/concrete_barrier"] = [(barriers, *tools.CAMEO, 25, {"portrait": (2.2, 0.15)})]
+    out["ukraine/ui/cameos/foundation"] = [(buildings.foundation_stack, *tools.CAMEO, 25, {"portrait": (1.7, 0.1)})]
+    for side, name in m.MISSILES.items():
+        out[f"ukraine/effects/{name}"] = [(merged_plain(getattr(air, name)), 144, 112, 0, {"shadow": False})]
+        out[f"ukraine/ui/cameos/palace_{side}"] = [(getattr(air, name), *tools.CAMEO, -25, {"portrait": (1.75, 0.2)})]
     for name, crop in CROPS.items():
         out[f"ukraine/terrain/{name}"] = [(lambda v=v, l=l, c=crop: getattr(nature, c)(v + 1, l), 96, 128, 0, {"lift": 16})
                                           for l in (1, 2, 3) for v in range(tools.CRYSTAL_VARIANTS)]
@@ -97,6 +131,62 @@ def main():
                    for i in range(workers)]
         if any([p.wait() for p in running]):
             sys.exit("A render worker failed.")
+        write_manifest({n.split("/")[-1] for n in names} if args else set())
+    else:
+        write_manifest(set())
+
+
+def write_manifest(names):
+    """Describe every rendered sheet. names: only these, or everything when empty."""
+    import models as m
+
+    path = tools.ART / "ukraine/art_manifest.json"
+    manifest = json.loads(path.read_text())
+
+    def wanted(folder, name):
+        return (not names or name in names) and (tools.CACHE / f"ukraine+{folder}+{name}").is_dir()
+
+    def turning(folder, name):
+        return {**tools.assemble(f"ukraine/{folder}/{name}", len(TURNS)), "directions": len(TURNS)}
+
+    units, buildings = manifest["units"], manifest["buildings"]
+    for name, (_, turret, pivot, _) in m.VEHICLES.items():
+        if wanted("units", name):
+            side = tools.load(f"ukraine/units/{name}")[0][0].getchannel("A").getbbox()
+            units[name] = {**{k: v for k, v in units.get(name, {}).items() if k == "turret"},
+                           "kind": "aircraft" if name in m.AIRCRAFT else "vehicle", **turning("units", name),
+                           "radius": round((side[2] - side[0]) * tools.SCALE / 2)}
+        if turret and wanted("units", f"{name}_turret"):
+            units[name]["turret"] = {**turning("units", f"{name}_turret"),
+                                     "pivots": [[round(pivot * 32 * f(math.radians(a)), 2) for f in (math.cos, math.sin)] for a in TURNS]}
+    for name in m.INFANTRY:
+        if wanted("units", name):
+            units[name] = {"kind": "infantry", **tools.assemble(f"ukraine/units/{name}", tools.SOLDIER_DIRECTIONS),
+                           "directions": tools.SOLDIER_DIRECTIONS, "radius": 8, "frames": FRAMES,
+                           "animations": {"idle": [0], "walk": [1, 2, 3, 4], "fire": [5], "dead": [6]}, "walkFps": 8}
+    for name, (_, turret, footprint) in m.BUILDINGS.items():
+        if wanted("buildings", name):
+            tops = {k: v for k, v in buildings.get(name, {}).items() if k in ("turret", "spinner")}
+            buildings[name] = {**tools.assemble(f"ukraine/buildings/{name}", 1), "footprint": list(footprint), **tops}
+        if turret and wanted("buildings", f"{name}_turret"):
+            buildings[name]["turret"] = {**turning("buildings", f"{name}_turret"), "pivot": [0, 0]}
+    if wanted("buildings", "radar_antenna"):
+        buildings["radar_station"]["spinner"] = {**turning("buildings", "radar_antenna"), "pivot": [0, -m.RADAR_TOWER * 32],
+                                                 "degreesPerSecond": 45}
+    if wanted("buildings", "concrete_barrier"):
+        buildings["concrete_barrier"] = {**tools.assemble("ukraine/buildings/concrete_barrier", 4), "footprint": [1, 1],
+                                         "layout": "neighbors_4x4"}
+    for name in m.MISSILES.values():
+        if wanted("effects", name):
+            manifest["effects"][name] = {**tools.assemble(f"ukraine/effects/{name}", 1, ("image",)), "frameCount": 1, "fps": 0, "loop": False}
+    manifest["weaponEffects"].update(m.WEAPON_LOOKS)
+    for key in (n for n in sheets() if n.startswith("ukraine/ui/cameos/")):
+        name = key.split("/")[-1]
+        if wanted("ui+cameos", name):
+            color, team = tools.load(key)[0]
+            manifest["ui"]["cameos"][name] = {"image": tools.save(tools.brighten(color), f"{key}.png"), "team": tools.save(team, f"{key}_team.png")}
+    write_terrain(manifest, names)
+    path.write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 def write_terrain(manifest, names):
@@ -107,6 +197,9 @@ def write_terrain(manifest, names):
         if not names or name in names:
             picture = terrain.picture(paint())
             manifest["terrain"][name] = {"image": tools.save(picture, f"ukraine/terrain/{name}.png"), "layout": "ground"}
+    if not names or "foundation_slab" in names:
+        manifest["terrain"]["foundation_slab"] = {"image": tools.save(terrain.picture(ground.slabs()), "ukraine/terrain/foundation_slab.png"),
+                                                  "layout": "variants_4x1", "scale": tools.SCALE}
     for name in CROPS:
         path = f"ukraine/terrain/{name}"
         if tools.load(path):
