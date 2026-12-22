@@ -74,7 +74,7 @@ public sealed class ClientLobby : Lobby
 
     private void OnConnected(int peer) => Send(HelloMessage.For(Context, _playerName, Ticket, HelloMessage.NoMatch));
 
-    private void OnDisconnected(int peer) => Fail(_joined ? NetError.ConnectionLost : NetError.ConnectionFailed);
+    private void OnDisconnected(int peer) => Fail(_joined ? NetError.ConnectionLost : _transport.Failure);
 
     private void OnPacket(int peer, byte[] packet)
     {

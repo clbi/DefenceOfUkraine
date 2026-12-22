@@ -6,7 +6,8 @@ How to build, run and change the game. For what the game is, see the [README](..
 
 1. [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0)
 2. [Godot 4.8, .NET edition](https://godotengine.org/download/windows/)
-3. For exports: in Godot, Editor > Manage Export Templates > Download and Install
+3. [Go 1.27](https://go.dev/dl/), only for the relay server and its tests
+4. For exports: in Godot, Editor > Manage Export Templates > Download and Install
 
 ## Run, test and export
 
@@ -33,6 +34,7 @@ godot --headless --path game --export-release Windows ../build/windows/Sandbreak
 | `game/data/maps` | One JSON file per map. New files show up in the game by themselves. See [maps.md](maps.md). |
 | `game/data/campaign` | Missions. |
 | `game/locale/en.json` | Every text the player sees. |
+| `server/` | The relay for room codes, in Go. See its [README](../server/README.md). |
 | `tests/` | xUnit tests. |
 | `tools/Sandbreaker.Headless` | Plays computer opponents without graphics. Add `--verify` to compare two runs. |
 
@@ -69,7 +71,10 @@ Add `--game ukraine` to the skirmish and headless commands above to play the sec
 - If two computers disagree, the match stops and each saves a log in `logs/`. Compare two logs with
   any diff tool: the first differing line under "State after the step" is the field that went wrong.
 - Ports: UDP 47624 for the match and 47625 for finding games on the local network. The host has to
-  let both through the firewall. For play over the internet, forward 47624 in the router.
+  let both through the firewall.
+- Over the internet, the host gets a room code from the relay server and everyone connects outwards to
+  it (`RelayHost`, `RelayGuest`). `CombinedHost` lets players from both ways into the same lobby.
+  Joining by address also works over the internet if the host forwards 47624.
 
 ## Rules for the simulation
 

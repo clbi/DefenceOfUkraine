@@ -7,7 +7,7 @@ using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Game.Menus;
 
-/// <summary>Host a match, or join one from the list of the local network or by address.</summary>
+/// <summary>Host a match, or join one from the list of the local network, with a room code or by address.</summary>
 public partial class MultiplayerScreen : MenuScreen
 {
     private readonly LanBrowser _browser = new(App.App.Instance.Context);
@@ -44,7 +44,7 @@ public partial class MultiplayerScreen : MenuScreen
         host.Add(MenuUi.Button(Loc.T("menu.multiplayer.host_button"), Host, primary: true));
 
         VBoxContainer join = right.PanelBox(Loc.T("menu.multiplayer.join"));
-        join.Add(MenuUi.Paragraph(Loc.T("menu.multiplayer.join_help", ENetTransport.DefaultPort)));
+        join.Add(MenuUi.Paragraph(Loc.T("menu.multiplayer.join_help")));
         HBoxContainer row = join.Add(new HBoxContainer());
         _address = row.Add(new LineEdit
         {
@@ -114,17 +114,26 @@ public partial class MultiplayerScreen : MenuScreen
         }
         App.App app = App.App.Instance;
         MapData map = app.Content.Maps.FirstOrDefault(map => map.MaxPlayers == MatchSettings.SeatCount) ?? app.Content.Maps[0];
+        var relay = new RelayHost(Settings.Current.RelayAddress());
         app.Show(new LobbyScreen
         {
+            Relay = relay,
             Lobby = new HostLobby(
-                app.Context, transport, Settings.Current.PlayerName, map.Id, new LanAnnouncer(ENetTransport.DefaultPort)),
+                app.Context, new CombinedHost(transport, relay), Settings.Current.PlayerName, map.Id,
+                new LanAnnouncer(ENetTransport.DefaultPort)),
         });
     }
 
-    /// <summary>Accepts an IP address or a computer name, with or without a port after a colon.</summary>
+    /// <summary>Accepts a room code, or an IP address or computer name with or without a port after a colon.</summary>
     private void JoinAddress()
     {
         string text = _address.Text.Trim();
+        if (RoomCode.TryParse(text, out string code))
+        {
+            Uri server = Settings.Current.RelayAddress();
+            Join(code, () => new RelayGuest(server, code));
+            return;
+        }
         string address = text;
         int port = ENetTransport.DefaultPort;
         int colon = text.LastIndexOf(':');
@@ -144,18 +153,27 @@ public partial class MultiplayerScreen : MenuScreen
         Join(address, port);
     }
 
-    private static void Join(string address, int port)
+    private static void Join(string address, int port) => Join(
+        port == ENetTransport.DefaultPort ? address : $"{address}:{port}", () => ENetTransport.Join(address, port));
+
+    /// <param name="target">What the player can type to come back here.</param>
+    /// <param name="otherGame">True on the second attempt, with the other game in the program.</param>
+    private static void Join(string target, Func<ITransport> connect, bool otherGame = false)
     {
         Settings settings = Settings.Current;
-        string target = port == ENetTransport.DefaultPort ? address : $"{address}:{port}";
         ulong ticket = target == settings.LastAddress ? settings.LastTicket : 0;
         settings.LastAddress = target;
         settings.LastTicket = ticket;
         settings.Save();
         App.App.Instance.Show(new LobbyScreen
         {
-            Lobby = new ClientLobby(
-                App.App.Instance.Context, () => ENetTransport.Join(address, port), settings.PlayerName, ticket),
+            Lobby = new ClientLobby(App.App.Instance.Context, connect, settings.PlayerName, ticket),
+            // The code or address does not tell which game the host plays, so try the other one too.
+            JoinOtherGame = otherGame ? null : () =>
+            {
+                App.App.Instance.ChooseGame(GameEdition.All.First(edition => edition != App.App.Instance.Edition));
+                Join(target, connect, otherGame: true);
+            },
         });
     }
 }

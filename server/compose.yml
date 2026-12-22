@@ -1,0 +1,31 @@
+# The relay that lets players meet with a room code. See README.md.
+#
+#   docker compose up -d                  behind a reverse proxy you already have
+#   docker compose --profile https up -d  with its own web server and certificate
+services:
+  relay:
+    image: ghcr.io/clbi/sandbreaker-relay:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 200
+    logging:
+      options: { max-size: 1m, max-file: "3" }
+
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from dou.tootit.se --to relay:8080
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+
+volumes:
+  caddy:

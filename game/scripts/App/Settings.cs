@@ -10,6 +10,7 @@ public enum DisplayMode { Windowed, Fullscreen }
 public sealed class Settings
 {
     public const int MaxNameLength = 20;
+    private const string DefaultRelayServer = "wss://dou.tootit.se";
     private const string Path = "user://settings.json";
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
@@ -22,7 +23,12 @@ public sealed class Settings
     public static event Action? Changed;
 
     public string PlayerName { get; set; } = "";
+
+    /// <summary>What the player typed or picked last to join a game: a room code or an address.</summary>
     public string LastAddress { get; set; } = "";
+
+    /// <summary>Another relay server than the usual one, such as ws://localhost:8080, or empty.</summary>
+    public string RelayServer { get; set; } = "";
 
     /// <summary>Lets the player back into the last network match after a crash.</summary>
     public ulong LastTicket { get; set; }
@@ -37,6 +43,12 @@ public sealed class Settings
 
     /// <summary>Speed of the map scrolling in percent.</summary>
     public int ScrollSpeedPercent { get; set; } = 100;
+
+    /// <summary>The server that lets friends play from home with a room code. See server/README.md.</summary>
+    public Uri RelayAddress() =>
+        Uri.TryCreate(RelayServer, UriKind.Absolute, out Uri? other) && other.Scheme is "ws" or "wss"
+            ? other
+            : new Uri(DefaultRelayServer);
 
     public float VolumeOf(string bus) => Volumes.GetValueOrDefault(bus, 1f);
 
@@ -101,6 +113,7 @@ public sealed class Settings
     {
         PlayerName = CleanName(PlayerName);
         LastAddress = LastAddress?.Trim() ?? "";
+        RelayServer = RelayServer?.Trim() ?? "";
         if (!Enum.IsDefined(DisplayMode))
         {
             DisplayMode = DisplayMode.Windowed;
