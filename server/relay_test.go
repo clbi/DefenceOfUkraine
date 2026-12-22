@@ -304,6 +304,27 @@ func TestClientAddress(t *testing.T) {
 	}
 }
 
+func TestPlayersBehindCloudflareAreToldApart(t *testing.T) {
+	trusted, _ := parsePrefixes(defaultTrustedProxies)
+	for _, test := range []struct{ remote, forwarded, header, want string }{
+		{"192.168.1.5:1", "162.158.1.1", "5.5.5.5", "5.5.5.5"},          // Cloudflare, then a proxy at home
+		{"192.168.1.5:1", "9.9.9.9, 162.158.1.1", "5.5.5.5", "5.5.5.5"}, // the proxy kept what it was told
+		{"192.168.1.5:1", "2400:cb00::1", "2001:db8:1:2:3::4", "2001:db8:1:2::/64"},
+		{"192.168.1.5:1", "192.168.1.6", "5.5.5.5", "5.5.5.5"}, // a tunnel
+		{"192.168.1.5:1", "7.7.7.7", "5.5.5.5", "7.7.7.7"},     // a player who made the header up
+		{"7.7.7.7:1", "", "5.5.5.5", "7.7.7.7"},
+		{"192.168.1.5:1", "162.158.1.1", "", "162.158.1.1"},
+	} {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.RemoteAddr = test.remote
+		r.Header.Set("X-Forwarded-For", test.forwarded)
+		r.Header.Set("CF-Connecting-IP", test.header)
+		if got := clientIP(r, trusted); got != test.want {
+			t.Errorf("%+v: got %s", test, got)
+		}
+	}
+}
+
 func TestCodesAreRandomAndReadable(t *testing.T) {
 	seen := map[string]bool{}
 	for range 1000 {
