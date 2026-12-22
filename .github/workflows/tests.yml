@@ -14,6 +14,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      # The tests of the game's network code start the relay server.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Relay server
+        working-directory: server
+        run: go vet ./... && go test -race ./...
       - run: dotnet test Sandbreaker.sln -c Release
       - name: Four computer opponents, two runs compared step by step
         run: dotnet run -c Release --project tools/Sandbreaker.Headless -- --map shattered-basin --minutes 20 --verify

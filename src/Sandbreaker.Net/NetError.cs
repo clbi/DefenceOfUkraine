@@ -23,4 +23,10 @@ public enum NetError
     ProtocolError,
     /// <summary>The host plays the other game in the program.</summary>
     OtherGame,
+    /// <summary>No match has the room code.</summary>
+    RoomNotFound,
+    /// <summary>The host has lost the connection to the relay server, but may come back.</summary>
+    HostAway,
+    /// <summary>The relay server does not answer, or refuses for now.</summary>
+    RelayUnavailable,
 }

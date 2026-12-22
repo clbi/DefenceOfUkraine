@@ -1,8 +1,8 @@
 namespace Sandbreaker.Net;
 
 /// <summary>
-/// Moves packets between the host and the clients. ENet is the first implementation; a relay or
-/// Steam can be added later without touching anything above this interface.
+/// Moves packets between the host and the clients. ENet connects directly and
+/// the relay classes through a server; nothing above this interface knows the difference.
 /// The host has peer id 1. Clients can only talk to the host. A client that cannot connect gets
 /// PeerDisconnected for the host. Disposing sends what is waiting and closes every connection.
 /// </summary>
@@ -15,6 +15,9 @@ public interface ITransport : IDisposable
     event Action<int>? PeerConnected;
     event Action<int>? PeerDisconnected;
     event Action<int, byte[]>? PacketReceived;
+
+    /// <summary>Why a client that was refused or cut off lost its host.</summary>
+    NetError Failure => NetError.ConnectionFailed;
 
     /// <summary>Sends a reliable packet. Packets to one peer arrive in order.</summary>
     void Send(int peer, byte[] packet);

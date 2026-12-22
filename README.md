@@ -55,7 +55,7 @@ Build a base on the rock, send your harvesters out into the dunes, and turn what
 
 - **Campaign.** Three stories about who really owns Ossara, each with its own advisor.
 - **Skirmish.** Up to three computer opponents on easy, normal or hard. Free for all or in teams, on five maps.
-- **Multiplayer.** Up to four players on the local network, or over the internet if the host forwards a port. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over.
+- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over.
 - **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
 
 ## A second game in the box
