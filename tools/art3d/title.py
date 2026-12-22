@@ -1,6 +1,6 @@
 """Render the game's name in worn metal for the main menu.
 
-Usage: python3 title.py FONT.ttf [output file]
+Usage: python3 title.py FONT.ttf [output file] [name]
 The game uses Saira Stencil One, which is free under the SIL Open Font License.
 """
 import sys
@@ -20,7 +20,7 @@ def main():
     font, target = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else ART / "ui/title.png"
     kit.reset(64)
     curve = bpy.data.curves.new("Title", "FONT")
-    curve.body, curve.font = "SANDBREAKER", bpy.data.fonts.load(font)
+    curve.body, curve.font = sys.argv[3] if len(sys.argv) > 3 else "SANDBREAKER", bpy.data.fonts.load(font)
     curve.align_x, curve.align_y = "CENTER", "CENTER"
     curve.extrude, curve.bevel_depth, curve.bevel_resolution, curve.space_character = 0.06, 0.018, 3, 1.04
     text = bpy.data.objects.new("Title", curve)

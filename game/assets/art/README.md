@@ -49,6 +49,13 @@ The game sorts by depth: units by their place on the ground and buildings by the
 
 The `.import` files of the ground pictures turn on mipmaps, which keeps them calm when zoomed out.
 
+Defence of Ukraine has its own ground pictures and shader in `ukraine/terrain`, and these on top:
+
+| Layout | What it is |
+|---|---|
+| `scenery` | One row of variants that stand on a tile: `trees` on forest, `houses` on towns, and `blocks` on two by two town tiles. |
+| `bridge` | Four tiles of a road that is five tiles wide. The game cuts it into tiles and repeats it along the bridge. |
+
 ## Made in the engine
 
 Fire, smoke, sparks, debris, dust, muzzle light, tracers and the glow of crystals are particles, built in `Pyrotechnics.cs` and `LightLayer.cs`. The fog of war and the drifting sand are shaders in `FogView.cs` and `GroundShade.cs`. The pictures for those effects in this folder are only used where the code asks for them by name.
