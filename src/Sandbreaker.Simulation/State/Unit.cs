@@ -41,6 +41,7 @@ public sealed class Unit
 
     public UnitOrder Order;
     public int OrderCell = -1;
+    /// <summary>What the order is about. For an attack move, the attacker the unit went after by itself, or 0.</summary>
     public int OrderTarget;
     /// <summary>Shared flow field goal of a group order, or -1.</summary>
     public int OrderFlow = -1;
@@ -73,6 +74,9 @@ public sealed class Unit
     public UnitDef Def { get; private set; } = null!;
     public bool IsDead => Health <= 0;
     public bool IsCarried => CarrierId != 0;
+
+    /// <summary>Left its place by itself to answer an attack, and goes back when that is over.</summary>
+    public bool IsRetaliating => Order == UnitOrder.AttackMove && OrderTarget != 0;
 
     /// <summary>Stands on the ground to let soldiers out. Everything that can hit a light vehicle can hit it then.</summary>
     public bool IsLanded => Order == UnitOrder.Land && GoalCell < 0;

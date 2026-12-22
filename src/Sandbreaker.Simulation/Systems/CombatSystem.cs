@@ -14,6 +14,7 @@ internal sealed class CombatSystem(Simulation sim)
     private const int AlertInterval = 200;
     private const int MissileSpeed = 300;
     private const int RetaliationTiles = 12;
+    private const int HelpReach = 6 * WorldMath.TileSize;
     private const int SplashEdgePercent = 30;
 
     private World World => sim.World;
@@ -198,12 +199,15 @@ internal sealed class CombatSystem(Simulation sim)
         {
             unit.TurretFacing = WorldMath.TurnTowards(unit.TurretFacing, unit.Facing, unit.Def.TurretTurnRate);
         }
+        if (unit.IsRetaliating && !Find(unit.OrderTarget).Exists)
+        {
+            MovementSystem.ReturnToGuard(unit);
+        }
         if (unit.Order == UnitOrder.AttackMove && unit.GoalCell < 0)
         {
             if (unit.Cell == unit.OrderCell)
             {
-                unit.Order = UnitOrder.Idle;
-                unit.GuardCell = unit.Cell;
+                MovementSystem.Arrive(unit);
             }
             else
             {
@@ -572,6 +576,7 @@ internal sealed class CombatSystem(Simulation sim)
         if (unit.Health <= damage)
         {
             Kill(unit, seat);
+            Retaliate(unit, sourceId);
             return;
         }
         unit.Health -= damage;
@@ -584,22 +589,41 @@ internal sealed class CombatSystem(Simulation sim)
         Retaliate(unit, sourceId);
     }
 
-    /// <summary>An idle unit that is hit from beyond its own range goes after the attacker, but never leaves a trench.</summary>
-    private void Retaliate(Unit unit, int sourceId)
+    /// <summary>
+    /// Idle units go after whoever hits them, or a unit of the same player close by, from beyond their
+    /// own range. Afterwards they return to where they stood. Nobody leaves a trench for it.
+    /// </summary>
+    private void Retaliate(Unit victim, int sourceId)
     {
-        if (unit.Order != UnitOrder.Idle || unit.AttackTarget != 0 || unit.GoalCell >= 0 || unit.Def.WeaponDef is not { SelfDestruct: false } weapon)
+        Target source = Find(sourceId);
+        if (!source.Exists || World.AreAllies(victim.Owner, source.Owner))
         {
             return;
         }
-        Target source = Find(sourceId);
-        if (!sim.Trenches.Shelters(unit) && source.Exists && !World.AreAllies(unit.Owner, source.Owner) && CanAttack(unit.Owner, weapon, source)
-            && source.DistanceFrom(unit.X, unit.Y) <= RetaliationTiles * WorldMath.TileSize)
+        foreach (Unit unit in World.Units)
         {
-            unit.Order = UnitOrder.AttackMove;
-            unit.OrderFlow = -1;
-            sim.Movement.SetGoal(unit, World.CellAtWorld(source.X, source.Y));
-            unit.OrderCell = unit.GoalCell;
+            if (unit.Owner == victim.Owner && Math.Abs(unit.X - victim.X) <= HelpReach && Math.Abs(unit.Y - victim.Y) <= HelpReach
+                && CanRespond(unit, source))
+            {
+                unit.Order = UnitOrder.AttackMove;
+                unit.OrderFlow = -1;
+                unit.OrderTarget = sourceId;
+                unit.GuardCell = unit.Cell;
+                sim.Movement.SetGoal(unit, World.CellAtWorld(source.X, source.Y));
+                unit.OrderCell = unit.GoalCell;
+            }
         }
+    }
+
+    private bool CanRespond(Unit unit, Target source)
+    {
+        if (unit.Order != UnitOrder.Idle || unit.AttackTarget != 0 || unit.GoalCell >= 0 || unit.IsDead || unit.IsCarried
+            || unit.Def.WeaponDef is not { SelfDestruct: false } weapon || sim.Trenches.Shelters(unit))
+        {
+            return false;
+        }
+        int distance = source.DistanceFrom(unit.X, unit.Y);
+        return distance >= weapon.MinRange && distance <= RetaliationTiles * WorldMath.TileSize && CanAttack(unit.Owner, weapon, source);
     }
 
     private void DamageBuilding(Building building, int damage, int seat)
