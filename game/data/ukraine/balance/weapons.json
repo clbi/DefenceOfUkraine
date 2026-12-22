@@ -25,6 +25,29 @@
       "selfDestruct": false
     },
     {
+      "id": "worn_rifle",
+      "standsFor": "rifle",
+      "damage": 5,
+      "range": 4096,
+      "minRange": 0,
+      "cooldownTicks": 10,
+      "projectileSpeed": 0,
+      "splashRadius": 0,
+      "targetsGround": true,
+      "targetsAir": false,
+      "damageVsPercent": {
+        "none": 100,
+        "light": 25,
+        "heavy": 8,
+        "building": 12,
+        "aircraft": 0
+      },
+      "effect": "none",
+      "effectTicks": 0,
+      "inaccuracy": 0,
+      "selfDestruct": false
+    },
+    {
       "id": "javelin",
       "standsFor": "shoulder_rocket",
       "damage": 46,
@@ -257,7 +280,7 @@
     {
       "id": "mam_l",
       "standsFor": "hailstorm_rockets",
-      "damage": 56,
+      "damage": 46,
       "range": 5120,
       "minRange": 0,
       "cooldownTicks": 70,
