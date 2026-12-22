@@ -1,2 +1,4 @@
 numpy>=1.26
 scipy>=1.11
+piper-tts>=1.9
+pocketsphinx>=5

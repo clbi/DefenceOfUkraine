@@ -95,8 +95,8 @@ def plan():
         entry(name, files, "Voice", 0 if announcer else -5, cooldown=4000 if announcer else 700)
 
     accented = defaultdict(list)
-    for faction, name, _, spelling, role in accents.lines():
-        accented[faction, name].append((spelling, faction, role))
+    for faction, name, text, spelling, role in accents.lines():
+        accented[faction, name].append((spelling, faction, role, text))
     for (faction, name), recordings in accented.items():
         stem = f"voice/en-{faction}/{name}"
         files = [f"{stem}.ogg"] if len(recordings) == 1 else [f"{stem}_{i + 1}.ogg" for i in range(len(recordings))]
@@ -119,6 +119,8 @@ def main():
     prefixes = tuple(sys.argv[1:])
     if prefixes:
         jobs = [job for job in jobs if job[2].startswith(prefixes)]
+    if any(job[0] == "accent" for job in jobs):
+        accents.fetch()
     # Longest work first, so the last worker is not left alone with a music track.
     jobs.sort(key=lambda job: job[0] not in ("music", "ambience"))
     with ProcessPoolExecutor() as pool:
