@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds and previews the maps in game/data/maps. See docs/maps.md.
+"""Builds and previews the multiplayer maps of both games. See docs/maps.md.
 
 A recipe in tools/maps/recipes paints shapes that are repeated through a
 symmetry, so all start positions get identical surroundings. The output is
@@ -19,13 +19,19 @@ import zlib
 from pathlib import Path
 
 SAND, ROCK, DUNE, MOUNTAIN, CRYSTAL, RICH = ".", "#", "~", "^", "c", "C"
-OUTPUT = Path(__file__).resolve().parents[2] / "game" / "data" / "maps"
+WATER, BRIDGE, FOREST, TOWN = "w", "=", "f", "t"
+CLOSED = (MOUNTAIN, WATER, FOREST, TOWN)  # To vehicles
+DATA = Path(__file__).resolve().parents[2] / "game" / "data"
 RECIPES = Path(__file__).resolve().parent / "recipes"
+# The recipes of each game and the folder that its maps are written to.
+GAMES = {RECIPES: DATA / "maps", RECIPES / "ukraine": DATA / "ukraine" / "maps"}
 
-# Each symmetry maps a tile to all of its counterparts, itself first.
+# Each symmetry maps a tile to all of its counterparts, itself first. The start positions get the
+# same order, so with teams the first half of them belongs to one side of the map.
 SYMMETRIES = {
     "rotate4": lambda x, y, m: [(x, y), (m - y, x), (m - x, m - y), (y, m - x)],
     "mirror4": lambda x, y, m: [(x, y), (m - x, y), (m - x, m - y), (x, m - y)],
+    "mirror4-sides": lambda x, y, m: [(x, y), (x, m - y), (m - x, m - y), (m - x, y)],
     "rotate2": lambda x, y, m: [(x, y), (m - x, m - y)],
 }
 
@@ -81,6 +87,17 @@ class MapBuilder:
         scale = min(rx, ry)
         self.paint(tile, lambda x, y: (math.hypot((x - cx) / rx, (y - cy) / ry) - 1) * scale, roughness, only)
 
+    def rect(self, tile, cx, cy, width, height, roughness=0.5, only=None):
+        def distance(x, y):
+            return max(abs(x - cx) - width / 2, abs(y - cy) - height / 2)
+        self.paint(tile, distance, roughness, only)
+
+    def bridge(self, cx, cy, width, height):
+        """A straight bridge. Its ends must lie on land, which is cleared for the road."""
+        along = (0, 8) if height > width else (8, 0)
+        self.rect(SAND, cx, cy, width + along[0], height + along[1], 0, only=FOREST + TOWN + DUNE)
+        self.rect(BRIDGE, cx, cy, width, height, 0)
+
     def ridge(self, tile, points, thickness, roughness=1.2, only=None):
         """A thick line through the points."""
         def distance(x, y):
@@ -117,7 +134,7 @@ class MapBuilder:
                     if before[y][x] != SAND and around.count(before[y][x]) < 3:
                         self.tiles[y][x] = SAND
                     elif before[y][x] in (SAND, DUNE):
-                        for solid in (ROCK, MOUNTAIN):
+                        for solid in (ROCK, *CLOSED):
                             if around.count(solid) >= 6:
                                 self.tiles[y][x] = solid
         first = self.starts[0]
@@ -127,15 +144,24 @@ class MapBuilder:
             x, y = frontier.pop()
             for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                 if (0 <= nx < size and 0 <= ny < size and (nx, ny) not in reached
-                        and self.tiles[ny][nx] != MOUNTAIN):
+                        and self.tiles[ny][nx] not in CLOSED):
                     reached.add((nx, ny))
                     frontier.append((nx, ny))
-        for y in range(size):
-            for x in range(size):
-                if (x, y) not in reached:
-                    self.tiles[y][x] = MOUNTAIN
+        pockets = {(x, y) for y in range(size) for x in range(size)
+                   if (x, y) not in reached and self.tiles[y][x] not in CLOSED}
+        while pockets:
+            filled = {}
+            for x, y in pockets:
+                around = [self.tiles[ny][nx] for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+                          if 0 <= nx < size and 0 <= ny < size]
+                solid = max(CLOSED, key=around.count)
+                if solid in around:
+                    filled[x, y] = solid
+            for (x, y), solid in filled.items():
+                self.tiles[y][x] = solid
+            pockets -= filled.keys()
 
-    def save(self, map_id):
+    def save(self, map_id, folder):
         self.tidy()
         document = {
             "formatVersion": 1,
@@ -149,30 +175,44 @@ class MapBuilder:
             "mawSpawns": self.maws,
             "terrain": ["".join(row) for row in self.tiles],
         }
-        OUTPUT.mkdir(parents=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
         text = json.dumps(document, indent=2) + "\n"
-        (OUTPUT / f"{map_id}.json").write_text(text, encoding="utf-8", newline="\n")
+        (folder / f"{map_id}.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 PREVIEW_COLORS = {
     SAND: (222, 184, 120), DUNE: (196, 150, 85), ROCK: (120, 110, 105),
     MOUNTAIN: (70, 45, 35), CRYSTAL: (120, 90, 220), RICH: (230, 60, 200),
 }
+UKRAINE_COLORS = {
+    SAND: (142, 150, 92), DUNE: (92, 78, 58), ROCK: (150, 146, 138), CRYSTAL: (226, 196, 96), RICH: (255, 214, 0),
+    WATER: (70, 110, 140), BRIDGE: (215, 210, 200), FOREST: (42, 70, 38), TOWN: (150, 84, 66),
+}
 START_COLOR, MAW_COLOR = (255, 255, 255), (220, 0, 0)
 
 
+def recipe_folder(map_id):
+    for folder in GAMES:
+        if (folder / f"{map_id}.py").exists():
+            return folder
+    sys.exit(f"There is no recipe for {map_id}")
+
+
 def build(map_id):
-    spec = importlib.util.spec_from_file_location("recipe", RECIPES / f"{map_id}.py")
+    source = recipe_folder(map_id)
+    spec = importlib.util.spec_from_file_location("recipe", source / f"{map_id}.py")
     recipe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(recipe)
-    recipe.build().save(map_id)
+    recipe.build().save(map_id, GAMES[source])
     print(f"Built {map_id}")
 
 
 def preview(map_id, target):
     """Writes a PNG with white start positions and red Maw spawns, each 3x3 tiles."""
-    document = json.loads((OUTPUT / f"{map_id}.json").read_text(encoding="utf-8"))
-    pixels = [[PREVIEW_COLORS[tile] for tile in row] for row in document["terrain"]]
+    folder = next(folder for folder in GAMES.values() if (folder / f"{map_id}.json").exists())
+    colors = PREVIEW_COLORS if folder == DATA / "maps" else UKRAINE_COLORS
+    document = json.loads((folder / f"{map_id}.json").read_text(encoding="utf-8"))
+    pixels = [[colors[tile] for tile in row] for row in document["terrain"]]
     for key, color in (("mawSpawns", MAW_COLOR), ("startPositions", START_COLOR)):
         for spot in document[key]:
             for y in range(max(0, spot["y"] - 1), min(document["height"], spot["y"] + 2)):
@@ -191,7 +231,7 @@ def preview(map_id, target):
 
 def main(arguments):
     if arguments[:1] == ["build"]:
-        for map_id in arguments[1:] or sorted(path.stem for path in RECIPES.glob("*.py")):
+        for map_id in arguments[1:] or sorted(path.stem for folder in GAMES for path in folder.glob("*.py")):
             build(map_id)
     elif arguments[:1] == ["preview"] and len(arguments) == 3:
         preview(*arguments[1:])

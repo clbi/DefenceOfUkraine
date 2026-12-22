@@ -2,8 +2,16 @@
   "app.title": "Defence of Ukraine",
   "faction.ukraine.name": "Ukraine",
   "faction.russia.name": "Russia",
-  "map.placeholder.name": "Placeholder",
-  "map.placeholder.description": "Stands in until the real maps arrive.",
+  "map.kherson.name": "Kherson",
+  "map.kherson.description": "The Dnipro splits the front, and every attack has to cross a bridge or the island in midstream.",
+  "map.bakhmut.name": "Bakhmut",
+  "map.bakhmut.description": "Street fighting in a ruined town, with open fields to outflank it on both sides.",
+  "map.sudzha.name": "Sudzha",
+  "map.sudzha.description": "Deep border woods in the Kursk region leave vehicles three roads, while infantry slips through anywhere.",
+  "map.izium.name": "Izium",
+  "map.izium.description": "A duel across the winding Siverskyi Donets, with two bridges and sunflowers on both banks.",
+  "map.robotyne.name": "Robotyne",
+  "map.robotyne.description": "A duel on open steppe, where the gaps in long treelines decide who gets through.",
   "hud.palace.ukraine": "Long-range strike",
   "hud.palace.russia": "Long-range strike"
 }
