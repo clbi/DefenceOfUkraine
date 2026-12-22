@@ -1,74 +1,73 @@
-"""Draw the shields of the two sides. Only needs NumPy and Pillow."""
+"""Render the shields of the two sides in the same enamel and worn metal as ../emblems.py.
+
+Usage: python3 ukraine/emblems.py [output folder]
+"""
+import importlib.util
+import math
 import sys
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+_spec = importlib.util.spec_from_file_location("shared_emblems", HERE.parent / "emblems.py")
+shared = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(shared)
+from kit import prism  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from terrain import ART_UI, noise  # noqa: E402
-
-SIZE, FINE = 96, 1024
-
-
-def shield(inset):
-    k = FINE / 128
-    left, right, top = 16 + inset, 112 - inset, 10 + inset
-    curve = [(right - (right - 64) * t ** 2.4, 66 + (118 - inset * 1.3 - 66) * t) for t in np.linspace(0, 1, 40)]
-    points = [(left, top + 4), (64, top), (right, top + 4), *curve, *[(128 - x, y) for x, y in curve[::-1]]]
-    return [(x * k, y * k) for x, y in points]
+OUTLINE = [(0.0, 0.94), (0.30, 0.88), (0.58, 0.76), (0.82, 0.70), (0.83, 0.30), (0.78, -0.06), (0.64, -0.40), (0.40, -0.70), (0.0, -0.97)]
 
 
-def trident(draw, color):
-    k = FINE / 128
+def _cut(points, y, keep_above):
+    """The part of a polygon on one side of a horizontal line."""
+    out = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
+        inside = (y0 >= y) == keep_above
+        if inside:
+            out.append((x0, y0))
+        if inside != ((y1 >= y) == keep_above):
+            out.append((x0 + (x1 - x0) * (y - y0) / (y1 - y0), y))
+    return out
 
-    def poly(points):
+
+def shield(bands):
+    """Curved shield in horizontal bands: (color, lower edge) from the top."""
+    outline = OUTLINE + [(-x, y) for x, y in OUTLINE[-2:0:-1]]
+    prism(outline, 0, 0.12, shared.metal("rim", "#6d6a66"), 0.035)
+    field, top = [(x * 0.86, y * 0.86) for x, y in outline], 1.0
+    for color, low in bands:
+        prism(_cut(_cut(field, top, False), low, True), 0.10, 0.15, shared.enamel(f"field {color}", color), 0.008)
+        top = low
+
+
+def ukraine():
+    """Golden trident on blue and yellow."""
+    shield([("#1f55a8", -0.06), ("#d9a91c", -1.0)])
+    gold = shared.metal("gold", "#f0cf72")
+
+    def both(points, height):
         for s in (1, -1):
-            draw.polygon([((64 + s * x) * k, y * k) for x, y in points], fill=color)
-    poly([(0, 26), (5.5, 40), (4, 62), (8, 72), (0, 78)])
-    poly([(28, 34), (28, 86), (6, 86), (0, 100), (0, 91), (3, 79), (21, 79), (21, 70), (17, 62), (20, 46)])
-    poly([(3, 64), (13, 60), (21, 66), (21, 72), (12, 67), (4, 72)])
+            prism([(s * x, y) for x, y in points][::s], 0.13, height, gold, 0.014)
+    both([(0.40, 0.55), (0.40, -0.40), (0.10, -0.40), (0.10, -0.29), (0.29, -0.29), (0.29, -0.10), (0.21, 0.02), (0.27, 0.30)], 0.26)
+    both([(0.0, -0.04), (0.10, 0.06), (0.24, 0.06), (0.31, -0.04), (0.31, -0.15), (0.18, -0.06), (0.09, -0.10), (0.0, -0.22)], 0.25)
+    prism([(0.0, 0.70), (0.085, 0.46), (0.055, 0.12), (0.11, -0.10), (0.05, -0.62), (0.0, -0.74),
+           (-0.05, -0.62), (-0.11, -0.10), (-0.055, 0.12), (-0.085, 0.46)][::-1], 0.13, 0.30, gold, 0.02)
 
 
-def star(draw, color):
-    k = FINE / 128
-    points = []
-    for i in range(10):
-        r, a = (27 if i % 2 == 0 else 11.5), np.pi * i / 5 - np.pi / 2
-        points.append(((64 + r * np.cos(a)) * k, (58 + r * np.sin(a)) * k))
-    draw.polygon(points, fill=color)
-
-
-def emblem(bands, sign, sign_color):
-    out = Image.new("RGBA", (FINE, FINE))
-    draw = ImageDraw.Draw(out)
-    draw.polygon(shield(0), fill=(28, 28, 27, 255))
-    draw.polygon(shield(2), fill=(150, 143, 126, 255))
-    draw.polygon(shield(5), fill=(24, 24, 24, 255))
-    face = Image.new("RGBA", out.size)
-    paint = ImageDraw.Draw(face)
-    for i, c in enumerate(bands):
-        paint.rectangle((0, FINE * (0.10 + 0.76 * i / len(bands)) if i else 0, FINE, FINE), fill=c)
-    mask = Image.new("L", out.size)
-    ImageDraw.Draw(mask).polygon(shield(6.5), fill=255)
-    out.paste(face, (0, 0), mask)
-    shade = Image.new("RGBA", out.size)
-    sign(ImageDraw.Draw(shade), (0, 0, 0, 170))
-    out.alpha_composite(shade.filter(ImageFilter.GaussianBlur(12)))
-    sign(draw, sign_color)
-    a = np.asarray(out).astype(np.float32).copy()
-    y, x = np.mgrid[0:FINE, 0:FINE] / FINE
-    worn = 1.10 - 0.42 * y - 0.16 * x + 0.05 * noise(60, 201) + 0.05 * noise(9, 202)
-    worn *= 1 - 0.35 * (noise(5, 203) + 0.6 * noise(40, 204) > 1.7)
-    a[..., :3] *= worn[..., None]
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA").resize((SIZE, SIZE), Image.LANCZOS)
+def russia():
+    """Golden star on white, blue and red."""
+    shield([("#d2d0ca", 0.27), ("#274a9c", -0.20), ("#a8211d", -1.0)])
+    gold = shared.metal("gold", "#d9b25e")
+    points = [((0.56 if i % 2 == 0 else 0.225) * math.cos(math.radians(90 + 36 * i)),
+               0.06 + (0.56 if i % 2 == 0 else 0.225) * math.sin(math.radians(90 + 36 * i))) for i in range(10)]
+    for i in range(10):  # Ten slopes that meet in a raised middle
+        (ax, ay), (bx, by) = points[i], points[(i + 1) % 10]
+        shared.kit._mesh([(ax, ay, 0.15), (bx, by, 0.15), (0, 0.06, 0.36), (0, 0.06, 0.14)], [(0, 1, 2), (1, 0, 3), (0, 2, 3), (2, 1, 3)], gold, 0.006)
 
 
 def main():
-    folder = ART_UI.parent / "ukraine/ui/factions"
-    folder.mkdir(parents=True, exist_ok=True)
-    emblem([(38, 92, 172, 255), (226, 184, 44, 255)], trident, (244, 216, 110, 255)).save(folder / "ukraine.png")
-    emblem([(206, 204, 198, 255), (38, 70, 146, 255), (172, 36, 32, 255)], star, (222, 190, 112, 255)).save(folder / "russia.png")
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else shared.ART / "ukraine/ui/factions"
+    for emblem in (ukraine, russia):
+        shared.shoot(emblem, out / f"{emblem.__name__}.png")
 
 
 if __name__ == "__main__":

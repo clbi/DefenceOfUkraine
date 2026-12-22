@@ -11,7 +11,6 @@ from mathutils import Vector
 from parts import look, metres
 
 SCALE = 1 / 0.42  # Metres per tile in the sprites
-FRAMES = ["idle", "walk_1", "walk_2", "walk_3", "walk_4", "fire", "dead"]
 WEAR = {  # suit, vest, helmet
     "ukraine": ("cloth_ua", "vest_ua", "helmet_ua"),
     "russia": ("cloth_ru", "vest_ru", "helmet_ru"),
@@ -69,29 +68,31 @@ def soldier(side="ukraine", kind="rifleman", pose="stand", seed=1, turn=0.0, mar
             [((0, -0.07, 0.97), 0.108), ((0, 0.07, 0.97), 0.108)],
             [((0, -0.15, 1.44), 0.072), ((0, 0.15, 1.44), 0.072)]]
     for hip, knee, ankle in legs.values():
-        skin.append([(hip, 0.102), (knee, 0.070), (ankle, 0.056)])
-    grip, fore = Vector((0.25, -0.12, 1.10)), Vector((0.42, 0.11, 1.08))
+        calf = Vector(knee).lerp(Vector(ankle), 0.62)
+        skin.append([(hip, 0.108), (knee, 0.082), (tuple(calf), 0.078)])
+    grip, fore = Vector((0.25, -0.12, 1.10)), Vector((0.51, -0.05, 1.05))
     aim = pose == "fire"
     if aim:
-        grip, fore = Vector((0.20, -0.12, 1.42)), Vector((0.44, 0.03, 1.42))
+        grip, fore = Vector((0.20, -0.12, 1.42)), Vector((0.48, -0.10, 1.42))
     if kind == "missile":
         grip, fore = Vector((0.16, -0.20, 1.42)), Vector((0.24, 0.00, 1.40))
-    elif kind == "engineer" and aim:
-        grip, fore = Vector((0.36, -0.10, 1.00)), Vector((0.36, 0.10, 0.98))
-    arms = {-1: ((0, -0.205, 1.43), (-0.05, -0.29, 1.17), grip), 1: ((0, 0.205, 1.43), (0.12, 0.29, 1.18), fore)}
+    elif kind == "engineer":
+        grip, fore = (Vector((0.36, -0.10, 1.00)), Vector((0.36, 0.10, 0.98))) if aim else (Vector((0.16, -0.24, 0.98)), Vector((0.10, 0.30, 0.88)))
+    left = (0.02, 0.29, 1.15) if kind == "engineer" else (0.17, 0.27, 1.17)
+    arms = {-1: ((0, -0.205, 1.43), (-0.05, -0.29, 1.17), grip), 1: ((0, 0.205, 1.43), left, fore)}
     for shoulder, elbow, hand in arms.values():
-        skin.append([(shoulder, 0.070), (elbow, 0.055), (tuple(hand), 0.040)])
-    hero.body(skin, suit, 0.022, seed=seed)
+        skin.append([(shoulder, 0.076), (elbow, 0.062), (tuple(Vector(elbow).lerp(hand, 0.80)), 0.046)])
+    hero.body(skin, suit, 0.030, seed=seed)
 
-    boots, gloves = look("boots"), look("gun_black")
+    boots, gloves = look("boots"), look("glove")
     for hip, knee, ankle in legs.values():
         knee, ankle = Vector(knee), Vector(ankle)
-        hero.body([[(tuple(ankle + Vector((-0.02, 0, 0.10))), 0.062), (tuple(ankle), 0.055)],
+        hero.body([[(tuple(ankle.lerp(knee, 0.42)), 0.060), (tuple(ankle), 0.055)],
                    [(tuple(ankle + Vector((-0.035, 0, -0.045))), 0.050), (tuple(ankle + Vector((0.13, 0, -0.055))), 0.044)]], boots, 0.004)
         lean = math.degrees(math.atan2(knee.x - ankle.x, knee.z - ankle.z))
-        hero.shell(knee.x + 0.03, knee.y, knee.z, 0.062, 0.062, 0.080, vest, (0, lean, 0), 0.7, lambda x, y, z: x > 0.1)
+        hero.shell(knee.x + 0.03, knee.y, knee.z, 0.066, 0.062, 0.072, vest, (0, lean, 0), 0.8, lambda x, y, z: x > 0.35)
     for hand in (grip, fore):
-        hero.shell(*hand, 0.052, 0.045, 0.045, gloves, power=0.8)
+        hero.shell(*hand, 0.050, 0.040, 0.042, gloves, power=0.9)
 
     # Plate carrier with pouches, belt, collar and pack
     hero.shell(0.005, 0, 1.28, 0.180, 0.188, 0.200, vest, power=0.5, cut=lambda x, y, z: z < 0.9 and not (abs(y) > 0.75 and z > 0.1))
@@ -108,23 +109,33 @@ def soldier(side="ukraine", kind="rifleman", pose="stand", seed=1, turn=0.0, mar
     hero.shell(-0.17 - pack * 1.4, 0, 1.18, 0.05, 0.115, 0.10, suit, power=0.6)
     kit.tube((-0.17, 0.10, 1.45), (-0.21, 0.12, 1.86), 0.006, look("black"), sides=6)
 
-    # Head: skin, balaclava, helmet with ear protection
+    # Head: open face under a cloth-covered helmet with ear protection and a chin strap
     with kit.group((0.015, 0, 1.66), (0, 5 if aim else 0, turn)):
-        hero.body([[((-0.015, 0, -0.16), 0.062), ((0, 0, -0.05), 0.066)]], suit, 0.01)
-        hero.shell(0.015, 0, 0.0, 0.098, 0.078, 0.120, look("skin"), power=0.9)
-        hero.shell(0.016, 0, -0.055, 0.103, 0.083, 0.075, suit, power=0.85)
-        hero.shell(-0.005, 0, 0.040, 0.138, 0.116, 0.120, hat, power=0.88, cut=lambda x, y, z: z > (0.02 if x > 0.35 else -0.25 if abs(y) > 0.5 else -0.6))
+        face = look("face")
+        hero.body([[((-0.02, 0, -0.17), 0.060), ((0, 0, -0.06), 0.062)]], face, 0)
+        hero.shell(-0.012, 0, -0.165, 0.080, 0.082, 0.040, suit, power=0.8)  # Collar
+        hero.body([[((0.012, 0, 0.03), 0.082), ((0.026, 0, -0.045), 0.066), ((0.042, 0, -0.082), 0.042)],
+                   [((0.090, 0, 0.012), 0.012), ((0.108, 0, -0.022), 0.015)],  # Nose
+                   [((0.078, -0.035, 0.030), 0.018), ((0.078, 0.035, 0.030), 0.018)]], face, 0, voxel=0.007)
         for s in (-1, 1):
-            hero.shell(-0.005, s * 0.105, -0.010, 0.040, 0.030, 0.050, look("gun_black"), power=0.7)
-        _box(0.128, 0, 0.075, 0.03, 0.045, 0.035, "gun_black")
-        hero.shell(0.055, 0, 0.100, 0.085, 0.098, 0.022, look("glass"), power=0.6, cut=lambda x, y, z: x > 0.2)
+            hero.shell(0.090, s * 0.032, 0.006, 0.010, 0.017, 0.009, look("hair"), power=0.9)  # Eyes in shadow
+            kit.tube((0.035, s * 0.090, 0.02), (0.055, s * 0.045, -0.108), 0.007, look("strap"), sides=8)
+        kit.tube((0.055, -0.045, -0.108), (0.055, 0.045, -0.108), 0.009, look("strap"), sides=8)
+        if seed % 2:  # Beard
+            hero.shell(0.030, 0, -0.072, 0.070, 0.064, 0.048, look("hair"), power=0.9, cut=lambda x, y, z: z < 0.15 and x > -0.3)
+        hero.shell(-0.008, 0, 0.040, 0.132, 0.110, 0.114, hat, power=0.92, cut=lambda x, y, z: z > (0.12 if x > 0.45 else -0.10 if abs(y) > 0.5 else -0.55))
+        for s in (-1, 1):
+            hero.shell(-0.010, s * 0.098, -0.015, 0.038, 0.026, 0.046, look("strap"), power=0.75)
+        _box(0.118, 0, 0.085, 0.022, 0.040, 0.030, "gun_black")
         if marks:  # Colored tape around the helmet
-            hero.shell(-0.005, 0, 0.055, 0.146, 0.124, 0.026, look("team"), power=0.5)
-    if marks:  # and around both arms, as both armies wear it, plus a panel on the pack
+            hero.shell(-0.008, 0, 0.062, 0.137, 0.115, 0.020, look("team"), power=0.6)
+    if marks:  # and around both arms, as both armies wear it, plus a rolled mat on the pack
         for shoulder, elbow, _ in arms.values():
             a, b = Vector(shoulder), Vector(elbow)
-            kit.tube(tuple(a.lerp(b, 0.10)), tuple(a.lerp(b, 0.75)), 0.082, look("team"), 0.072, 14)
-        _box(-0.17 - pack * 0.5, 0, 1.485, pack * 1.5, 0.25, 0.022, "team")
+            kit.tube(tuple(a.lerp(b, 0.34)), tuple(a.lerp(b, 0.74)), 0.094, look("team"), 0.088, 18)
+        kit.tube((-0.17 - pack * 0.55, -0.17, 1.52), (-0.17 - pack * 0.55, 0.17, 1.52), 0.060, look("team"), sides=20)
+        for s in (-1, 1):
+            kit.tube((-0.17 - pack * 0.55, s * 0.10 - 0.012, 1.52), (-0.17 - pack * 0.55, s * 0.10 + 0.012, 1.52), 0.064, look("strap"), sides=20)
 
     if kind == "missile":
         with kit.group((0.02, -0.185, 1.56), (0, -3, 0)):
@@ -137,7 +148,7 @@ def soldier(side="ukraine", kind="rifleman", pose="stand", seed=1, turn=0.0, mar
         if aim:
             _box(0.42, 0, 0.90, 0.20, 0.32, 0.13, "combine_yellow", soft=0.02)
             return
-        with kit.group(tuple(Vector((0.10, -0.24, 0.98))), (0, 78, 0)):
+        with kit.group(tuple(grip), (0, 78, 0)):
             rifle(side)
         return
     with kit.group(tuple(grip + Vector((0.0, 0, 0.05))), (0, 0 if aim else 10, 0 if aim else 14)):

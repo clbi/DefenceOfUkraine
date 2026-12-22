@@ -88,6 +88,16 @@ def _soviet_turret_fittings(m, z, bins=True):
     aerial(-0.95, 0.55, z + 0.45)
 
 
+def t72b3_body_plain():
+    """For scenes that set the scale themselves."""
+    _t72_hull("ru_green")
+
+
+def t72b3_turret_plain():
+    _dome("ru_green")
+    _soviet_turret_fittings("ru_green", 1.25)
+
+
 def t90m_body():
     with metres():
         _t72_hull("ru_camo", era=False, skirt="ru_camo")

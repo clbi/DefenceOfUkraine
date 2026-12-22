@@ -10,7 +10,7 @@ from pathlib import Path
 import bpy
 from PIL import ImageFilter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 import kit  # noqa: E402
 
 TILE = 6.4  # Metres per map tile for vehicles
@@ -158,7 +158,7 @@ def look(name):
     """The materials the models share."""
     if not isinstance(name, str):
         return name
-    if name in ("team", "lamp", "red_lamp", "skin"):
+    if name in ("team", "lamp", "red_lamp", "skin", "furnace"):
         return kit.std(name)
     return paint(name, **{
         "track": dict(colors=["#34302b"], metallic=0.5, rough=0.6, wear=0.9, mud=1.0),
@@ -186,6 +186,18 @@ def look(name):
         "combine_dark": dict(colors=["#3a3b3a"], metallic=0.3),
         "combine_yellow": dict(colors=["#c9992c"], mud=0.2),
         "grain": dict(colors=["#c79a45", "#a87c30"], scale=30, rough=1.0, wear=0, mud=0, streaks=0),
+        # Bases
+        "sandbag": dict(colors=["#8d8062", "#776b50"], scale=30, metallic=0, rough=1.0, wear=0, mud=0.4, streaks=0.1),
+        "basket": dict(colors=["#8f8568", "#7a7057"], scale=16, metallic=0, rough=1.0, wear=0.1, mud=0.5, streaks=0.3),
+        "earth": dict(colors=["#5c4a35"], metallic=0, rough=1.0, wear=0, mud=0, streaks=0),
+        "gravel": dict(colors=["#6b6760", "#565149"], scale=40, metallic=0, rough=1.0, wear=0, mud=0, streaks=0),
+        "crate": dict(colors=["#6a6a45", "#59593a"], scale=20, metallic=0, rough=0.9, wear=0.3, mud=0.3),
+        "galvanized": dict(colors=["#9ba09f", "#868b8a"], scale=9, metallic=0.55, rough=0.45, wear=0.2, mud=0.5, streaks=0.5),
+        "insulator": dict(colors=["#6e3b28"], metallic=0, rough=0.3, wear=0, mud=0, streaks=0),
+        "net_a": dict(colors=["#4e5836"], metallic=0, rough=1.0, wear=0, mud=0, streaks=0),
+        "net_b": dict(colors=["#3c452a"], metallic=0, rough=1.0, wear=0, mud=0, streaks=0),
+        "net_c": dict(colors=["#756a48"], metallic=0, rough=1.0, wear=0, mud=0, streaks=0),
+        "net_metal": dict(colors=["#3b4330"], metallic=0.3, rough=0.7, wear=0, mud=0),
         # Infantry
         "cloth_ua": dict(colors=["#7b7a58", "#59633f", "#96906e", "#3f4431"], scale=26, pattern="pixel", metallic=0, rough=0.95, wear=0, mud=0.5),
         "vest_ua": dict(colors=["#5d5f42"], metallic=0, rough=0.9, wear=0.1, mud=0, streaks=0.1),
@@ -194,6 +206,10 @@ def look(name):
         "vest_ru": dict(colors=["#3c4631"], metallic=0, rough=0.9, wear=0.1, mud=0, streaks=0.1),
         "helmet_ru": dict(colors=["#46523a", "#39422d"], scale=30, metallic=0, rough=0.9, wear=0.1, mud=0, streaks=0),
         "boots": dict(colors=["#4d3d2b"], metallic=0, rough=0.9, wear=0.2, mud=1.0, streaks=0),
+        "glove": dict(colors=["#4a4233"], metallic=0, rough=0.95, wear=0.1, mud=0, streaks=0),
+        "face": dict(colors=["#c28f6e"], metallic=0, rough=0.7, wear=0, mud=0.15, streaks=0),
+        "strap": dict(colors=["#2f2f25"], metallic=0, rough=0.9, wear=0, mud=0, streaks=0),
+        "hair": dict(colors=["#2a1d14"], metallic=0, rough=1.0, wear=0, mud=0, streaks=0),
         "gun_black": dict(colors=["#1f2021"], metallic=0.3, rough=0.5, wear=0.4, mud=0, streaks=0),
         "gun_tan": dict(colors=["#7b6c4d"], metallic=0.1, rough=0.7, wear=0.3, mud=0, streaks=0),
         "gun_wood": dict(colors=["#5b3522"], metallic=0, rough=0.6, wear=0.3, mud=0, streaks=0.2),

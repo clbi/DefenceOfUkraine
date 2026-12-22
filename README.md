@@ -66,8 +66,7 @@ Build a base on the rock, send your harvesters out into the dunes, and turn what
 
 You choose between the two games when you start the program.
 
-> [!NOTE]
-> Defence of Ukraine is still being made. It is playable, but its units and buildings borrow their pictures from Sandbreaker until their own are finished.
+![Tanks and infantry attack a blue base while explosions light up its command post](docs/images/ukraine-battle.jpg)
 
 ## Get the game
 

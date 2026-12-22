@@ -282,11 +282,12 @@ public sealed class EventPlayer(IMatchSession session, Sight sight, Motion motio
     {
         foreach (Projectile shot in World.Projectiles)
         {
-            if (!sight.SeesPoint(shot.X, shot.Y) || _art.Weapons[Data.Weapons[shot.WeaponIndex].Id].Projectile is not { } look)
+            WeaponDef weapon = Data.Weapons[shot.WeaponIndex];
+            if (!sight.SeesPoint(shot.X, shot.Y) || _art.Weapons[weapon.Id].Projectile is not { } look)
             {
                 continue;
             }
-            bool missile = look == _art.Effects["hammerfall_missile"];
+            bool missile = weapon.Kind == "hammerfall_warhead";
             if (missile || look == _art.Effects["rocket"])
             {
                 Vector2 place = Motion.ToPixels(shot.X, shot.Y);
