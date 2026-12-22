@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.Scenario;
 using Sandbreaker.Simulation.State;
@@ -8,24 +7,8 @@ namespace Sandbreaker.Simulation.Tests.Scenario;
 /// <summary>Checks the real campaign files, so that a typing error shows up here and not in the middle of a mission.</summary>
 public class CampaignDataTests
 {
-    private static readonly Dictionary<string, string> Texts = JsonSerializer.Deserialize<Dictionary<string, string>>(
-        File.ReadAllText(Path.Combine(TestWorld.GameDirectory, "locale/en.json")))!;
-
-    public static TheoryData<string> AllMissions()
-    {
-        var keys = new TheoryData<string>();
-        foreach (string faction in CampaignData.Factions)
-        {
-            for (int number = 1; number <= CampaignData.StepCount; number++)
-            {
-                for (int step = Missions.Campaign.FirstStep(number); step <= Missions.Campaign.LastStep(number); step++)
-                {
-                    keys.Add(Missions.Campaign.Mission(faction, number, step).Key);
-                }
-            }
-        }
-        return keys;
-    }
+    public static TheoryData<string> AllMissions() =>
+        [.. Missions.Sandbreaker.Missions.Concat(Missions.Ukraine.Missions).Select(mission => mission.Key)];
 
     [Theory]
     [MemberData(nameof(AllMissions))]
@@ -61,14 +44,32 @@ public class CampaignDataTests
     [MemberData(nameof(AllMissions))]
     public void EveryTextExists(string key)
     {
-        Mission mission = Missions.Campaign.Mission(key);
+        Mission mission = Missions.Mission(key);
+        IReadOnlyDictionary<string, string> texts = Missions.GameOf(key).Texts;
         string[] fields = ["title", "card", "briefing", "victory",
             .. mission.Def.Objectives.Select((_, index) => $"objective.{index + 1}"),
             .. mission.Def.Triggers.Select((trigger, index) => (trigger, index)).Where(item => item.trigger.Message).Select(item => $"event.{item.index + 1}")];
-        Assert.All(fields, field => Assert.Contains(mission.TextKey(field), Texts));
-        Assert.DoesNotContain(mission.TextKey($"event.{mission.Def.Triggers.Count(trigger => trigger.Message) + 1}"), Texts);
-        Assert.DoesNotContain(mission.TextKey($"objective.{mission.Def.Objectives.Count + 1}"), Texts);
-        Assert.Contains($"campaign.region.{mission.Region.Id}", Texts);
+        Assert.All(fields, field => Assert.Contains(mission.TextKey(field), texts));
+        Assert.DoesNotContain(mission.TextKey($"event.{mission.Def.Triggers.Count(trigger => trigger.Message) + 1}"), texts);
+        Assert.DoesNotContain(mission.TextKey($"objective.{mission.Def.Objectives.Count + 1}"), texts);
+        Assert.Contains($"campaign.region.{mission.Region.Id}", texts);
+    }
+
+    [Fact]
+    public void EveryCampaignHasItsStory()
+    {
+        foreach (GameCampaign game in new[] { Missions.Sandbreaker, Missions.Ukraine })
+        {
+            Assert.Contains("campaign.intro", game.Texts);
+            Assert.All(game.Campaign.Regions, region => Assert.Contains($"campaign.region.{region.Id}", game.Texts));
+            foreach (string faction in game.Campaign.Factions)
+            {
+                string[] fields = [$"campaign.ui.{faction}.summary", $"campaign.{faction}.advisor", $"campaign.{faction}.ending",
+                    .. Enumerable.Range(1, CampaignData.StepCount).Select(step => $"campaign.{faction}.step.{step}"),
+                    .. Enumerable.Range(1, 3).Select(number => $"campaign.{faction}.defeat.{number}")];
+                Assert.All(fields, field => Assert.Contains(field, game.Texts));
+            }
+        }
     }
 
     /// <summary>Text and rules are written in different files, so the numbers must be compared.</summary>
@@ -76,17 +77,18 @@ public class CampaignDataTests
     [MemberData(nameof(AllMissions))]
     public void CreditGoalsMatchTheirTexts(string key)
     {
-        Mission mission = Missions.Campaign.Mission(key);
+        Mission mission = Missions.Mission(key);
+        IReadOnlyDictionary<string, string> texts = Missions.GameOf(key).Texts;
         for (int i = 0; i < mission.Def.Objectives.Count; i++)
         {
             MissionObjective objective = mission.Def.Objectives[i];
             if (objective.Type is ObjectiveType.Bank or ObjectiveType.Deliver)
             {
-                Assert.Contains(objective.Amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), Texts[mission.TextKey($"objective.{i + 1}")]);
+                Assert.Contains(objective.Amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), texts[mission.TextKey($"objective.{i + 1}")]);
             }
             if (objective.Type is ObjectiveType.Survive or ObjectiveType.Hold)
             {
-                Assert.Contains($"{objective.Amount / 1200} minutes", Texts[mission.TextKey($"objective.{i + 1}")]);
+                Assert.Contains($"{objective.Amount / 1200} minutes", texts[mission.TextKey($"objective.{i + 1}")]);
             }
         }
     }
@@ -122,7 +124,7 @@ public class CampaignDataTests
         }
     }
 
-    /// <summary>Everything but mountains, because walls and buildings can be destroyed.</summary>
+    /// <summary>Everything that vehicles can cross, because walls and buildings can be destroyed.</summary>
     private static bool[] Reachable(World world, int from)
     {
         var reached = new bool[world.CellCount];
@@ -133,7 +135,7 @@ public class CampaignDataTests
             int x = world.CellX(cell), y = world.CellY(cell);
             foreach ((int nx, int ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
             {
-                if (world.InBounds(nx, ny) && !reached[world.CellOf(nx, ny)] && world.Terrain[world.CellOf(nx, ny)] != Terrain.Mountain)
+                if (world.InBounds(nx, ny) && !reached[world.CellOf(nx, ny)] && world.Terrain[world.CellOf(nx, ny)] is not (Terrain.Mountain or Terrain.Water or Terrain.Forest or Terrain.Town))
                 {
                     reached[world.CellOf(nx, ny)] = true;
                     frontier.Push(world.CellOf(nx, ny));
@@ -162,22 +164,39 @@ public class CampaignDataTests
         }
     }
 
+    /// <summary>The two sides have units of their own, so each must learn all that is made for it.</summary>
+    [Theory]
+    [InlineData("ukraine")]
+    [InlineData("russia")]
+    public void BothSidesLearnAllTheirTechnology(string faction)
+    {
+        GameData data = Missions.Ukraine.Data;
+        FactionDef side = data.Faction(faction);
+        IEnumerable<string> expected = data.Units.Where(unit => unit.IsFor(side) && unit.ProducerDef is not null).Select(unit => unit.Id)
+            .Concat(data.Buildings.Where(building => building.IsFor(side)).Select(building => building.Id));
+        Assert.Equal(expected.Order(StringComparer.Ordinal),
+            Missions.Ukraine.Campaign.Technology[faction].SelectMany(ids => ids).Order(StringComparer.Ordinal));
+    }
+
     /// <summary>The tech tree of the balance data must never make a newly unlocked item impossible to build.</summary>
     [Fact]
     public void NewTechnologyCanBeBuiltAtOnce()
     {
-        foreach (string faction in CampaignData.Factions)
+        foreach (GameCampaign game in new[] { Missions.Sandbreaker, Missions.Ukraine })
         {
-            for (int step = 1; step <= CampaignData.StepCount; step++)
+            foreach ((string faction, IReadOnlyList<IReadOnlyList<string>> steps) in game.Campaign.Technology)
             {
-                string[] known = [.. Missions.Campaign.Technology[faction].Take(step).SelectMany(ids => ids)];
-                foreach (string id in known)
+                for (int step = 1; step <= CampaignData.StepCount; step++)
                 {
-                    UnitDef? unit = TestWorld.Data.Units.FirstOrDefault(item => item.Id == id);
-                    // The refinery brings the first harvester. More of them need a heavy factory.
-                    IEnumerable<string> needs = unit is null ? TestWorld.Data.Building(id).Requires
-                        : unit.IsHarvester ? [] : [unit.ProducedAt!, .. unit.Requires];
-                    Assert.All(needs, need => Assert.True(known.Contains(need), $"{faction} step {step}: {id} needs {need}"));
+                    string[] known = [.. steps.Take(step).SelectMany(ids => ids)];
+                    foreach (string id in known)
+                    {
+                        UnitDef? unit = game.Data.Units.FirstOrDefault(item => item.Id == id);
+                        // The refinery brings the first harvester. More of them need a heavy factory.
+                        IEnumerable<string> needs = unit is null ? game.Data.Building(id).Requires
+                            : unit.IsHarvester ? [] : [unit.ProducedAt!, .. unit.Requires];
+                        Assert.All(needs, need => Assert.True(known.Contains(need), $"{faction} step {step}: {id} needs {need}"));
+                    }
                 }
             }
         }
@@ -187,7 +206,7 @@ public class CampaignDataTests
     public void EveryRegionOnOfferTouchesLandAlreadyHeld()
     {
         CampaignData campaign = Missions.Campaign;
-        foreach (string faction in CampaignData.Factions)
+        foreach (string faction in campaign.Factions)
         {
             for (int number = 1; number <= CampaignData.StepCount; number++)
             {

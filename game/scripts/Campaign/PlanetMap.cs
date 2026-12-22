@@ -1,13 +1,12 @@
 using Godot;
 using Sandbreaker.Game.App;
-using Sandbreaker.Game.Audio;
 using Sandbreaker.Game.Menus;
 using Sandbreaker.Simulation.Scenario;
 
 namespace Sandbreaker.Game.Campaign;
 
 /// <summary>Draws the regions of Ossara as pieces of a flattened globe and lets the player pick one.</summary>
-public partial class PlanetMap : Control
+public partial class PlanetMap : CampaignMap
 {
     private const int Columns = 6;
     private const int Rows = 3;
@@ -22,16 +21,10 @@ public partial class PlanetMap : Control
     private string _hovered = "";
     private double _time;
 
-    public required CampaignProgress Progress { get; init; }
-
-    /// <summary>Mission number of the marked region, or 0.</summary>
-    public int Selected { get; set; }
-    public event Action<int>? Chosen;
-
     public override void _Ready()
     {
         CampaignData data = CampaignGame.Data;
-        foreach (string faction in CampaignData.Factions)
+        foreach (string faction in data.Factions)
         {
             _owners[data.Home(faction).Id] = ColorOf(faction);
         }
@@ -47,8 +40,6 @@ public partial class PlanetMap : Control
         Resized += Layout;
         Layout();
     }
-
-    private static Color ColorOf(string faction) => PlayerPalette.Entries[ScenarioSetup.ColorOf(faction)].Color;
 
     private void Layout()
     {
@@ -180,8 +171,7 @@ public partial class PlanetMap : Control
         }
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && _offers.TryGetValue(_hovered, out int number))
         {
-            GameAudio.Instance.Play("ui_click");
-            Chosen?.Invoke(number);
+            Choose(number);
         }
     }
 }

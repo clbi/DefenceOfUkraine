@@ -5,11 +5,11 @@ using Sandbreaker.Simulation.Scenario;
 
 namespace Sandbreaker.Game.Campaign;
 
-/// <summary>The planet map: what is won, and which regions can be next.</summary>
+/// <summary>The campaign map: what is won, and which regions can be next.</summary>
 public partial class PlanetScreen : MenuScreen
 {
     private CampaignProgress _progress = null!;
-    private PlanetMap _map = null!;
+    private CampaignMap _map = null!;
     private Label _name = null!;
     private Label _card = null!;
     private Label _hint = null!;
@@ -28,7 +28,10 @@ public partial class PlanetScreen : MenuScreen
         HBoxContainer row = Body.Add(new HBoxContainer().Tall());
         row.AddThemeConstantOverride("separation", 28);
 
-        _map = row.Add(new PlanetMap { Progress = _progress }.Wide(2.1f).Tall());
+        CampaignMap map = App.App.Instance.Edition == GameEdition.Ukraine
+            ? new CountryMap { Progress = _progress }
+            : new PlanetMap { Progress = _progress };
+        _map = row.Add(map.Wide(2.1f).Tall());
         _map.Chosen += Select;
 
         VBoxContainer side = row.PanelBox();

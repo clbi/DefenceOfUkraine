@@ -11,12 +11,13 @@ public sealed record GameEdition(string Id, string Folder, bool HasCampaign, boo
     private const string ArtRoot = "res://assets/art/";
 
     public static readonly GameEdition Sandbreaker = new("sandbreaker", "", HasCampaign: true, InDesert: true);
-    public static readonly GameEdition Ukraine = new("ukraine", "ukraine/", HasCampaign: false, InDesert: false);
+    public static readonly GameEdition Ukraine = new("ukraine", "ukraine/", HasCampaign: true, InDesert: false);
     public static readonly IReadOnlyList<GameEdition> All = [Sandbreaker, Ukraine];
 
     public string Name => Loc.T($"game.{Id}.name");
     public string BalanceFolder => $"res://data/{Folder}balance";
     public string MapFolder => $"res://data/{Folder}maps";
+    public string CampaignFolder => $"res://data/{Folder}campaign";
     public string ArtManifest => $"{ArtRoot}{Folder}art_manifest.json";
 
     public static GameEdition? Find(string id) => All.FirstOrDefault(edition => edition.Id == id);

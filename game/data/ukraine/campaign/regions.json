@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "regions": [
+    {"id": "kyiv", "column": 467, "row": 259, "map": "", "points": {}},
+    {"id": "kozelets", "column": 498, "row": 206, "map": "kozelets", "points": {"city": {"x": 22, "y": 74}, "crossroads": {"x": 54, "y": 58}, "highway": {"x": 86, "y": 8}, "post": {"x": 76, "y": 18}}},
+    {"id": "konotop", "column": 607, "row": 168, "map": "konotop", "points": {"column_1": {"x": 66, "y": 14}, "column_2": {"x": 64, "y": 28}, "column_3": {"x": 65, "y": 48}, "column_4": {"x": 63, "y": 62}, "column_5": {"x": 60, "y": 78}, "south_end": {"x": 59, "y": 88}, "west": {"x": 17, "y": 48}}},
+    {"id": "voznesensk", "column": 509, "row": 590, "map": "voznesensk", "points": {"bridge": {"x": 47, "y": 35}, "bridge_road": {"x": 48, "y": 40}, "east_bridge": {"x": 80, "y": 34}, "forward": {"x": 72, "y": 84}, "north": {"x": 46, "y": 17}, "south": {"x": 48, "y": 90}, "south_east": {"x": 86, "y": 90}, "south_west": {"x": 24, "y": 90}}},
+    {"id": "balakliia", "column": 798, "row": 372, "map": "balakliia", "points": {"crossing": {"x": 56, "y": 66}, "gun_line": {"x": 36, "y": 27}, "northeast": {"x": 77, "y": 20}, "southwest": {"x": 18, "y": 76}}},
+    {"id": "zelenodolsk", "column": 631, "row": 590, "map": "zelenodolsk", "points": {"depot_north": {"x": 80, "y": 24}, "depot_south": {"x": 80, "y": 72}, "east_edge": {"x": 88, "y": 40}, "fields": {"x": 36, "y": 48}, "north_edge": {"x": 70, "y": 4}, "south_edge": {"x": 70, "y": 91}, "west": {"x": 15, "y": 48}}},
+    {"id": "snihurivka", "column": 586, "row": 647, "map": "snihurivka", "points": {"northwest": {"x": 18, "y": 19}, "southeast": {"x": 78, "y": 78}, "terminal": {"x": 48, "y": 47}, "terminal_east": {"x": 55, "y": 48}, "terminal_north": {"x": 48, "y": 41}, "terminal_west": {"x": 42, "y": 48}}},
+    {"id": "serebrianka", "column": 864, "row": 428, "map": "serebrianka", "points": {"northwest": {"x": 18, "y": 17}, "radar_center": {"x": 50, "y": 50}, "radar_east": {"x": 80, "y": 40}, "radar_west": {"x": 16, "y": 58}, "southeast": {"x": 74, "y": 82}, "supply_road": {"x": 30, "y": 8}}},
+    {"id": "orikhiv", "column": 743, "row": 590, "map": "orikhiv", "points": {"beyond": {"x": 64, "y": 78}, "guns_center": {"x": 64, "y": 67}, "guns_east": {"x": 89, "y": 67}, "guns_west": {"x": 39, "y": 67}, "line_a": {"x": 33, "y": 64}, "line_b": {"x": 45, "y": 64}, "line_c": {"x": 83, "y": 64}, "line_d": {"x": 95, "y": 64}, "line_east": {"x": 126, "y": 64}, "line_west": {"x": 1, "y": 64}, "north": {"x": 80, "y": 24}, "north_road": {"x": 80, "y": 6}, "northwest": {"x": 26, "y": 22}, "south": {"x": 64, "y": 106}, "west_road": {"x": 4, "y": 8}}},
+    {"id": "melitopol", "column": 721, "row": 672, "map": "melitopol", "points": {"city": {"x": 80, "y": 92}, "east": {"x": 108, "y": 34}, "gate_east": {"x": 86, "y": 74}, "gate_west": {"x": 72, "y": 72}, "northwest": {"x": 24, "y": 26}, "shore": {"x": 60, "y": 112}, "west_road": {"x": 4, "y": 12}}}
+  ]
+}

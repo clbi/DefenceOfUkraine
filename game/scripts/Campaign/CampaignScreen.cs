@@ -17,7 +17,18 @@ public partial class CampaignScreen : MenuScreen
         intro.CustomMinimumSize = new Vector2(0, 110);
         HBoxContainer row = Body.Add(new HBoxContainer().Tall());
         row.AddThemeConstantOverride("separation", 28);
-        foreach (string faction in CampaignData.Factions)
+        if (CampaignGame.Data.Factions.Count == 1)
+        {
+            // Without a choice to make there is room for the map.
+            row.Add(new TextureRect
+            {
+                Texture = MenuUi.Art("campaign_map"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                ClipContents = true,
+            }.Wide(1.5f).Tall());
+        }
+        foreach (string faction in CampaignGame.Data.Factions)
         {
             AddFaction(row, faction);
         }

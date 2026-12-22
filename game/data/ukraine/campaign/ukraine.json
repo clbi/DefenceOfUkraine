@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "missions": [
+    {
+      "id": "ukraine_01",
+      "region": "kozelets",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "city", "credits": 1500, "base": "player", "units": [{"unit": "ua_rifleman", "count": 6}, {"unit": "nlaw_team", "count": 3}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "post", "buildings": [{"building": "barracks", "count": 1, "tag": "field_post"}], "units": [{"unit": "ru_rifleman", "count": 6}, {"unit": "bmp2", "count": 1}]}
+      ],
+      "objectives": [
+        {"type": "bank", "amount": 5000},
+        {"type": "destroy", "amount": 3, "target": "spearhead"},
+        {"type": "destroy", "amount": 1, "target": "field_post", "bonus": 500}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 1200}},
+        {"when": {"type": "storageFull"}},
+        {"when": {"type": "time", "amount": 7200}},
+        {"when": {"type": "time", "amount": 9600}, "spawn": [{"seat": 1, "units": {"unit": "bmp2", "count": 3, "at": "highway", "attack": "city", "tag": "spearhead"}}, {"seat": 1, "units": {"unit": "ru_rifleman", "count": 8, "at": "highway", "attack": "city"}}]},
+        {"when": {"type": "lost", "amount": 1, "target": "spearhead"}}
+      ]
+    },
+    {
+      "id": "ukraine_02",
+      "region": "konotop",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "west", "credits": 2000, "base": "player", "units": [{"unit": "ua_rifleman", "count": 6}, {"unit": "nlaw_team", "count": 6}, {"unit": "kozak_2m", "count": 2}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "column_3", "buildings": [{"building": "grain_silo", "count": 2, "at": "south_end", "tag": "fuel_dump"}], "units": [{"unit": "bmp2", "count": 2, "at": "column_1", "tag": "column"}, {"unit": "bm21_grad", "count": 1, "at": "column_1", "tag": "column"}, {"unit": "ru_rifleman", "count": 4, "at": "column_1"}, {"unit": "t72b3", "count": 1, "ifLeft": 1, "at": "column_2", "tag": "column"}, {"unit": "bmp2", "count": 1, "at": "column_2", "tag": "column"}, {"unit": "ru_rifleman", "count": 4, "at": "column_2"}, {"unit": "bmp2", "count": 2, "at": "column_3", "tag": "column"}, {"unit": "bm21_grad", "count": 1, "at": "column_3", "tag": "column"}, {"unit": "ru_rifleman", "count": 4, "at": "column_3"}, {"unit": "t72b3", "count": 1, "ifLeft": 1, "at": "column_4", "tag": "column"}, {"unit": "tigr_m", "count": 1, "at": "column_4", "tag": "column"}, {"unit": "ru_rifleman", "count": 4, "at": "column_4"}, {"unit": "t72b3", "count": 1, "at": "column_5", "tag": "column"}, {"unit": "bmp2", "count": 1, "at": "column_5", "tag": "column"}, {"unit": "ru_rifleman", "count": 6, "at": "column_5"}]}
+      ],
+      "objectives": [
+        {"type": "destroy", "amount": 12, "target": "column"},
+        {"type": "destroy", "amount": 2, "target": "fuel_dump", "bonus": 750}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 1200}},
+        {"when": {"type": "lost", "amount": 1, "target": "column"}},
+        {"when": {"type": "time", "amount": 9600}, "spawn": [{"seat": 1, "units": {"unit": "ru_rifleman", "count": 8, "at": "column_1", "attack": "west"}}, {"seat": 1, "units": {"unit": "bmp2", "count": 1, "at": "column_1", "attack": "west"}}]},
+        {"when": {"type": "lost", "amount": 7, "target": "column"}, "attackSeat": 1, "attackTo": "west"},
+        {"when": {"type": "lost", "amount": 2, "target": "fuel_dump"}}
+      ]
+    },
+    {
+      "id": "ukraine_03",
+      "region": "voznesensk",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "north", "credits": 2500, "base": "player", "buildings": [{"building": "radar_station", "count": 1, "at": "bridge", "tag": "bridge_post"}, {"building": "mt12_rapira", "count": 1, "at": "bridge_road"}], "units": [{"unit": "ua_rifleman", "count": 10, "at": "bridge"}, {"unit": "nlaw_team", "count": 4, "at": "bridge"}, {"unit": "kozak_2m", "count": 1}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "forward", "buildings": [{"building": "barracks", "count": 1, "tag": "forward_base"}], "units": [{"unit": "ru_rifleman", "count": 6}]}
+      ],
+      "objectives": [
+        {"type": "survive", "amount": 18000},
+        {"type": "destroy", "amount": 1, "target": "forward_base", "bonus": 750}
+      ],
+      "failures": [
+        {"type": "lose", "amount": 1, "target": "bridge_post"}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 3600}},
+        {"when": {"type": "time", "amount": 9600}},
+        {"when": {"type": "damaged", "amount": 50, "target": "bridge_post"}},
+        {"when": {"type": "time", "amount": 16800}}
+      ],
+      "waves": [
+        {"seat": 1, "first": 3600, "every": 2400, "size": 8, "growth": 2, "maxSize": 20, "ifLeft": 3, "from": ["south", "south_west", "south_east"], "to": "bridge", "units": ["ru_rifleman", "ru_rifleman", "bmp2", "ru_rifleman"]}
+      ]
+    },
+    {
+      "id": "ukraine_04",
+      "region": "balakliia",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "southwest", "credits": 3500, "base": "player", "units": [{"unit": "ua_rifleman", "count": 8}, {"unit": "btr4", "count": 3}, {"unit": "t64bv", "count": 2}]},
+        {"controller": "aiEasy", "faction": "russia", "team": 1, "start": "northeast", "credits": 3000, "base": "easy", "creditsIfLeft": 1500, "units": [{"unit": "ru_rifleman", "count": 6}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "gun_line", "buildings": [{"building": "mt12_rapira", "count": 3, "tag": "gun_line"}, {"building": "generator_station", "count": 1}], "units": [{"unit": "ru_rifleman", "count": 6}]}
+      ],
+      "objectives": [
+        {"type": "destroyAll", "seat": 1},
+        {"type": "destroy", "amount": 3, "target": "gun_line", "bonus": 1000}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 3600}},
+        {"when": {"type": "unitHurt", "seat": 0, "unit": "combine_harvester"}},
+        {"when": {"type": "time", "amount": 9600}, "spawn": [{"seat": 0, "units": {"unit": "m2a2_bradley", "count": 2}}]},
+        {"when": {"type": "lost", "amount": 1, "seat": 1, "building": "grain_elevator"}}
+      ]
+    },
+    {
+      "id": "ukraine_05",
+      "region": "zelenodolsk",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "west", "credits": 3000, "base": "player", "units": [{"unit": "ua_rifleman", "count": 8}, {"unit": "btr4", "count": 2}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "depot_north", "buildings": [{"building": "barracks", "count": 1, "at": "depot_north", "tag": "raid_depot"}, {"building": "barracks", "count": 1, "at": "depot_south", "tag": "raid_depot"}], "units": [{"unit": "ru_rifleman", "count": 6, "at": "depot_north"}, {"unit": "bmp2", "count": 1, "at": "depot_north"}, {"unit": "ru_rifleman", "count": 6, "at": "depot_south"}, {"unit": "bmp2", "count": 1, "at": "depot_south"}]}
+      ],
+      "objectives": [
+        {"type": "deliver", "amount": 18000},
+        {"type": "destroy", "amount": 2, "target": "raid_depot", "bonus": 1000}
+      ],
+      "failures": [
+        {"type": "time", "amount": 42000, "ifLeft": -3000}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 1800}},
+        {"when": {"type": "time", "amount": 4800}},
+        {"when": {"type": "time", "amount": 9600}, "spawn": [{"seat": 0, "units": {"unit": "gepard", "count": 1}}]},
+        {"when": {"type": "time", "amount": 12000}, "spawn": [{"seat": 1, "units": {"unit": "lancet", "count": 2, "at": "east_edge", "attack": "fields"}}]},
+        {"when": {"type": "delivered", "amount": 12000, "seat": 0}}
+      ],
+      "waves": [
+        {"seat": 1, "first": 4800, "every": 3000, "size": 3, "growth": 1, "maxSize": 10, "from": ["north_edge", "south_edge"], "to": "fields", "units": ["tigr_m", "ru_rifleman", "bmp2"]}
+      ]
+    },
+    {
+      "id": "ukraine_06",
+      "region": "snihurivka",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "northwest", "credits": 3500, "base": "player", "units": [{"unit": "ua_rifleman", "count": 10}, {"unit": "nlaw_team", "count": 4}, {"unit": "t64bv", "count": 4}, {"unit": "combat_engineer", "count": 2}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "terminal", "buildings": [{"building": "mt12_rapira", "count": 1, "ifLeft": 1, "at": "terminal_north", "tag": "town_guns"}, {"building": "mt12_rapira", "count": 1, "ifLeft": 1, "at": "terminal_west", "tag": "town_guns"}, {"building": "generator_station", "count": 1, "at": "terminal_east"}], "units": [{"unit": "ru_rifleman", "count": 8}, {"unit": "bmp2", "count": 2}]},
+        {"controller": "aiEasy", "faction": "russia", "team": 1, "start": "southeast", "credits": 2000, "base": "easy", "units": [{"unit": "ru_rifleman", "count": 4}]},
+        {"controller": "neutral", "faction": "ukraine", "team": 9, "start": "terminal", "buildings": [{"building": "rail_terminal", "count": 1, "tag": "terminal"}]}
+      ],
+      "zones": [
+        {"id": "terminal", "at": "terminal", "radius": 9}
+      ],
+      "objectives": [
+        {"type": "capture", "target": "terminal"},
+        {"type": "hold", "amount": 7200, "zone": "terminal", "after": [0]}
+      ],
+      "failures": [
+        {"type": "lose", "amount": 1, "target": "terminal", "until": 0}
+      ],
+      "triggers": [
+        {"when": {"type": "seen", "target": "town_guns"}},
+        {"when": {"type": "objectivesDone", "amount": 1, "objectives": [0]}, "spawn": [{"seat": 2, "units": {"unit": "ru_rifleman", "count": 8, "at": "southeast", "attack": "terminal"}}, {"seat": 2, "units": {"unit": "t72b3", "count": 2, "at": "southeast", "attack": "terminal"}}]},
+        {"when": {"type": "progress", "amount": 3600, "objectives": [1]}},
+        {"when": {"type": "damaged", "amount": 50, "target": "terminal"}}
+      ]
+    },
+    {
+      "id": "ukraine_07",
+      "region": "serebrianka",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "northwest", "credits": 8000, "units": [{"unit": "command_vehicle", "count": 1}, {"unit": "t64bv", "count": 4}, {"unit": "bm21_grad", "count": 2}, {"unit": "ua_rifleman", "count": 6}, {"unit": "javelin_team", "count": 3}]},
+        {"controller": "aiNormal", "faction": "russia", "team": 1, "start": "southeast", "credits": 3000, "base": "easy", "units": [{"unit": "ru_rifleman", "count": 8}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "radar_center", "buildings": [{"building": "radar_station", "count": 1, "at": "radar_west", "tag": "gun_radar"}, {"building": "generator_station", "count": 1, "at": "radar_west"}, {"building": "pantsir_s1", "count": 1, "at": "radar_west"}, {"building": "radar_station", "count": 1, "at": "radar_center", "tag": "gun_radar"}, {"building": "generator_station", "count": 1, "at": "radar_center"}, {"building": "pantsir_s1", "count": 1, "at": "radar_center"}, {"building": "radar_station", "count": 1, "at": "radar_east", "tag": "gun_radar"}, {"building": "generator_station", "count": 1, "at": "radar_east"}, {"building": "pantsir_s1", "count": 1, "at": "radar_east"}], "units": [{"unit": "ru_rifleman", "count": 5, "at": "radar_west"}, {"unit": "t72b3", "count": 1, "at": "radar_west"}, {"unit": "ru_rifleman", "count": 5, "at": "radar_center"}, {"unit": "t72b3", "count": 1, "at": "radar_center"}, {"unit": "ru_rifleman", "count": 5, "at": "radar_east"}, {"unit": "t72b3", "count": 1, "at": "radar_east"}]}
+      ],
+      "objectives": [
+        {"type": "destroy", "amount": 3, "target": "gun_radar"},
+        {"type": "destroyAll", "seat": 1}
+      ],
+      "failures": [
+        {"type": "time", "amount": 42000, "ifLeft": -6000, "until": 0}
+      ],
+      "triggers": [
+        {"when": {"type": "owns", "building": "command_post"}},
+        {"when": {"type": "time", "amount": 6000}, "spawn": [{"seat": 0, "units": {"unit": "m142_himars", "count": 2, "at": "supply_road"}}]},
+        {"when": {"type": "lost", "amount": 1, "target": "gun_radar"}},
+        {"when": {"type": "timeLeft", "amount": 12000}},
+        {"when": {"type": "objectivesDone", "amount": 1, "objectives": [0]}}
+      ]
+    },
+    {
+      "id": "ukraine_08",
+      "region": "orikhiv",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "north", "credits": 4000, "base": "advanced", "units": [{"unit": "t64bv", "count": 4}, {"unit": "combat_engineer", "count": 2}, {"unit": "ua_rifleman", "count": 8}]},
+        {"controller": "aiNormal", "faction": "russia", "team": 1, "start": "south", "credits": 5000, "base": "normal", "units": [{"unit": "ru_rifleman", "count": 10}, {"unit": "bmp2", "count": 3}]},
+        {"controller": "passive", "faction": "russia", "team": 1, "start": "guns_center", "buildings": [{"building": "concrete_barrier", "at": "line_west", "to": "line_a", "tag": "barriers"}, {"building": "concrete_barrier", "at": "line_b", "to": "line_c", "tag": "barriers"}, {"building": "concrete_barrier", "at": "line_d", "to": "line_east", "tag": "barriers"}, {"building": "mt12_rapira", "count": 3, "ifLeft": 1, "at": "guns_west", "tag": "line_guns"}, {"building": "mt12_rapira", "count": 2, "at": "guns_center", "tag": "line_guns"}, {"building": "mt12_rapira", "count": 3, "ifLeft": 1, "at": "guns_east", "tag": "line_guns"}, {"building": "generator_station", "count": 2, "at": "guns_center"}], "units": [{"unit": "ru_rifleman", "count": 8, "at": "guns_west"}, {"unit": "ru_rifleman", "count": 8, "at": "guns_east"}, {"unit": "t72b3", "count": 2}]},
+        {"controller": "aiEasy", "faction": "ukraine", "team": 0, "start": "northwest", "credits": 3000, "base": "easy", "units": [{"unit": "ua_rifleman", "count": 6}, {"unit": "btr4", "count": 2}]}
+      ],
+      "zones": [
+        {"id": "beyond", "at": "beyond", "radius": 10}
+      ],
+      "objectives": [
+        {"type": "reach", "amount": 8, "zone": "beyond"},
+        {"type": "destroyAll", "seat": 1},
+        {"type": "destroy", "amount": 8, "target": "line_guns", "bonus": 2000}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 1200}},
+        {"when": {"type": "time", "amount": 6000}, "spawn": [{"seat": 0, "units": {"unit": "leopard_2a6", "count": 3}}, {"seat": 0, "units": {"unit": "cv90", "count": 2}}]},
+        {"when": {"type": "seen", "target": "line_guns"}},
+        {"when": {"type": "objectivesDone", "amount": 1, "objectives": [0]}},
+        {"when": {"type": "lost", "amount": 1, "seat": 1, "building": "tank_plant"}}
+      ]
+    },
+    {
+      "id": "ukraine_09",
+      "region": "melitopol",
+      "maw": false,
+      "seats": [
+        {"controller": "human", "faction": "ukraine", "team": 0, "start": "northwest", "credits": 10000, "base": "advanced", "units": [{"unit": "t64bv", "count": 6}, {"unit": "leopard_2a6", "count": 3}, {"unit": "bohdana", "count": 2}, {"unit": "combat_engineer", "count": 2}, {"unit": "ua_rifleman", "count": 10}]},
+        {"controller": "aiNormal", "faction": "russia", "team": 1, "start": "city", "credits": 5000, "base": "hard", "palaceLocked": true, "buildings": [{"building": "general_staff", "count": 1, "tag": "enemy_staff"}, {"building": "mt12_rapira", "count": 2, "at": "gate_west"}, {"building": "mt12_rapira", "count": 2, "at": "gate_east"}], "units": [{"unit": "t72b3", "count": 3}, {"unit": "ru_rifleman", "count": 12, "at": "gate_west"}]},
+        {"controller": "aiEasy", "faction": "russia", "team": 1, "start": "east", "credits": 3000, "base": "easy", "units": [{"unit": "ru_rifleman", "count": 8}, {"unit": "bmp2", "count": 3}]}
+      ],
+      "zones": [
+        {"id": "shore", "at": "shore", "radius": 8}
+      ],
+      "objectives": [
+        {"type": "destroyAll", "seat": 1},
+        {"type": "destroyAll", "seat": 2},
+        {"type": "reach", "amount": 1, "zone": "shore", "after": [0, 1]}
+      ],
+      "triggers": [
+        {"when": {"type": "time", "amount": 2400}},
+        {"when": {"type": "time", "amount": 9600}, "spawn": [{"seat": 0, "units": {"unit": "leopard_2a6", "count": 2}}, {"seat": 0, "units": {"unit": "archer", "count": 1}}, {"seat": 0, "units": {"unit": "m142_himars", "count": 1}}]},
+        {"when": {"type": "time", "amount": 18000}, "unlockPalaceSeat": 1},
+        {"when": {"type": "lost", "amount": 1, "target": "enemy_staff"}},
+        {"when": {"type": "eliminated", "amount": 1}},
+        {"when": {"type": "eliminated", "amount": 2}}
+      ]
+    }
+  ]
+}

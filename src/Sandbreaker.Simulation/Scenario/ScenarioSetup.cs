@@ -14,13 +14,23 @@ public static class ScenarioSetup
 
     private const int NeutralColor = 2;
 
+    private const int AllyColor = 3;
+
     /// <summary>Every faction keeps its color through all campaigns.</summary>
     public static int ColorOf(string faction) => faction switch
     {
-        "halcyon" => 0,
-        "korrath" => 1,
+        "halcyon" or "ukraine" => 0,
+        "korrath" or "russia" => 1,
         _ => 3,
     };
+
+    private static int ColorOf(Mission mission, int seat)
+    {
+        MissionSeat def = mission.Def.Seats[seat], human = mission.Def.Seats[0];
+        return def.Controller == MissionController.Neutral ? NeutralColor
+            : seat > 0 && def.Team == human.Team && def.Faction == human.Faction ? AllyColor
+            : ColorOf(def.Faction);
+    }
 
     /// <summary>Lobby settings for a mission. The rest of the mission is read by the simulation.</summary>
     public static MatchSettings Settings(Mission mission, GameData data, ulong seed, string playerName, int bonusCredits, int gameSpeedPercent = 100)
@@ -49,7 +59,7 @@ public static class ScenarioSetup
                 Name = seat == 0 ? playerName : "",
                 Faction = data.Faction(def.Faction).Index,
                 Team = def.Team,
-                Color = def.Controller == MissionController.Neutral ? NeutralColor : ColorOf(def.Faction),
+                Color = ColorOf(mission, seat),
                 Credits = def.Credits + def.CreditsIfLeft * mission.Left + (seat == 0 ? bonusCredits : 0),
             };
         }
