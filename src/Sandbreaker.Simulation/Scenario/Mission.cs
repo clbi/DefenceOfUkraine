@@ -89,8 +89,25 @@ public sealed record MissionUnits
     /// <summary>Where they appear. Empty means the start of their seat.</summary>
     public string At { get; init; } = "";
 
+    /// <summary>When set, they stand in a line from At to here, which makes a column on a road.</summary>
+    public string To { get; init; } = "";
+
     /// <summary>Attack towards this place. Empty means stay and guard.</summary>
     public string Attack { get; init; } = "";
+    public string Tag { get; init; } = "";
+
+    /// <summary>Come with this aircraft, which lands at At. They are lost if it is shot down first.</summary>
+    public MissionAircraft? By { get; init; }
+}
+
+/// <summary>An aircraft that flies in, lands, lets everybody out and flies away.</summary>
+public sealed record MissionAircraft
+{
+    public required string Unit { get; init; }
+    public required string From { get; init; }
+
+    /// <summary>Where it leaves the map. Empty means the way it came.</summary>
+    public string Leave { get; init; } = "";
     public string Tag { get; init; } = "";
 }
 
@@ -128,6 +145,15 @@ public sealed record MissionSeat
 
     /// <summary>The palace does not charge until a trigger unlocks it.</summary>
     public bool PalaceLocked { get; init; }
+
+    /// <summary>Places this seat sees through the whole mission, as if somebody there called in what passes.</summary>
+    public IReadOnlyList<MissionWatch> Watch { get; init; } = [];
+}
+
+public sealed record MissionWatch
+{
+    public required string At { get; init; }
+    public required int Radius { get; init; }
 }
 
 public sealed record MissionZone

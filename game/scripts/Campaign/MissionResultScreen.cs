@@ -22,7 +22,7 @@ public partial class MissionResultScreen : MenuScreen
         CampaignProgress? progress = CampaignGame.LoadProgress(Mission.Faction);
         VBoxContainer box = Body.PanelBox(Loc.T($"campaign.{Mission.Faction}.advisor"));
         Add(Loc.T(Victory ? Mission.TextKey("victory") : $"campaign.{Mission.Faction}.defeat.{GD.RandRange(1, DefeatTexts)}"));
-        if (Victory && progress is { IsFinished: true })
+        if (Victory && progress is { IsFinished: true } && progress.Won[^1] == Mission.Number)
         {
             box.Add(MenuUi.Label(Loc.T("campaign.ui.ending"), MenuTheme.HeadingLabel));
             Add(Loc.T($"campaign.{Mission.Faction}.ending"));

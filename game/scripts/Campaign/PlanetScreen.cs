@@ -42,7 +42,7 @@ public partial class PlanetScreen : MenuScreen
         _card = side.Add(MenuUi.Paragraph(""));
         _hint = side.Add(MenuUi.Paragraph(""));
 
-        if (CampaignGame.SavedMission(Faction) is Mission saved && _progress.Available(data).Contains(saved.Number))
+        if (CampaignGame.SavedMission(Faction) is Mission saved && (_progress.Available(data).Contains(saved.Number) || _progress.Won.Contains(saved.Number)))
         {
             Footer.Add(MenuUi.Button(Loc.T("campaign.ui.resume", Loc.T(saved.TextKey("title"))), () =>
             {
@@ -65,16 +65,17 @@ public partial class PlanetScreen : MenuScreen
         {
             return;
         }
-        Mission mission = CampaignGame.Data.Mission(Faction, number, _progress.Step);
+        Mission mission = CampaignGame.Data.Mission(Faction, number, _progress.StepOf(number));
         _name.Text = Loc.T($"campaign.region.{mission.Region.Id}");
         _card.Text = Loc.T(mission.TextKey("card"));
-        _hint.Text = _progress.Available(CampaignGame.Data).Count > 1 ? Loc.T("campaign.ui.choice_hint") : "";
+        _hint.Text = _progress.Won.Contains(number) ? Loc.T("campaign.ui.again_hint")
+            : _progress.Available(CampaignGame.Data).Count > 1 ? Loc.T("campaign.ui.choice_hint") : "";
         _hint.Visible = _hint.Text.Length > 0;
     }
 
     private void ShowBriefing() => App.App.Instance.Show(new BriefingScreen
     {
-        Mission = CampaignGame.Data.Mission(Faction, _selected, _progress.Step), Progress = _progress,
+        Mission = CampaignGame.Data.Mission(Faction, _selected, _progress.StepOf(_selected)), Progress = _progress,
     });
 
     protected override void GoBack() => App.App.Instance.Show(new CampaignScreen());

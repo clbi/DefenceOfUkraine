@@ -18,8 +18,25 @@ public sealed partial class Simulation
         {
             return null;
         }
-        Player player = World.Players[seat];
-        int health = Math.Max(1, WorldMath.Percent(def.Health, player.Faction.HealthPercent));
+        Unit unit = NewUnit(seat, def, cell);
+        Movement.PlaceAt(unit, cell);
+        unit.PreviousX = unit.X;
+        unit.PreviousY = unit.Y;
+        return unit;
+    }
+
+    /// <summary>Adds a unit aboard an aircraft. It takes no room before it gets out.</summary>
+    internal Unit SpawnAboard(UnitDef def, Unit carrier)
+    {
+        Unit unit = NewUnit(carrier.Owner, def, carrier.Cell);
+        unit.CarrierId = carrier.Id;
+        (unit.X, unit.Y) = (unit.PreviousX, unit.PreviousY) = (carrier.X, carrier.Y);
+        return unit;
+    }
+
+    private Unit NewUnit(int seat, UnitDef def, int cell)
+    {
+        int health = Math.Max(1, WorldMath.Percent(def.Health, World.Players[seat].Faction.HealthPercent));
         var unit = new Unit
         {
             Id = World.NextId++,
@@ -30,13 +47,11 @@ public sealed partial class Simulation
             MaxHealth = health,
             Facing = WorldMath.FullTurn / 4,
             TurretFacing = WorldMath.FullTurn / 4,
+            Cell = cell,
             GuardCell = cell,
         };
         unit.Bind(Data);
         World.Add(unit);
-        Movement.PlaceAt(unit, cell);
-        unit.PreviousX = unit.X;
-        unit.PreviousY = unit.Y;
         return unit;
     }
 

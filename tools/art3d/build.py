@@ -150,8 +150,10 @@ def save(image, path):
     return path
 
 
-def assemble(name, columns, layers=LAYERS):
-    """Crop all cells alike, write one sheet per layer and return the manifest fields."""
+def assemble(name, columns, layers=LAYERS, density=1):
+    """Crop all cells alike, write one sheet per layer and return the manifest fields.
+
+    A density below 1 saves smaller pictures that are drawn larger, for things too big for the atlas."""
     cells = load(name)
     order = ("image", "team", "glow", "shadow")
     used = {}
@@ -162,6 +164,8 @@ def assemble(name, columns, layers=LAYERS):
         pictures = [c[k] for c in cells]
         if layer == "shadow":  # Thin haze far from the model only costs space
             pictures = [thin(p) for p in pictures]
+        if density != 1:
+            pictures = [p.resize((round(p.width * density), round(p.height * density)), Image.LANCZOS) for p in pictures]
         bounds = [p.getchannel("A").point(lambda v: 255 if v > 5 else 0).getbbox() for p in pictures]
         bounds = [b for b in bounds if b]
         if not bounds:
@@ -169,7 +173,8 @@ def assemble(name, columns, layers=LAYERS):
         used[layer] = pictures
         for b in bounds:
             box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
-    box = (max(0, box[0] - 1), max(0, box[1] - 1), min(cells[0][0].width, box[2] + 1), min(cells[0][0].height, box[3] + 1))
+    full = next(iter(used.values()))[0]
+    box = (max(0, box[0] - 1), max(0, box[1] - 1), min(full.width, box[2] + 1), min(full.height, box[3] + 1))
     w, h = box[2] - box[0], box[3] - box[1]
     entry = {}
     for layer, pictures in used.items():
@@ -177,8 +182,7 @@ def assemble(name, columns, layers=LAYERS):
         for i, p in enumerate(pictures):
             sheet.paste(p.crop(box), (i % columns * w, i // columns * h))
         entry[layer] = save(sheet, f"{name}{'' if layer == 'image' else '_' + layer}.png")
-    full = cells[0][0]
-    return {**entry, "frameSize": [w, h], "anchor": [full.width / 2 - box[0], full.height / 2 - box[1]], "scale": SCALE}
+    return {**entry, "frameSize": [w, h], "anchor": [full.width / 2 - box[0], full.height / 2 - box[1]], "scale": SCALE / density}
 
 
 def brighten(picture):

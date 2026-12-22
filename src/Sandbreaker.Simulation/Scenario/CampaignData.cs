@@ -41,6 +41,8 @@ public sealed class CampaignData
         public required IReadOnlyList<string> Factions { get; init; }
         /// <summary>Number of missions in each group.</summary>
         public required IReadOnlyList<int> Groups { get; init; }
+        /// <summary>The groups before the missions were rearranged, so that campaigns saved then can go on.</summary>
+        public IReadOnlyList<int> FormerGroups { get; init; } = [];
         public required IReadOnlyDictionary<string, string> Homes { get; init; }
         public required IReadOnlyDictionary<string, IReadOnlyList<string>> Bases { get; init; }
         public required IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>> Technology { get; init; }
@@ -62,7 +64,7 @@ public sealed class CampaignData
     {
         _file = Parse<CampaignFile>("campaign.json");
         Regions = Parse<RegionFile>("regions.json").Regions;
-        if (_file.Groups.Sum() != StepCount)
+        if (_file.Groups.Sum() != StepCount || (_file.FormerGroups.Count > 0 && _file.FormerGroups.Sum() != StepCount))
         {
             throw new InvalidDataException("campaign.json: the groups must add up to nine missions.");
         }
@@ -122,10 +124,12 @@ public sealed class CampaignData
     }
 
     /// <summary>The first step at which a mission can be played, which is also the number of its group's first mission.</summary>
-    public int FirstStep(int number)
+    public int FirstStep(int number) => FirstStep(number, _file.Groups);
+
+    private static int FirstStep(int number, IReadOnlyList<int> groups)
     {
         int first = 1;
-        foreach (int size in _file.Groups)
+        foreach (int size in groups)
         {
             if (number < first + size)
             {
@@ -135,6 +139,35 @@ public sealed class CampaignData
         }
         throw new ArgumentOutOfRangeException(nameof(number));
     }
+
+    /// <summary>
+    /// The victories of a saved campaign in an order that is possible now. Those from before the missions
+    /// were rearranged keep their number, and a mission that now comes earlier counts as won. Returns null when
+    /// the order was never possible.
+    /// </summary>
+    public IReadOnlyList<int>? InOrder(IReadOnlyList<int> won)
+    {
+        if (IsPossible(won, _file.Groups))
+        {
+            return won;
+        }
+        if (_file.FormerGroups.Count == 0 || !IsPossible(won, _file.FormerGroups))
+        {
+            return null;
+        }
+        List<int> order = [];
+        foreach (int number in won.OrderBy(FirstStep))
+        {
+            order.AddRange(Enumerable.Range(1, FirstStep(number) - 1).Except(order));
+            order.Add(number);
+        }
+        return [.. order.Distinct()];
+    }
+
+    /// <summary>Every group is finished before the next one begins.</summary>
+    private static bool IsPossible(IReadOnlyList<int> won, IReadOnlyList<int> groups) =>
+        won.Count <= StepCount && won.All(number => number is >= 1 and <= StepCount) && won.Distinct().Count() == won.Count
+        && won.Select((number, index) => FirstStep(number, groups) == FirstStep(index + 1, groups)).All(fits => fits);
 
     public int LastStep(int number)
     {

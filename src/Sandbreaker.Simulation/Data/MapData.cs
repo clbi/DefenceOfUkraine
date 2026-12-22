@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Sandbreaker.Simulation.Data;
 
-public enum Terrain : byte { Sand, Rock, Dunes, Mountain, Crystal, RichCrystal, Water, Bridge, Forest, Town }
+public enum Terrain : byte { Sand, Rock, Dunes, Mountain, Crystal, RichCrystal, Water, Bridge, Forest, Town, Road }
 
 public static class TerrainExtensions
 {
@@ -11,6 +11,16 @@ public static class TerrainExtensions
 }
 
 public readonly record struct TilePoint(int X, int Y);
+
+public enum RoadKind { Highway, Runway }
+
+/// <summary>How the road tiles along a line look. Only for drawing: what matters to units is the terrain.</summary>
+public sealed record MapRoad
+{
+    public required RoadKind Kind { get; init; }
+    public required int Width { get; init; }
+    public required IReadOnlyList<TilePoint> Points { get; init; }
+}
 
 /// <summary>A map as authored in game/data/maps/*.json.</summary>
 public sealed record MapData
@@ -26,10 +36,11 @@ public sealed record MapData
     public required int MaxPlayers { get; init; }
 
     /// <summary>One string per row, top row first. '.' sand, '#' rock, '~' dunes, '^' mountain, 'c' and 'C' crystal,
-    /// 'w' water, '=' bridge, 'f' forest, 't' town.</summary>
+    /// 'w' water, '=' bridge, 'f' forest, 't' town, 'r' road.</summary>
     public required IReadOnlyList<string> Terrain { get; init; }
     public required IReadOnlyList<TilePoint> StartPositions { get; init; }
     public required IReadOnlyList<TilePoint> MawSpawns { get; init; }
+    public IReadOnlyList<MapRoad> Roads { get; init; } = [];
 
     /// <summary>Hash of the file text. Players must have the same one to join a match.</summary>
     public string ContentHash { get; private set; } = "";
@@ -62,6 +73,7 @@ public sealed record MapData
         '=' => Data.Terrain.Bridge,
         'f' => Data.Terrain.Forest,
         't' => Data.Terrain.Town,
+        'r' => Data.Terrain.Road,
         _ => Data.Terrain.Sand,
     };
 
@@ -70,10 +82,11 @@ public sealed record MapData
         Check(FormatVersion == 1, "unsupported formatVersion");
         Check(Width is >= 16 and <= MaxSize && Height is >= 16 and <= MaxSize, "size must be 16 to 256 tiles");
         Check(Terrain.Count == Height && Terrain.All(row => row.Length == Width), "terrain does not match width and height");
-        Check(Terrain.All(row => row.All(c => ".#~^cCw=ft".Contains(c))), "unknown terrain character");
+        Check(Terrain.All(row => row.All(c => ".#~^cCw=ftr".Contains(c))), "unknown terrain character");
         Check(MaxPlayers is >= 1 and <= 4 && StartPositions.Count >= MaxPlayers, "too few start positions");
         Check(StartPositions.Concat(MawSpawns).All(p => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height),
             "a position is outside the map");
+        Check(Roads.All(road => road.Points.Count >= 2 && road.Width > 0), "a road needs two points and a width");
 
         void Check(bool ok, string problem)
         {

@@ -80,6 +80,13 @@ public sealed class ScenarioState
     public IEnumerable<int> TagIds(string tag) =>
         Tags.Where(item => item.Tag == tag || item.Tag.StartsWith(tag + "/", StringComparison.Ordinal)).SelectMany(item => item.Ids);
 
+    /// <summary>Takes a unit that left the map out of the counts, so that it does not pass for a loss.</summary>
+    public void Forget(int id)
+    {
+        Tags.ForEach(tag => tag.Ids.Remove(id));
+        Losses.ForEach(counter => counter.Alive.Remove(id));
+    }
+
     public void Sync(StateSync s)
     {
         s.ObjectList(Objectives, () => new ObjectiveState(), (item, sync) => item.Sync(sync));

@@ -59,7 +59,7 @@ internal sealed class CombatSystem(Simulation sim)
         public int Owner => Unit?.Owner ?? Building!.Owner;
         public int X => Unit?.X ?? Building!.CenterX;
         public int Y => Unit?.Y ?? Building!.CenterY;
-        public ArmorType Armor => Unit?.Def.Armor ?? Building!.Def.Armor;
+        public ArmorType Armor => Unit?.Armor ?? Building!.Def.Armor;
         public int DistanceFrom(int x, int y) =>
             Unit is not null ? WorldMath.Distance(x, y, Unit.X, Unit.Y) : Geometry.DistanceTo(Building!, x, y);
     }
@@ -73,7 +73,7 @@ internal sealed class CombatSystem(Simulation sim)
         {
             return false;
         }
-        bool inAir = target.Unit?.Def.IsAircraft ?? false;
+        bool inAir = target.Unit?.IsInAir ?? false;
         if (inAir ? !weapon.TargetsAir : !weapon.TargetsGround)
         {
             return false;
@@ -462,7 +462,7 @@ internal sealed class CombatSystem(Simulation sim)
         }
         foreach (Unit unit in World.Units)
         {
-            if (unit.IsDead || unit.IsCarried || unit.Id == targetId || (unit.Def.IsAircraft && !weapon.TargetsAir)
+            if (unit.IsDead || unit.IsCarried || unit.Id == targetId || (unit.IsInAir && !weapon.TargetsAir)
                 || (!hitsEveryone && World.AreAllies(seat, unit.Owner)))
             {
                 continue;

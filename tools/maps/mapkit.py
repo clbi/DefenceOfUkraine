@@ -19,7 +19,7 @@ import zlib
 from pathlib import Path
 
 SAND, ROCK, DUNE, MOUNTAIN, CRYSTAL, RICH = ".", "#", "~", "^", "c", "C"
-WATER, BRIDGE, FOREST, TOWN = "w", "=", "f", "t"
+WATER, BRIDGE, FOREST, TOWN, ROAD = "w", "=", "f", "t", "r"
 CLOSED = (MOUNTAIN, WATER, FOREST, TOWN)  # To vehicles
 DATA = Path(__file__).resolve().parents[2] / "game" / "data"
 RECIPES = Path(__file__).resolve().parent / "recipes"
@@ -63,6 +63,7 @@ class MapBuilder:
         self.edge = self.noise_field(1, 5)
         self.starts = []
         self.maws = []
+        self.roads = []
 
     def noise_field(self, salt, scale):
         """Noise from about -1 to 1 that has the symmetry of the map."""
@@ -108,6 +109,11 @@ class MapBuilder:
                 best = min(best, math.hypot(x - ax - t * dx, y - ay - t * dy))
             return best - thickness / 2
         self.paint(tile, distance, roughness, only)
+
+    def road(self, *points, width=4, kind="highway"):
+        """A paved road with straight stretches. The game draws it as one picture along the line, so it needs a map without symmetry."""
+        self.ridge(ROAD, points, width - 1, 0)
+        self.roads.append({"kind": kind, "width": width, "points": [{"x": x, "y": y} for x, y in points]})
 
     def dunes(self, threshold, scale=9):
         field = self.noise_field(2, scale)
@@ -173,6 +179,7 @@ class MapBuilder:
             "maxPlayers": len(self.starts),
             "startPositions": self.starts,
             "mawSpawns": self.maws,
+            **({"roads": self.roads} if self.roads else {}),
             "terrain": ["".join(row) for row in self.tiles],
         }
         folder.mkdir(parents=True, exist_ok=True)
@@ -186,7 +193,7 @@ PREVIEW_COLORS = {
 }
 UKRAINE_COLORS = {
     SAND: (142, 150, 92), DUNE: (92, 78, 58), ROCK: (150, 146, 138), CRYSTAL: (226, 196, 96), RICH: (255, 214, 0),
-    WATER: (70, 110, 140), BRIDGE: (215, 210, 200), FOREST: (42, 70, 38), TOWN: (150, 84, 66),
+    WATER: (70, 110, 140), BRIDGE: (215, 210, 200), FOREST: (42, 70, 38), TOWN: (150, 84, 66), ROAD: (90, 90, 94),
 }
 START_COLOR, MAW_COLOR = (255, 255, 255), (220, 0, 0)
 

@@ -69,6 +69,9 @@ public sealed record UnitDef : ProducedItem
     public required bool Cloaked { get; init; }
     public required bool SpaceportStock { get; init; }
 
+    /// <summary>Tiles an aircraft rolls on the ground before it stops. 0 for those that land straight down.</summary>
+    public int LandingRun { get; init; }
+
     public bool IsHarvester => CargoCapacity > 0;
     public bool IsInfantry => Category == UnitCategory.Infantry;
     public bool IsVehicle => Category == UnitCategory.Vehicle;

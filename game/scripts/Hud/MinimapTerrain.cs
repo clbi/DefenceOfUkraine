@@ -143,7 +143,7 @@ internal partial class MinimapTerrain : ColorRect
             _ground[cell * 4 + 1] = Full(kind == Terrain.Dunes);
             _ground[cell * 4 + 2] = Full(kind == Terrain.Mountain);
             scenery[cell * 4] = Full(kind is Terrain.Water or Terrain.Bridge);
-            scenery[cell * 4 + 1] = Full(kind == Terrain.Bridge);
+            scenery[cell * 4 + 1] = Full(kind is Terrain.Bridge or Terrain.Road);
             scenery[cell * 4 + 2] = Full(kind == Terrain.Forest);
             scenery[cell * 4 + 3] = Full(kind == Terrain.Town);
         }

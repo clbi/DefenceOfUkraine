@@ -30,44 +30,59 @@ class Country(Field):
         for x, y, width, height in blocks:
             self.rect(TOWN, x, y, width, height, 0.4)
 
-    def road(self, *points, thick=6):
+    def highway(self, *points):
+        self.road(*points)
+
+    def runway(self, *points):
+        self.road(*points, width=6, kind="runway")
+
+    def track(self, *points, thick=6):
         """Open ground through woods and towns."""
         self.ridge(SAND, points, thick, 0.4, only=FOREST + TOWN)
 
 
-def kozelets():
-    """The highway from the north comes down between woods towards Kyiv."""
-    m = Country(96, 201)
-    m.woods((34, 0), (44, 18), (40, 34), (22, 38), (0, 34), thick=11)
-    m.woods((95, 44), (76, 48), (68, 62), (74, 78), (95, 84), thick=11)
-    m.woods((58, 26), (52, 40), thick=3)
-    m.base("city", 22, 74, 14)
-    m.rock(76, 18, 8)
-    m.town((42, 54, 6, 5), (50, 50, 5, 7), (44, 45, 5, 4), (4, 90, 8, 8), (4, 60, 6, 9))
-    m.crystal(40, 72, 5.5)
-    m.crystal(22, 52, 5)
-    m.crystal(50, 88, 5)
-    m.crystal(66, 34, 5)
-    m.place(post=(76, 18), highway=(86, 8), crossroads=(54, 58))
+def kyiv():
+    """The edge of the capital, with a highway from the north and one from the east through muddy fields."""
+    m = Country(96, 211, -0.35)
+    m.woods((56, 0), (60, 14), (56, 26), (46, 34), thick=8)
+    m.woods((86, 10), (82, 28), (70, 38), thick=8)
+    m.woods((95, 44), (80, 49), (66, 48), thick=6)
+    m.woods((95, 76), (74, 72), (62, 76), (54, 84), thick=8)
+    m.woods((0, 30), (16, 34), (24, 28), thick=5)
+    m.base("city", 24, 70, 14)
+    m.town((3, 60, 8, 22), (4, 84, 10, 20), (22, 92, 24, 8), (42, 91, 8, 7), (14, 48, 12, 6), (30, 46, 5, 5))
+    m.town((60, 40, 5, 5), (80, 66, 6, 4), (36, 28, 6, 5))
+    m.crystal(42, 78, 5.5)
+    m.crystal(8, 40, 5)
+    m.crystal(44, 60, 4.5)
+    m.crystal(38, 14, 5)
+    m.highway((74, 0), (72, 18), (62, 32), (48, 46), (38, 56), (33, 64))
+    m.highway((95, 60), (78, 58), (60, 62), (46, 68), (33, 70))
+    m.place(roadblock=(50, 41), north_tip=(73, 11), north_head=(73, 8), north_tail=(74, 1),
+            east_tip=(83, 59), east_head=(86, 59), east_tail=(94, 60),
+            north_bend=(72, 18), north_woods=(62, 32), east_bend=(74, 59), east_fields=(60, 62))
     return m
 
 
-def konotop():
-    """A column is stuck on the only road through the woods. Infantry can walk in from the side."""
-    m = Country(96, 202)
-    m.woods((62, 0), (66, 28), (62, 52), (66, 74), thick=30)
-    m.road((63, -4), (67, 16), (62, 34), (66, 52), (62, 68), (58, 95), thick=7)
-    m.base("west", 17, 48, 14)
-    m.rock(59, 88, 4.5)
-    m.town((40, 88, 6, 5), (48, 90, 5, 6), (90, 88, 7, 7))
-    m.woods((0, 20), (16, 22), thick=4)
-    m.woods((0, 76), (18, 74), thick=4)
-    m.crystal(22, 28, 5.5)
-    m.crystal(22, 70, 5.5)
-    m.crystal(38, 80, 5)
-    m.crystal(38, 14, 5)
-    m.crystal(90, 40, 5)
-    m.place(column_1=(66, 14), column_2=(64, 28), column_3=(65, 48), column_4=(63, 62), column_5=(60, 78), south_end=(59, 88))
+def hostomel():
+    """A cargo airfield in the woods northwest of Kyiv."""
+    m = Country(96, 212, 0.6)
+    m.woods((0, 8), (12, 12), (30, 8), thick=7)
+    m.woods((64, 6), (84, 10), (95, 6), thick=7)
+    m.woods((0, 56), (14, 58), (20, 66), thick=7)
+    m.woods((95, 54), (82, 58), (76, 66), thick=7)
+    m.woods((30, 95), (28, 86), thick=5)
+    m.base("south", 48, 78, 14)
+    m.ridge(ROCK, [(30, 47), (66, 47)], 11)
+    m.town((31, 51, 6, 4), (39, 52, 4, 4), (64, 51, 6, 4), (6, 82, 8, 8), (90, 80, 7, 10))
+    m.crystal(28, 74, 5.5)
+    m.crystal(70, 76, 5.5)
+    m.crystal(8, 44, 4.5)
+    m.crystal(88, 44, 4.5)
+    m.highway((56, 47), (57, 58), (52, 68))
+    m.runway((6, 36), (89, 36))
+    m.place(tower=(48, 46), airfield=(48, 38), lz_north=(48, 25), lz_west=(24, 27), lz_east=(72, 26),
+            sky_north=(48, 0), sky_west=(20, 0), sky_east=(76, 0), runway_west=(0, 36), runway_stop=(56, 36), runway_east=(95, 36))
     return m
 
 
@@ -173,10 +188,10 @@ def serebrianka():
     m.rock(16, 58, 7)
     m.rock(50, 50, 7)
     m.rock(80, 40, 7)
-    m.road((16, 26), (16, 74), thick=8)
-    m.road((34, 24), (46, 42), (52, 52), (54, 76), thick=8)
-    m.road((80, 20), (80, 70), thick=8)
-    m.road((16, 58), (50, 50), (80, 40), thick=6)
+    m.track((16, 26), (16, 74), thick=8)
+    m.track((34, 24), (46, 42), (52, 52), (54, 76), thick=8)
+    m.track((80, 20), (80, 70), thick=8)
+    m.track((16, 58), (50, 50), (80, 40), thick=6)
     m.crystal(36, 12, 5.5)
     m.crystal(62, 14, 5.5)
     m.crystal(84, 14, 5)
@@ -253,9 +268,8 @@ def place(longitude, latitude):
 
 # Region id, place on the picture, battlefield.
 REGIONS = [
-    ("kyiv", *place(30.52, 50.45), None),
-    ("kozelets", *place(31.12, 50.91), kozelets),
-    ("konotop", *place(33.20, 51.24), konotop),
+    ("kyiv", *place(30.52, 50.45), kyiv),
+    ("hostomel", *place(29.45, 50.95), hostomel),  # Really beside Kyiv, but the markers need room
     ("voznesensk", *place(31.33, 47.57), voznesensk),
     ("balakliia", *place(36.84, 49.46), balakliia),
     ("zelenodolsk", *place(33.65, 47.57), zelenodolsk),

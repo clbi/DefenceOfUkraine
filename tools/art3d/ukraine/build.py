@@ -147,7 +147,7 @@ def write_manifest(names):
         return (not names or name in names) and (tools.CACHE / f"ukraine+{folder}+{name}").is_dir()
 
     def turning(folder, name):
-        return {**tools.assemble(f"ukraine/{folder}/{name}", len(TURNS)), "directions": len(TURNS)}
+        return {**tools.assemble(f"ukraine/{folder}/{name}", len(TURNS), density=m.DENSITY.get(name, 1)), "directions": len(TURNS)}
 
     units, buildings = manifest["units"], manifest["buildings"]
     for name, (_, turret, pivot, _) in m.VEHICLES.items():
@@ -200,6 +200,9 @@ def write_terrain(manifest, names):
     if not names or "foundation_slab" in names:
         manifest["terrain"]["foundation_slab"] = {"image": tools.save(terrain.picture(ground.slabs()), "ukraine/terrain/foundation_slab.png"),
                                                   "layout": "variants_4x1", "scale": tools.SCALE}
+    for name, paint in ground.ROADS.items():
+        if not names or name in names:
+            manifest["terrain"][name] = {"image": tools.save(terrain.picture(paint()), f"ukraine/terrain/{name}.png"), "layout": "road", "scale": tools.SCALE}
     for name in CROPS:
         path = f"ukraine/terrain/{name}"
         if tools.load(path):

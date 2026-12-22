@@ -3,7 +3,7 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Simulation.State;
 
-public enum UnitOrder { Idle, Move, AttackMove, Attack, Harvest, ReturnCargo, Capture, Repair, Transport, Deploy, Dig }
+public enum UnitOrder { Idle, Move, AttackMove, Attack, Harvest, ReturnCargo, Capture, Repair, Transport, Deploy, Dig, Land, Leave }
 
 public enum HarvestPhase { None, ToField, Harvesting, ToRefinery, Unloading }
 
@@ -65,13 +65,19 @@ public sealed class Unit
     public int HarvestCell = -1;
     public int DockId;
 
-    // Airlift. A unit with CarrierId is in the air and cannot act.
+    // Airlift. A unit with CarrierId is in the air and cannot act. PassengerId is the harvester that hangs
+    // under an aircraft. Soldiers on their way to a landing only have the CarrierId.
     public int CarrierId;
     public int PassengerId;
 
     public UnitDef Def { get; private set; } = null!;
     public bool IsDead => Health <= 0;
     public bool IsCarried => CarrierId != 0;
+
+    /// <summary>Stands on the ground to let soldiers out. Everything that can hit a light vehicle can hit it then.</summary>
+    public bool IsLanded => Order == UnitOrder.Land && GoalCell < 0;
+    public bool IsInAir => Def.IsAircraft && !IsLanded;
+    public ArmorType Armor => IsLanded ? ArmorType.Light : Def.Armor;
 
     internal void Bind(GameData data)
     {

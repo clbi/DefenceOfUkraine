@@ -793,6 +793,34 @@
       "carriesHarvesters": false,
       "cloaked": false,
       "spaceportStock": false
+    },
+    {
+      "id": "il76",
+      "standsFor": "skylift",
+      "category": "aircraft",
+      "armor": "aircraft",
+      "cost": 2500,
+      "buildTicks": 600,
+      "health": 650,
+      "speed": 330,
+      "turnRate": 20,
+      "sightTiles": 6,
+      "weapon": null,
+      "producedAt": null,
+      "requires": [],
+      "factions": [
+        "russia"
+      ],
+      "canCrush": false,
+      "crushable": false,
+      "canCapture": false,
+      "cargoCapacity": 0,
+      "turretTurnRate": 0,
+      "deploysInto": null,
+      "carriesHarvesters": false,
+      "cloaked": false,
+      "spaceportStock": false,
+      "landingRun": 30
     }
   ]
 }

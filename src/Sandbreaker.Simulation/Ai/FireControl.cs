@@ -65,9 +65,9 @@ internal sealed class FireControl(Situation situation, Orders orders)
     }
 
     private static int DamageTo(WeaponDef weapon, Unit enemy) =>
-        weapon.Effect == WeaponEffect.Convert || (enemy.Def.IsAircraft ? !weapon.TargetsAir : !weapon.TargetsGround)
+        weapon.Effect == WeaponEffect.Convert || (enemy.IsInAir ? !weapon.TargetsAir : !weapon.TargetsGround)
             ? 0
-            : WorldMath.Percent(weapon.Damage, weapon.DamageVsPercent.For(enemy.Def.Armor));
+            : WorldMath.Percent(weapon.Damage, weapon.DamageVsPercent.For(enemy.Armor));
 
     private static bool IsInRange(Unit unit, WeaponDef weapon, Unit enemy)
     {

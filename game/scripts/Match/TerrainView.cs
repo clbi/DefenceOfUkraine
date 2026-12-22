@@ -55,6 +55,7 @@ public partial class TerrainView : Node2D
         _digging = new Digging[world.CellCount];
 
         AddGround();
+        AddRoads();
         AddBridges();
         _slabs = AddLayer(new Vector2I(Density, Density), Vector2I.Zero, "foundation_slab");
         if (simulation.Data.Rules.Trenches is not null)
@@ -190,6 +191,43 @@ public partial class TerrainView : Node2D
     }
 
     private static bool HasScenery => ResourceLoader.Exists(App.App.Instance.Edition.ArtPath("terrain/trees.png"));
+
+    /// <summary>A road is one long picture that bends with its line.</summary>
+    private void AddRoads()
+    {
+        foreach (MapRoad road in _simulation.Map.Roads)
+        {
+            AddChild(new Line2D
+            {
+                Points = Rounded([.. road.Points.Select(point => new Vector2(point.X + 0.5f, point.Y + 0.5f) * TilePixels)]),
+                Width = road.Width * TilePixels,
+                Texture = ArtLibrary.TerrainTexture(road.Kind == RoadKind.Runway ? "runway" : "highway"),
+                TextureMode = Line2D.LineTextureMode.Tile,
+                TextureRepeat = TextureRepeatEnum.Enabled,
+                TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+                JointMode = Line2D.LineJointMode.Round,
+                EndCapMode = Line2D.LineCapMode.Box,
+                BeginCapMode = Line2D.LineCapMode.Box,
+            });
+        }
+    }
+
+    /// <summary>Cuts the corners of a line four times, which makes them round.</summary>
+    private static Vector2[] Rounded(Vector2[] line)
+    {
+        for (int round = 0; round < 4; round++)
+        {
+            List<Vector2> next = [line[0]];
+            for (int i = 0; i + 1 < line.Length; i++)
+            {
+                next.Add(line[i].Lerp(line[i + 1], 0.25f));
+                next.Add(line[i].Lerp(line[i + 1], 0.75f));
+            }
+            next.Add(line[^1]);
+            line = [.. next];
+        }
+        return line;
+    }
 
     private bool Is(int x, int y, Terrain kind) =>
         x >= 0 && y >= 0 && x < _world.Width && y < _world.Height && _world.Terrain[y * _world.Width + x] == kind;

@@ -21,8 +21,8 @@ public sealed class AtlasCell
 /// </summary>
 public sealed class AtlasPacker
 {
-    private const int Width = 4096;
-    private const int MaxHeight = 8192;
+    /// <summary>The largest texture that every graphics card for Direct3D 11 or Vulkan can be trusted with.</summary>
+    private const int MaxSize = 8192;
 
     /// <summary>Keeps neighbors apart, in the smaller versions of the texture too.</summary>
     private const int Gap = 8;
@@ -65,7 +65,7 @@ public sealed class AtlasPacker
         int shelf = 0;
         foreach ((AtlasCell cell, _, Rect2I source) in _waiting)
         {
-            if (pen.X + source.Size.X > Width)
+            if (pen.X + source.Size.X > MaxSize)
             {
                 pen = new Vector2I(0, pen.Y + shelf + Gap);
                 shelf = 0;
@@ -75,12 +75,12 @@ public sealed class AtlasPacker
             shelf = Math.Max(shelf, source.Size.Y);
         }
         int height = pen.Y + shelf;
-        if (height > MaxHeight)
+        if (height > MaxSize)
         {
-            throw new InvalidDataException($"The art needs an atlas {height} pixels high, but {MaxHeight} is the most.");
+            throw new InvalidDataException($"The art needs an atlas {height} pixels high, but {MaxSize} is the most.");
         }
 
-        using Image atlas = Image.CreateEmpty(Width, height, false, Image.Format.Rgba8);
+        using Image atlas = Image.CreateEmpty(MaxSize, height, false, Image.Format.Rgba8);
         foreach ((AtlasCell cell, Image sheet, Rect2I source) in _waiting)
         {
             atlas.BlitRect(sheet, source, (Vector2I)cell.Origin);

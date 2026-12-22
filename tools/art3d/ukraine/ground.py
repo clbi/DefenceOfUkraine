@@ -93,6 +93,56 @@ def water():
 GROUND = {"sand": grass, "dunes": mud, "rock": yard, "mountain": litter, "cliff": bank, "town": debris, "water": water}
 
 
+def strip(tiles, rgb, seed):
+    """Part of a road, 16 tiles long and lying along x: color, and distance from the middle in tiles."""
+    y, x = np.mgrid[0:tiles * 64, 0:N]
+    across = (y + 0.5) / 64 - tiles / 2
+    part = slice(0, tiles * 64)
+    cracks = np.minimum(np.abs(noise(24, seed)), np.abs(noise(15, seed + 1)) * 1.5)[part]
+    b = (1 + 0.07 * noise(0.8, seed + 2) + 0.06 * noise(7, seed + 3) + 0.06 * noise(46, seed + 4))[part]
+    b = b * (1 - 0.28 * (1 - smooth(0.0, 0.05, cracks)))
+    return np.array(rgb, np.float32) * b[..., None], x / 64, across, part
+
+
+def paint_line(out, mask, seed, strength=0.75, rgb=(205, 203, 192)):
+    """Worn road paint."""
+    worn = np.clip(mask * strength * (0.75 + 0.35 * noise(3, seed)[:out.shape[0]]), 0, 1)[..., None]
+    return out * (1 - worn) + np.array(rgb, np.float32) * worn
+
+
+def frayed(out, across, half, part, seed):
+    """Mud and grass creep in over the edges."""
+    rim = half - np.abs(across) + 0.10 * noise(5, seed)[part] + 0.05 * noise(1.6, seed + 1)[part]
+    dirt = (0.65 * (1 - smooth(0.05, 0.45, rim)))[..., None]
+    out = out * (1 - dirt) + np.array((82, 70, 50), np.float32) * dirt
+    return np.clip(np.dstack([out, 255 * smooth(0.0, 0.10, rim)]), 0, 255)
+
+
+def highway():
+    """Asphalt with a dashed line in the middle, four tiles wide with its verge."""
+    out, x, across, part = strip(4, (88, 87, 85), 301)
+    for lane in (-0.95, -0.42, 0.42, 0.95):  # Wheel tracks
+        out *= (1 - 0.13 * np.exp(-((across - lane) / 0.15) ** 2))[..., None]
+    out = paint_line(out, (np.abs(across) < 0.045) & (x % 2 < 1.15), 311)
+    out = paint_line(out, np.abs(np.abs(across) - 1.42) < 0.035, 312)
+    return frayed(out, across, 1.72, part, 321)
+
+
+def runway():
+    """Concrete plates with a broad dashed line, six tiles wide."""
+    out, x, across, part = strip(6, (128, 126, 119), 331)
+    joint = np.minimum(np.abs((x + 0.5) % 1 - 0.5), np.abs((across + 0.5) % 1 - 0.5))
+    out *= (1 - 0.30 * (1 - smooth(0.012, 0.045, joint)))[..., None]
+    rubber = np.exp(-((np.abs(across) - 0.45) / 0.35) ** 2) * smooth(-0.4, 1.4, noise(60, 341)[part])
+    out *= (1 - 0.32 * rubber)[..., None]
+    out = paint_line(out, (np.abs(across) < 0.09) & (x % 4 < 2.4), 342, 0.9)
+    out = paint_line(out, np.abs(np.abs(across) - 2.55) < 0.06, 343, 0.9)
+    return frayed(out, across, 2.85, part, 351)
+
+
+ROADS = {"highway": highway, "runway": runway}
+
+
 def slabs():
     """Four tiles of precast road plates, 64 px each, with mud in the joints and one broken corner."""
     out = np.zeros((64, 256, 4), np.float32)
