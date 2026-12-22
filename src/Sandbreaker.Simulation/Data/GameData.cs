@@ -105,16 +105,14 @@ public sealed class GameData
             unit.ProducerDef = unit.ProducedAt is null ? null : Building(unit.ProducedAt);
             unit.DeployDef = unit.DeploysInto is null ? null : Building(unit.DeploysInto);
             unit.RequiresDefs = unit.Requires.Select(Building).ToArray();
-            foreach (string faction in unit.Factions)
-            {
-                Faction(faction);
-            }
+            CheckFactions(unit);
         }
         foreach (BuildingDef building in Buildings)
         {
             building.WeaponDef = building.Weapon is null ? null : Weapon(building.Weapon);
             building.GrantsUnitDef = building.GrantsUnit is null ? null : Unit(building.GrantsUnit);
             building.RequiresDefs = building.Requires.Select(Building).ToArray();
+            CheckFactions(building);
         }
         foreach (FactionDef faction in Factions)
         {
@@ -122,10 +120,40 @@ public sealed class GameData
             PalacePower power = faction.PalacePower;
             power.UnitDef = power.Unit is null ? null : Unit(power.Unit);
             power.WeaponDef = power.Weapon is null ? null : Weapon(power.Weapon);
+            CheckReinforcements(faction);
         }
         foreach (UnitCount start in Rules.Start.Units)
         {
             Unit(start.Unit);
+        }
+    }
+
+    private void CheckFactions(ProducedItem item)
+    {
+        foreach (string faction in item.Factions)
+        {
+            Faction(faction);
+        }
+    }
+
+    private void CheckReinforcements(FactionDef faction)
+    {
+        if (faction.Reinforcements is not { } rules)
+        {
+            return;
+        }
+        if (rules.IntervalTicks <= 0 || rules.WarningTicks < 0 || rules.WarningTicks > Math.Min(rules.FirstTicks, rules.IntervalTicks)
+            || rules.Packages.Any(package => package.Weight <= 0 || package.Units.Any(entry => entry.Count <= 0))
+            || !rules.Packages.Any(package => package.NotBeforeTicks <= rules.FirstTicks - rules.WarningTicks))
+        {
+            throw new InvalidDataException($"The reinforcements of '{faction.Id}' have an impossible time, weight or count.");
+        }
+        foreach (UnitCount entry in rules.Packages.SelectMany(package => package.Units))
+        {
+            if (!Unit(entry.Unit).IsFor(faction))
+            {
+                throw new InvalidDataException($"'{faction.Id}' cannot be sent '{entry.Unit}'.");
+            }
         }
     }
 }

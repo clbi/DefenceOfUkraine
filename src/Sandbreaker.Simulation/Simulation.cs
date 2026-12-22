@@ -36,6 +36,7 @@ public sealed partial class Simulation
     internal VisionSystem Vision { get; }
     internal BeastSystem Beasts { get; }
     internal CommandSystem Commands { get; }
+    internal ReinforcementSystem Reinforcements { get; }
     internal RulesSystem MatchRules { get; }
 
     /// <param name="mission">The mission that <see cref="MatchSettings.MissionId"/> names, or null in a skirmish.</param>
@@ -57,6 +58,7 @@ public sealed partial class Simulation
         Vision = new VisionSystem(this);
         Beasts = new BeastSystem(this);
         Commands = new CommandSystem(this);
+        Reinforcements = new ReinforcementSystem(this);
         MatchRules = new RulesSystem(this);
         MatchSetup.Build(this);
         _views = [.. World.Players.Select(player => new PlayerView(this, player.Seat))];
@@ -86,6 +88,7 @@ public sealed partial class Simulation
         RunAi();
         Economy.Update();
         Production.Update();
+        Reinforcements.Update();
         Movement.Update();
         Combat.Update();
         Airlift.Update();

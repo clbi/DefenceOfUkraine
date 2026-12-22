@@ -29,15 +29,12 @@ internal sealed class ProductionSystem(Simulation sim)
     private static bool IsAllowed(List<int> allowed, int index) => allowed.Count == 0 || allowed.Contains(index);
 
     public bool IsUnlocked(Player player, UnitDef unit) =>
-        unit.ProducerDef is not null && player.BuildingCounts[unit.ProducerDef.Index] > 0 && IsForFaction(player, unit)
+        unit.ProducerDef is not null && player.BuildingCounts[unit.ProducerDef.Index] > 0 && unit.IsFor(player.Faction)
         && OwnsAll(player, unit.RequiresDefs) && IsAllowed(player.AllowedUnits, unit.Index);
-
-    private static bool IsForFaction(Player player, UnitDef unit) =>
-        unit.Factions.Count == 0 || unit.Factions.Contains(player.Faction.Id);
 
     public bool IsUnlocked(Player player, BuildingDef building) =>
         building.IsBuildable && Hub() is { } hub && player.BuildingCounts[hub.Index] > 0
-        && OwnsAll(player, building.RequiresDefs) && IsAllowed(player.AllowedBuildings, building.Index);
+        && building.IsFor(player.Faction) && OwnsAll(player, building.RequiresDefs) && IsAllowed(player.AllowedBuildings, building.Index);
 
     private BuildingDef? Hub()
     {
@@ -261,11 +258,11 @@ internal sealed class ProductionSystem(Simulation sim)
     }
 
     /// <summary>Lets a unit out below a building and sends it to the rally point or to work.</summary>
-    private Unit? SpawnAt(int seat, UnitDef def, Building building)
+    public Unit? SpawnAt(int seat, UnitDef def, Building building, int maxRadius = 6)
     {
         int exit = World.CellOf(building.TileX + building.Def.Width / 2,
             Math.Min(World.Height - 1, building.TileY + building.Def.Height));
-        Unit? unit = sim.SpawnUnit(seat, def, exit, 6);
+        Unit? unit = sim.SpawnUnit(seat, def, exit, maxRadius);
         if (unit is null)
         {
             return null;
@@ -482,7 +479,7 @@ internal sealed class ProductionSystem(Simulation sim)
 
     public bool OrderFromSpaceport(Player player, UnitDef unit)
     {
-        if (!unit.SpaceportStock || !IsAllowed(player.AllowedUnits, unit.Index)
+        if (!unit.SpaceportStock || !unit.IsFor(player.Faction) || !IsAllowed(player.AllowedUnits, unit.Index)
             || FirstOf(player.Seat, BuildingRole.Spaceport) is not { } spaceport || !IsAllowed(player.AllowedBuildings, spaceport.TypeIndex)
             || player.Deliveries.Count >= Rules.Construction.QueueLimit || !EconomySystem.Spend(player, SpaceportPrice(player, unit)))
         {

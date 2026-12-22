@@ -119,7 +119,7 @@ public sealed class EventPlayer(IMatchSession session, Sight sight, Motion motio
         Vector2 muzzle = from + Vector2.FromAngle(angle) * (gun ? 11 : 20) - new Vector2(0, gun ? EntityLayer.ShotHeight / 2 : EntityLayer.ShotHeight);
         if (fromVisible)
         {
-            Play($"weapon_{weapon.Id}", from);
+            Play($"weapon_{weapon.Kind}", from);
             if (look.Muzzle is not null)
             {
                 fire.Muzzle(muzzle, angle, gun ? 0.45f : weapon.Damage >= 100 ? 1.4f : 1);
@@ -141,7 +141,7 @@ public sealed class EventPlayer(IMatchSession session, Sight sight, Motion motio
 
     private void Hit(WeaponDef weapon, Vector2 place)
     {
-        if (weapon.Id == "hammerfall_warhead")
+        if (weapon.Kind == "hammerfall_warhead")
         {
             Play("explosion_hammerfall_warhead", place);
             fire.Explode(place, 3.2f, DustAt(place));

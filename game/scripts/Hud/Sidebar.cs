@@ -47,6 +47,7 @@ internal partial class Sidebar(Hud hud) : PanelContainer
         column.AddChild(Minimap);
         AddStats(column);
         AddTools(column);
+        column.AddChild(new ReinforcementRow(hud));
         _palace = new PalaceButton(hud);
         column.AddChild(_palace);
         _spectator = new SpectatorPanel(hud);
@@ -154,6 +155,39 @@ internal partial class Sidebar(Hud hud) : PanelContainer
         _powerIcon.Texture = HudStyle.Icon(player.LowPower ? "power_low" : "power");
     }
 
+    /// <summary>When the next free units from allies arrive, and what they are once that is known.</summary>
+    private sealed partial class ReinforcementRow(Hud hud) : VBoxContainer
+    {
+        private readonly Label _title = HudStyle.Label(size: 16);
+        private readonly Label _contents = HudStyle.Label(size: 16, color: HudStyle.Accent);
+
+        public override void _Ready()
+        {
+            AddThemeConstantOverride("separation", 0);
+            AddChild(_title);
+            AddChild(_contents);
+            _contents.ClipText = true;
+            _contents.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        }
+
+        public override void _Process(double delta)
+        {
+            Player? player = hud.Seat >= 0 ? hud.World.Players[hud.Seat] : null;
+            ReinforcementRules? rules = player is { Eliminated: false } && hud.Sim.Mission is null ? player.Faction.Reinforcements : null;
+            Visible = rules is not null;
+            if (rules is null)
+            {
+                return;
+            }
+            _title.Text = Loc.T("hud.reinforcements", HudStyle.Clock(player!.ReinforcementTick - hud.World.Tick));
+            _contents.Visible = player.ReinforcementPackage >= 0;
+            if (_contents.Visible)
+            {
+                _contents.Text = HudStyle.Contents(rules.Packages[player.ReinforcementPackage]);
+            }
+        }
+    }
+
     /// <summary>The weapon of the palace, with its charge.</summary>
     private sealed partial class PalaceButton(Hud hud) : HBoxContainer
     {
@@ -196,7 +230,8 @@ internal partial class Sidebar(Hud hud) : PanelContainer
                 {
                     "halcyon" => "oathguard_call",
                     "sirocco" => "shade_infiltration",
-                    _ => "hammerfall_missile",
+                    "korrath" => "hammerfall_missile",
+                    string other => $"palace_{other}",
                 }}");
                 _name.Text = Loc.T($"hud.palace.{player.Faction.Id}");
             }

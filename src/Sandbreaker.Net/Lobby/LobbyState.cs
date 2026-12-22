@@ -1,4 +1,5 @@
 using Sandbreaker.Simulation.Core;
+using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Net;
@@ -14,6 +15,8 @@ public enum StartProblem
     /// <summary>Everyone is in the same team.</summary>
     NeedTwoTeams,
     PlayersNotReady,
+    /// <summary>A team has more players than the game allows.</summary>
+    TeamTooLarge,
 }
 
 public sealed record LobbyChat(int Seat, string Name, string Text);
@@ -54,23 +57,24 @@ public sealed class LobbyState
 
     public bool IsHuman(int seat) => Settings.Seats[seat].Controller == Controller.Human;
 
-    public StartProblem StartProblem
+    public StartProblem FindStartProblem(TeamRules rules)
     {
-        get
+        SeatSettings[] active = [.. Settings.Seats.Where(seat => seat.Controller != Controller.Empty)];
+        if (active.Length < 2)
         {
-            SeatSettings[] active = [.. Settings.Seats.Where(seat => seat.Controller != Controller.Empty)];
-            if (active.Length < 2)
-            {
-                return StartProblem.NeedTwoPlayers;
-            }
-            if (active.All(seat => seat.Team == active[0].Team))
-            {
-                return StartProblem.NeedTwoTeams;
-            }
-            return Enumerable.Range(0, Seats.Length).All(seat => !IsHuman(seat) || Seats[seat].Ready)
-                ? StartProblem.None
-                : StartProblem.PlayersNotReady;
+            return StartProblem.NeedTwoPlayers;
         }
+        if (active.All(seat => seat.Team == active[0].Team))
+        {
+            return StartProblem.NeedTwoTeams;
+        }
+        if (Sides.IsAnyTooLarge(Settings, rules))
+        {
+            return StartProblem.TeamTooLarge;
+        }
+        return Enumerable.Range(0, Seats.Length).All(seat => !IsHuman(seat) || Seats[seat].Ready)
+            ? StartProblem.None
+            : StartProblem.PlayersNotReady;
     }
 
     internal void Sync(StateSync s)

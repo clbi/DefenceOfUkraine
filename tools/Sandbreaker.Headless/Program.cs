@@ -6,13 +6,14 @@ using Sandbreaker.Simulation.State;
 
 // Plays matches between computer opponents without graphics.
 //
+//   --game <id>         sandbreaker (default) or ukraine
 //   --map <id>          map file name without .json (default: every map in turn)
 //   --matches <n>       number of matches, each with its own seed (default 1)
 //   --seed <n>          first seed (default 1)
 //   --minutes <n>       game time limit per match (default 90)
 //   --level <easy|normal|hard>, or a comma list with one level per seat
 //   --factions <a,b,..> faction ids per seat (default: rotates with the seed)
-//   --teams <0,0,1,1>   team per seat (default: free for all)
+//   --teams <0,0,1,1>   team per seat (default: free for all, or by faction where the game says so)
 //   --credits <n>       starting credits
 //   --verify            run every match twice in step and compare the state every tick
 //   --quiet             only the summary
@@ -20,8 +21,9 @@ using Sandbreaker.Simulation.State;
 
 var options = ParseOptions(args);
 string root = FindRoot();
-GameData data = GameData.LoadFromDirectory(Path.Combine(root, "game/data/balance"));
-string mapFolder = Path.Combine(root, "game/data/maps");
+string dataFolder = Path.Combine(root, "game/data", Text("game", "sandbreaker") is "sandbreaker" ? "" : Text("game", ""));
+GameData data = GameData.LoadFromDirectory(Path.Combine(dataFolder, "balance"));
+string mapFolder = Path.Combine(dataFolder, "maps");
 string[] mapIds = options.TryGetValue("map", out string? mapOption)
     ? mapOption.Split(',')
     : [.. Directory.GetFiles(mapFolder, "*.json").Select(file => Path.GetFileNameWithoutExtension(file)).Order(StringComparer.Ordinal)];
@@ -146,6 +148,7 @@ MatchSettings MakeSettings(MapData map, ulong seed)
             StartPosition = seat,
         };
     }
+    Sides.Arrange(settings, map, data);
     return settings;
 }
 

@@ -108,8 +108,9 @@ public partial class MatchSetupView : HBoxContainer
         _credits = grid.Add(MenuUi.Options(credits.Select(amount => $"{amount}"), 0, i => Setup.SetCredits(credits[i])).Wide());
         grid.Add(MenuUi.Label(Loc.T("menu.setup.speed")));
         _speed = grid.Add(MenuUi.Options(Speeds.Select(percent => $"{percent} %"), 0, i => Setup.SetSpeed(Speeds[i])).Wide());
-        grid.Add(MenuUi.Label(Loc.T("menu.setup.sand_beast")));
+        Label beast = grid.Add(MenuUi.Label(Loc.T("menu.setup.sand_beast")));
         _beast = grid.Add(MenuUi.Switch(true, Setup.SetSandBeast));
+        beast.Visible = _beast.Visible = _content.Data.Rules.SandBeast is not null;
     }
 
     /// <summary>For example "Free for all" or "3 vs 1".</summary>
@@ -174,7 +175,7 @@ public partial class SeatRow : PanelContainer
         _kick.CustomMinimumSize = new Vector2(44, 44);
         _kick.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 
-        _emblem = row.Add(MenuUi.Icon("factions/halcyon", 48));
+        _emblem = row.Add(MenuUi.Icon($"factions/{factions[0].Id}", 48));
         _faction = row.Add(MenuUi.Options(factions.Select(faction => Loc.T($"faction.{faction.Id}.name")), 0,
             index => Setup.SetFaction(Seat, index)).Wide(1.6f));
         _color = row.Add(MenuUi.Options(PlayerPalette.Entries.Select(entry => Loc.T($"menu.color.{entry.Id}")), 0,
@@ -185,6 +186,8 @@ public partial class SeatRow : PanelContainer
         _team.CustomMinimumSize = new Vector2(136, 48);
         _start = row.Add(MenuUi.Options([], -1, index => Setup.SetStart(Seat, index)));
         _start.CustomMinimumSize = new Vector2(124, 48);
+        // Where the faction decides the team there is nothing to choose.
+        _team.Visible = !App.App.Instance.Content.Data.Rules.Teams.ByFaction;
         _choices = [_swatch, _emblem, _faction, _color, _team, _start];
         foreach (Control choice in _choices)
         {

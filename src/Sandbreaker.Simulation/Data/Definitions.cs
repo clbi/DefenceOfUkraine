@@ -25,7 +25,28 @@ public abstract record Definition
     public int Index { get; internal set; }
 }
 
-public sealed record UnitDef : Definition
+/// <summary>A unit, building or weapon.</summary>
+public abstract record Item : Definition
+{
+    /// <summary>
+    /// The id in Sandbreaker whose part this item plays, or null when it plays its own. The computer
+    /// opponent, the sounds and missing pictures go by it, so that a second game can have items of its own.
+    /// </summary>
+    public required string? StandsFor { get; init; }
+
+    public string Kind => StandsFor ?? Id;
+}
+
+/// <summary>A unit or building, which may belong to some factions only.</summary>
+public abstract record ProducedItem : Item
+{
+    /// <summary>Factions that may have it. Empty means all.</summary>
+    public required IReadOnlyList<string> Factions { get; init; }
+
+    public bool IsFor(FactionDef faction) => Factions.Count == 0 || Factions.Contains(faction.Id);
+}
+
+public sealed record UnitDef : ProducedItem
 {
     public required UnitCategory Category { get; init; }
     public required ArmorType Armor { get; init; }
@@ -39,7 +60,6 @@ public sealed record UnitDef : Definition
     public required string? Weapon { get; init; }
     public required string? ProducedAt { get; init; }
     public required IReadOnlyList<string> Requires { get; init; }
-    public required IReadOnlyList<string> Factions { get; init; }
     public required bool CanCrush { get; init; }
     public required bool Crushable { get; init; }
     public required bool CanCapture { get; init; }
@@ -61,7 +81,7 @@ public sealed record UnitDef : Definition
     public IReadOnlyList<BuildingDef> RequiresDefs { get; internal set; } = [];
 }
 
-public sealed record BuildingDef : Definition
+public sealed record BuildingDef : ProducedItem
 {
     public required BuildingRole Role { get; init; }
     public required ArmorType Armor { get; init; }
@@ -109,7 +129,7 @@ public sealed record DamageTable
     };
 }
 
-public sealed record WeaponDef : Definition
+public sealed record WeaponDef : Item
 {
     public required int Damage { get; init; }
     public required int Range { get; init; }
@@ -139,6 +159,30 @@ public sealed record PalacePower
     public WeaponDef? WeaponDef { get; internal set; }
 }
 
+public enum ReinforcementSender { Eu, Nato }
+
+/// <summary>Units that arrive together.</summary>
+public sealed record ReinforcementPackage
+{
+    public required ReinforcementSender From { get; init; }
+
+    /// <summary>How often it is picked compared with the others.</summary>
+    public required int Weight { get; init; }
+    public required int NotBeforeTicks { get; init; }
+    public required IReadOnlyList<UnitCount> Units { get; init; }
+}
+
+/// <summary>Free units that allies send to every player of a faction now and then.</summary>
+public sealed record ReinforcementRules
+{
+    public required int FirstTicks { get; init; }
+    public required int IntervalTicks { get; init; }
+
+    /// <summary>How long before the arrival the player is told what is coming.</summary>
+    public required int WarningTicks { get; init; }
+    public required IReadOnlyList<ReinforcementPackage> Packages { get; init; }
+}
+
 public sealed record FactionDef : Definition
 {
     public required int CostPercent { get; init; }
@@ -148,4 +192,5 @@ public sealed record FactionDef : Definition
     public required int DamagePercent { get; init; }
     public required string SpecialUnit { get; init; }
     public required PalacePower PalacePower { get; init; }
+    public required ReinforcementRules? Reinforcements { get; init; }
 }

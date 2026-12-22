@@ -3,6 +3,7 @@
   "weapons": [
     {
       "id": "rifle",
+      "standsFor": null,
       "damage": 7,
       "range": 4096,
       "minRange": 0,
@@ -25,6 +26,7 @@
     },
     {
       "id": "shoulder_rocket",
+      "standsFor": null,
       "damage": 40,
       "range": 5632,
       "minRange": 0,
@@ -47,6 +49,7 @@
     },
     {
       "id": "scout_gun",
+      "standsFor": null,
       "damage": 6,
       "range": 4096,
       "minRange": 0,
@@ -69,6 +72,7 @@
     },
     {
       "id": "twin_autocannon",
+      "standsFor": null,
       "damage": 16,
       "range": 5120,
       "minRange": 0,
@@ -91,6 +95,7 @@
     },
     {
       "id": "tank_cannon",
+      "standsFor": null,
       "damage": 48,
       "range": 4608,
       "minRange": 0,
@@ -113,6 +118,7 @@
     },
     {
       "id": "hailstorm_rockets",
+      "standsFor": null,
       "damage": 80,
       "range": 8192,
       "minRange": 2560,
@@ -135,6 +141,7 @@
     },
     {
       "id": "siege_shell",
+      "standsFor": null,
       "damage": 110,
       "range": 9216,
       "minRange": 3072,
@@ -157,6 +164,7 @@
     },
     {
       "id": "resonance_wave",
+      "standsFor": null,
       "damage": 90,
       "range": 6144,
       "minRange": 0,
@@ -179,6 +187,7 @@
     },
     {
       "id": "turncoat_gas",
+      "standsFor": null,
       "damage": 0,
       "range": 5632,
       "minRange": 0,
@@ -201,6 +210,7 @@
     },
     {
       "id": "colossus_cannon",
+      "standsFor": null,
       "damage": 100,
       "range": 5120,
       "minRange": 0,
@@ -223,6 +233,7 @@
     },
     {
       "id": "oathguard_rifle",
+      "standsFor": null,
       "damage": 14,
       "range": 5120,
       "minRange": 0,
@@ -245,6 +256,7 @@
     },
     {
       "id": "shade_charge",
+      "standsFor": null,
       "damage": 3000,
       "range": 1024,
       "minRange": 0,
@@ -267,6 +279,7 @@
     },
     {
       "id": "turret_cannon",
+      "standsFor": null,
       "damage": 51,
       "range": 5632,
       "minRange": 0,
@@ -289,6 +302,7 @@
     },
     {
       "id": "turret_rockets",
+      "standsFor": null,
       "damage": 80,
       "range": 8192,
       "minRange": 0,
@@ -311,6 +325,7 @@
     },
     {
       "id": "hammerfall_warhead",
+      "standsFor": null,
       "damage": 2400,
       "range": 0,
       "minRange": 0,

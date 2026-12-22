@@ -29,7 +29,7 @@ public partial class ReplaysScreen : MenuScreen
         IEnumerable<(string Path, ReplayHeader Header)> replays = Directory.Exists(folder)
             ? Directory.GetFiles(folder, "*" + ReplayFile.Extension)
                 .Select(path => (path, ReadHeader(path)))
-                .Where(item => item.Item2 is not null)
+                .Where(item => item.Item2?.Game == App.App.Instance.Edition.Id)
                 .Select(item => (item.path, item.Item2!))
                 .OrderByDescending(item => item.Item2.SavedAt)
             : [];

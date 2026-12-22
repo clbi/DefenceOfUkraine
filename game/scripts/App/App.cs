@@ -9,6 +9,7 @@ public partial class App : Node
     private Node? _screen;
 
     public static App Instance { get; private set; } = null!;
+    public GameEdition Edition { get; private set; } = null!;
     public GameContent Content { get; private set; } = null!;
 
     /// <summary>What lobbies, matches and replays need to know about this installation.</summary>
@@ -17,11 +18,26 @@ public partial class App : Node
     public override void _EnterTree()
     {
         Instance = this;
-        Loc.Load("en");
+        ChooseGame(GameEdition.Sandbreaker);
         Settings.Load();
-        Content = new GameContent();
+    }
+
+    /// <summary>Loads another of the games. Screens made before this keep showing the old one.</summary>
+    public void ChooseGame(GameEdition edition)
+    {
+        if (edition == Edition)
+        {
+            return;
+        }
+        Edition = edition;
+        Loc.Load("en", edition);
+        Content = new GameContent(edition);
         Context = new GameContext(
-            ProjectSettings.GetSetting("application/config/version").AsString(), Content.Data, Content.Maps, SaveUserFile);
+            ProjectSettings.GetSetting("application/config/version").AsString(), Content.Data, Content.Maps, SaveUserFile)
+        {
+            Game = edition.Id,
+        };
+        Match.ArtLibrary.Unload();
     }
 
     public override void _Ready() => Settings.Current.Apply();

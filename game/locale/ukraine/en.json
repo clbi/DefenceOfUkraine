@@ -1,0 +1,9 @@
+{
+  "app.title": "Defence of Ukraine",
+  "faction.ukraine.name": "Ukraine",
+  "faction.russia.name": "Russia",
+  "map.placeholder.name": "Placeholder",
+  "map.placeholder.description": "Stands in until the real maps arrive.",
+  "hud.palace.ukraine": "Long-range strike",
+  "hud.palace.russia": "Long-range strike"
+}

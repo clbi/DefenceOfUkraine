@@ -26,7 +26,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
     {
         RepairBuildings();
         FirePalace();
-        BuildingDef hub = situation.Data.Buildings.First(def => def.Role == BuildingRole.FabricationHub);
+        BuildingDef hub = situation.TypeOf(BuildingRole.FabricationHub);
         if (situation.CountOf(hub) == 0)
         {
             Deploy(hub);
@@ -48,8 +48,8 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
             // Missions decide themselves what the enemy has. A base without income may be meant that way.
             return null;
         }
-        BuildingDef refinery = situation.Data.Buildings.First(def => def.Role == BuildingRole.Refinery);
-        UnitDef harvester = situation.Data.Units.First(def => def.IsHarvester);
+        BuildingDef refinery = situation.TypeOf(BuildingRole.Refinery);
+        UnitDef harvester = situation.Data.Units.First(def => def.IsHarvester && def.IsFor(situation.Player.Faction));
         if (situation.World.Units.Any(unit => unit.TrueOwner == situation.Seat && unit.Def.IsHarvester)
             || !refinery.RequiresDefs.All(required => situation.CountOf(required) > 0))
         {
@@ -240,7 +240,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         return IsBasic(def) || armyIsReady ? Math.Max(0, left) : 0;
     }
 
-    private BuildingDef Slab() => situation.Data.Buildings.First(def => def.Role == BuildingRole.Foundation);
+    private BuildingDef Slab() => situation.TypeOf(BuildingRole.Foundation);
 
     private void Place(BuildingDef ready, BuildingDef? goal)
     {
@@ -278,7 +278,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
 
     private BuildingDef? NextGoal()
     {
-        BuildingDef power = situation.Data.Buildings.First(def => def.Role == BuildingRole.Power);
+        BuildingDef power = situation.TypeOf(BuildingRole.Power);
         BuildingDef? goal = NextInOrder() ?? NextExtra();
         Player player = situation.Player;
         int needed = player.PowerUsed + (goal?.PowerUsed ?? 0);
@@ -289,9 +289,9 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
     private BuildingDef? NextInOrder()
     {
         var wanted = new int[situation.Data.Buildings.Count];
-        foreach (string id in situation.Profile.BuildOrder)
+        foreach (string kind in situation.Profile.BuildOrder)
         {
-            BuildingDef def = situation.Data.Building(id);
+            BuildingDef def = situation.Data.Buildings.First(def => def.Kind == kind && def.IsFor(situation.Player.Faction));
             wanted[def.Index]++;
             if (situation.CountOf(def) < wanted[def.Index] && FirstPossible(def) is { } possible)
             {
@@ -323,7 +323,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
 
     private BuildingDef? NeedsSilo()
     {
-        BuildingDef silo = situation.Data.Buildings.First(def => def.Role == BuildingRole.Silo);
+        BuildingDef silo = situation.TypeOf(BuildingRole.Silo);
         Player player = situation.Player;
         bool full = player.StorageCapacity > 0 && player.Stored * 10L >= player.StorageCapacity * 9L;
         return full && situation.CountOf(silo) < MaxSilos && IsPossible(silo) ? silo : null;

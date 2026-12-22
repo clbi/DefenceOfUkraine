@@ -27,6 +27,7 @@ public sealed class SkirmishSetup : IMatchSetup
         Settings.Seats[0].Controller = Controller.Human;
         Settings.Seats[0].Name = playerName;
         Settings.Seats[1].Controller = Controller.AiNormal;
+        Sides.Arrange(Settings, Map, content.Data);
     }
 
     public event Action? Changed;
@@ -36,8 +37,8 @@ public sealed class SkirmishSetup : IMatchSetup
     public int LocalSeat => 0;
     public bool CanEditMatch => true;
 
-    /// <summary>True when at least two teams take part.</summary>
-    public bool CanStart => Settings.Seats.Where(seat => seat.Controller != Controller.Empty)
+    /// <summary>True when at least two teams take part, and none is too large.</summary>
+    public bool CanStart => !Sides.IsAnyTooLarge(Settings, _content.Data.Rules.Teams) && Settings.Seats.Where(seat => seat.Controller != Controller.Empty)
         .Select(seat => seat.Team).Distinct().Count() > 1;
 
     public bool CanEditSeat(int seat) => Settings.Seats[seat].Controller != Controller.Empty;
@@ -56,12 +57,21 @@ public sealed class SkirmishSetup : IMatchSetup
     public bool CanKick(int seat) => false;
     public void Kick(int seat) { }
 
-    public void SetKind(int seat, SeatKind kind) => Change(() => Settings.Seats[seat].Controller = kind switch
+    public void SetKind(int seat, SeatKind kind) => Change(() =>
     {
-        SeatKind.AiEasy => Controller.AiEasy,
-        SeatKind.AiNormal => Controller.AiNormal,
-        SeatKind.AiHard => Controller.AiHard,
-        _ => Controller.Empty,
+        SeatSettings settings = Settings.Seats[seat];
+        bool isNew = settings.Controller == Controller.Empty;
+        settings.Controller = kind switch
+        {
+            SeatKind.AiEasy => Controller.AiEasy,
+            SeatKind.AiNormal => Controller.AiNormal,
+            SeatKind.AiHard => Controller.AiHard,
+            _ => Controller.Empty,
+        };
+        if (isNew)
+        {
+            Sides.Join(Settings, seat, _content.Data);
+        }
     });
 
     public void SetFaction(int seat, int faction) => Change(() => Settings.Seats[seat].Faction = faction);
@@ -123,6 +133,7 @@ public sealed class SkirmishSetup : IMatchSetup
     private void Change(Action change)
     {
         change();
+        Sides.Arrange(Settings, Map, _content.Data);
         Changed?.Invoke();
     }
 }

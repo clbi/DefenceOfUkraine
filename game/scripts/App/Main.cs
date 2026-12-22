@@ -11,6 +11,10 @@ public partial class Main : Node
     private static void Start()
     {
         string[] args = OS.GetCmdlineUserArgs();
+        if (Skirmish.Option(args, "--game") is { } game)
+        {
+            App.Instance.ChooseGame(GameEdition.Find(game) ?? throw new ArgumentException($"Unknown game '{game}'."));
+        }
         if (Skirmish.IsRequested(args))
         {
             App.Instance.StartMatch(Skirmish.Create(App.Instance.Content, args));

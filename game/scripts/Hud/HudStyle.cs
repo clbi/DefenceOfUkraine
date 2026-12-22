@@ -1,6 +1,8 @@
 using Godot;
 using Sandbreaker.Game.App;
+using Sandbreaker.Game.Menus;
 using Sandbreaker.Simulation.Core;
+using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Game.Hud;
 
@@ -20,7 +22,7 @@ internal static class HudStyle
     public static Theme Theme { get; } = MakeTheme();
 
     /// <summary>A picture in assets/art/ui, without the file ending.</summary>
-    public static Texture2D Art(string name) => GD.Load<Texture2D>($"res://assets/art/ui/{name}.png");
+    public static Texture2D Art(string name) => MenuUi.Art(name);
     public static Texture2D Icon(string name) => Art($"icons/{name}");
 
     public static string Clock(int ticks)
@@ -32,6 +34,11 @@ internal static class HudStyle
     }
 
     public static string UnitName(string id) => Loc.T($"unit.{id}.name");
+
+    /// <summary>For example "2 Leopard 2A6, 1 CAESAR".</summary>
+    public static string Contents(ReinforcementPackage package) =>
+        string.Join(", ", package.Units.Select(entry => $"{entry.Count} {UnitName(entry.Unit)}"));
+
     public static string BuildingName(string id) => Loc.T($"building.{id}.name");
 
     public static Label Label(string text = "", int size = 18, Color? color = null)

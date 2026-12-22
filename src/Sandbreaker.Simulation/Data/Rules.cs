@@ -9,7 +9,9 @@ public sealed record Rules
     public required ConstructionRules Construction { get; init; }
     public required SpaceportRules Spaceport { get; init; }
     public required CrystalRules Crystal { get; init; }
-    public required SandBeastRules SandBeast { get; init; }
+    /// <summary>Null in a game without the Maw.</summary>
+    public required SandBeastRules? SandBeast { get; init; }
+    public required TeamRules Teams { get; init; }
     public required TerrainSpeedRules TerrainSpeedPercent { get; init; }
     public required StartRules Start { get; init; }
 }
@@ -60,6 +62,16 @@ public sealed record CrystalRules
     public required int RichAmountPerTile { get; init; }
     public required int RegrowIntervalTicks { get; init; }
     public required int RegrowAmount { get; init; }
+}
+
+public sealed record TeamRules
+{
+    /// <summary>
+    /// Everyone with the same faction is in one team, and the start positions of a map are shared
+    /// out between the factions in order.
+    /// </summary>
+    public required bool ByFaction { get; init; }
+    public required int MaxSize { get; init; }
 }
 
 public sealed record SandBeastRules

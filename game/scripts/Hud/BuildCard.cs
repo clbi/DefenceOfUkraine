@@ -1,4 +1,5 @@
 using Godot;
+using Sandbreaker.Game.Menus;
 using Sandbreaker.Simulation.Commands;
 using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
@@ -11,7 +12,7 @@ internal enum CardKind { Building, Unit, Spaceport }
 /// <summary>
 /// One thing to build. Left click queues it or picks up a finished building, right click cancels one.
 /// </summary>
-internal partial class BuildCard(Hud hud, CardKind kind, Definition definition) : Control
+internal partial class BuildCard(Hud hud, CardKind kind, ProducedItem definition) : Control
 {
     public const int CardWidth = 96;
     public const int CardHeight = 98;
@@ -24,14 +25,14 @@ internal partial class BuildCard(Hud hud, CardKind kind, Definition definition) 
     private readonly record struct State(
         bool Locked, bool Affordable, int Cost, int Count, bool First, bool Ready, bool Starved, int Permille, int Color, bool Hovered, bool Blink);
 
-    private readonly Texture2D _picture = HudStyle.Art($"cameos/{definition.Id}");
-    private readonly Texture2D _team = HudStyle.Art($"cameos/{definition.Id}_team");
+    private readonly Texture2D _picture = MenuUi.Cameo(definition);
+    private readonly Texture2D _team = MenuUi.Cameo(definition, team: true);
     private readonly Texture2D _lock = HudStyle.Icon("locked");
     private State _state;
     private bool _hovered;
 
     public CardKind Kind { get; } = kind;
-    public Definition Definition { get; } = definition;
+    public ProducedItem Definition { get; } = definition;
     public string DisplayName => Kind == CardKind.Building
         ? HudStyle.BuildingName(Definition.Id)
         : HudStyle.UnitName(Definition.Id);

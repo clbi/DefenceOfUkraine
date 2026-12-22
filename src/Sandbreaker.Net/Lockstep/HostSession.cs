@@ -347,6 +347,7 @@ public sealed class HostSession : NetworkSession
         Remote? remote = _remotes.Find(item => item.Ticket == hello.Ticket && !item.Gone);
         NetError error =
             hello.Version != Context.Version ? NetError.VersionMismatch
+            : hello.Game != Context.Game ? NetError.OtherGame
             : hello.DataHash != Context.Data.ContentHash ? NetError.BalanceMismatch
             : !hello.Maps.Split('\n').Contains(HelloMessage.MapKey(Simulation.Map)) ? NetError.MapMismatch
             : remote is null || IsDesynced || hello.NextStep > NextStep ? NetError.MatchInProgress

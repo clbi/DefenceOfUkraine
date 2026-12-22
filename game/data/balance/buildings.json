@@ -3,6 +3,8 @@
   "buildings": [
     {
       "id": "fabrication_hub",
+      "standsFor": null,
+      "factions": [],
       "width": 3,
       "height": 3,
       "cost": 0,
@@ -22,6 +24,8 @@
     },
     {
       "id": "foundation_slab",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 40,
@@ -41,6 +45,8 @@
     },
     {
       "id": "power_plant",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 300,
@@ -60,6 +66,8 @@
     },
     {
       "id": "refinery",
+      "standsFor": null,
+      "factions": [],
       "width": 3,
       "height": 2,
       "cost": 1500,
@@ -81,6 +89,8 @@
     },
     {
       "id": "silo",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 200,
@@ -102,6 +112,8 @@
     },
     {
       "id": "barracks",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 350,
@@ -123,6 +135,8 @@
     },
     {
       "id": "light_factory",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 600,
@@ -144,6 +158,8 @@
     },
     {
       "id": "heavy_factory",
+      "standsFor": null,
+      "factions": [],
       "width": 3,
       "height": 2,
       "cost": 1100,
@@ -165,6 +181,8 @@
     },
     {
       "id": "radar",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 700,
@@ -186,6 +204,8 @@
     },
     {
       "id": "repair_pad",
+      "standsFor": null,
+      "factions": [],
       "width": 3,
       "height": 3,
       "cost": 800,
@@ -207,6 +227,8 @@
     },
     {
       "id": "wall",
+      "standsFor": null,
+      "factions": [],
       "width": 1,
       "height": 1,
       "cost": 50,
@@ -228,6 +250,8 @@
     },
     {
       "id": "cannon_turret",
+      "standsFor": null,
+      "factions": [],
       "width": 1,
       "height": 1,
       "cost": 425,
@@ -249,6 +273,8 @@
     },
     {
       "id": "rocket_turret",
+      "standsFor": null,
+      "factions": [],
       "width": 1,
       "height": 1,
       "cost": 722,
@@ -270,6 +296,8 @@
     },
     {
       "id": "research_center",
+      "standsFor": null,
+      "factions": [],
       "width": 2,
       "height": 2,
       "cost": 1500,
@@ -292,6 +320,8 @@
     },
     {
       "id": "spaceport",
+      "standsFor": null,
+      "factions": [],
       "width": 3,
       "height": 3,
       "cost": 1500,
@@ -314,6 +344,8 @@
     },
     {
       "id": "palace",
+      "standsFor": null,
+      "factions": [],
       "width": 3,
       "height": 3,
       "cost": 2500,

@@ -1,5 +1,6 @@
 using Godot;
 using Sandbreaker.Game.App;
+using Sandbreaker.Game.Menus;
 using Sandbreaker.Simulation.Commands;
 using Sandbreaker.Simulation.Core;
 using Sandbreaker.Simulation.Data;
@@ -53,12 +54,12 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         Building? building = _shown.Count == 1 ? hud.World.FindBuilding(_shown[0]) : null;
         if (building is not null)
         {
-            AddOne(building.Def.Id, HudStyle.BuildingName(building.Def.Id), building.Owner);
+            AddOne(building.Def, HudStyle.BuildingName(building.Def.Id), building.Owner);
             AddBuildingActions(building);
         }
         else if (units.Length == 1)
         {
-            AddOne(units[0].Def.Id, HudStyle.UnitName(units[0].Def.Id), units[0].Owner);
+            AddOne(units[0].Def, HudStyle.UnitName(units[0].Def.Id), units[0].Owner);
             AddUnitActions(units);
         }
         else if (units.Length > 1)
@@ -67,7 +68,7 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
             {
                 Unit first = type.First();
                 var column = new VBoxContainer();
-                column.AddChild(Cameo(first.Def.Id, first.Owner, new Vector2(72, 54), HudStyle.UnitName(first.Def.Id)));
+                column.AddChild(Cameo(first.Def, first.Owner, new Vector2(72, 54), HudStyle.UnitName(first.Def.Id)));
                 Label count = HudStyle.Label($"× {type.Count()}");
                 count.HorizontalAlignment = HorizontalAlignment.Center;
                 column.AddChild(count);
@@ -78,9 +79,9 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         ResetSize();
     }
 
-    private void AddOne(string id, string name, int owner)
+    private void AddOne(Item item, string name, int owner)
     {
-        _row.AddChild(Cameo(id, owner, new Vector2(96, 72), ""));
+        _row.AddChild(Cameo(item, owner, new Vector2(96, 72), ""));
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(220, 0) };
         column.AddChild(HudStyle.Label(name, 20));
         _health = new Meter { CustomMinimumSize = new Vector2(0, 8) };
@@ -187,13 +188,13 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         _healthText!.Text = $"{health}/{max}";
     }
 
-    private Control Cameo(string id, int owner, Vector2 size, string tooltip)
+    private Control Cameo(Item item, int owner, Vector2 size, string tooltip)
     {
         var frame = new Control { CustomMinimumSize = size, TooltipText = tooltip, SizeFlagsVertical = SizeFlags.ShrinkCenter };
         Color team = PlayerColors.ColorOf(hud.World.Players[owner].Color);
-        foreach ((string file, Color tint) in new[] { (id, Colors.White), ($"{id}_team", team) })
+        foreach ((bool isTeam, Color tint) in new[] { (false, Colors.White), (true, team) })
         {
-            TextureRect layer = HudStyle.Picture(HudStyle.Art($"cameos/{file}"), 0, tint);
+            TextureRect layer = HudStyle.Picture(MenuUi.Cameo(item, isTeam), 0, tint);
             frame.AddChild(layer);
             layer.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         }

@@ -6,7 +6,7 @@ namespace Sandbreaker.Net;
 /// <summary>What a list of replays shows about one of them.</summary>
 /// <param name="Playable">False when it was saved by another version, or with other balance or map files.</param>
 public sealed record ReplayHeader(
-    string Version, DateTimeOffset SavedAt, int LengthTicks, int WinningTeam, MatchSettings Settings, bool Playable)
+    string Version, DateTimeOffset SavedAt, int LengthTicks, int WinningTeam, MatchSettings Settings, string Game, bool Playable)
 {
     /// <summary>Playing time at normal speed, with pauses.</summary>
     public TimeSpan Length => TimeSpan.FromSeconds((double)LengthTicks / WorldMath.TicksPerSecond);
@@ -20,7 +20,7 @@ public static class ReplayFile
     public const string Folder = "replays";
     public const string Extension = ".sbreplay";
 
-    private const int FormatVersion = 1;
+    private const int FormatVersion = 2;
     private const int MaxHeaderLength = 64 * 1024;
     private static ReadOnlySpan<byte> Magic => "SBRP"u8;
 
@@ -28,6 +28,7 @@ public static class ReplayFile
     {
         public int Format = FormatVersion;
         public string Version = "";
+        public string Game = "sandbreaker";
         public string DataHash = "";
         public string MapHash = "";
         public ulong SavedAt;
@@ -40,11 +41,16 @@ public static class ReplayFile
         public void Sync(StateSync s)
         {
             s.Int(ref Format);
-            if (Format != FormatVersion)
+            if (Format is < 1 or > FormatVersion)
             {
                 throw new InvalidDataException($"Unsupported replay format {Format}.");
             }
             s.String(ref Version);
+            // Format 1 is from before there was more than one game.
+            if (Format >= 2)
+            {
+                s.String(ref Game);
+            }
             s.String(ref DataHash);
             s.String(ref MapHash);
             s.ULong(ref SavedAt);
@@ -93,6 +99,7 @@ public static class ReplayFile
         var content = new Content
         {
             Version = context.Version,
+            Game = context.Game,
             DataHash = context.Data.ContentHash,
             MapHash = simulation.Map.ContentHash,
             SavedAt = (ulong)now.ToUnixTimeSeconds(),
@@ -144,6 +151,7 @@ public static class ReplayFile
         content.Steps,
         content.WinningTeam,
         content.Settings,
-        content.Version == context.Version && content.DataHash == context.Data.ContentHash
+        content.Game,
+        content.Version == context.Version && content.Game == context.Game && content.DataHash == context.Data.ContentHash
             && context.FindMap(content.Settings.MapId)?.ContentHash == content.MapHash);
 }

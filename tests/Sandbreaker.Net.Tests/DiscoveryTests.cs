@@ -8,7 +8,7 @@ public class DiscoveryTests
         const int port = 47699;
         GameContext context = TestTable.Context();
         using var browser = new LanBrowser(context, port);
-        var game = new LanGame("Claire", "big", 1, 3, context.Version);
+        var game = new LanGame("Claire", "big", 1, 3, context.Version, context.Game);
         using (var announcer = new LanAnnouncer(5000, port))
         {
             Assert.True(announcer.IsVisible);

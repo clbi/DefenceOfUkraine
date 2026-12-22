@@ -3,6 +3,7 @@
   "units": [
     {
       "id": "trooper",
+      "standsFor": null,
       "category": "infantry",
       "armor": "none",
       "cost": 60,
@@ -27,6 +28,7 @@
     },
     {
       "id": "rocket_trooper",
+      "standsFor": null,
       "category": "infantry",
       "armor": "none",
       "cost": 120,
@@ -51,6 +53,7 @@
     },
     {
       "id": "engineer",
+      "standsFor": null,
       "category": "infantry",
       "armor": "none",
       "cost": 400,
@@ -77,6 +80,7 @@
     },
     {
       "id": "scout",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "light",
       "cost": 200,
@@ -101,6 +105,7 @@
     },
     {
       "id": "armored_car",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "light",
       "cost": 350,
@@ -125,6 +130,7 @@
     },
     {
       "id": "battle_tank",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "heavy",
       "cost": 700,
@@ -149,6 +155,7 @@
     },
     {
       "id": "rocket_truck",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "light",
       "cost": 750,
@@ -175,6 +182,7 @@
     },
     {
       "id": "siege_vehicle",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "light",
       "cost": 900,
@@ -201,6 +209,7 @@
     },
     {
       "id": "harvester",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "light",
       "cost": 900,
@@ -225,6 +234,7 @@
     },
     {
       "id": "base_crawler",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "heavy",
       "cost": 2800,
@@ -251,6 +261,7 @@
     },
     {
       "id": "skylift",
+      "standsFor": null,
       "category": "aircraft",
       "armor": "aircraft",
       "cost": 900,
@@ -277,6 +288,7 @@
     },
     {
       "id": "resonance_tank",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "heavy",
       "cost": 900,
@@ -305,6 +317,7 @@
     },
     {
       "id": "turncoat_truck",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "light",
       "cost": 850,
@@ -333,6 +346,7 @@
     },
     {
       "id": "colossus_tank",
+      "standsFor": null,
       "category": "vehicle",
       "armor": "heavy",
       "cost": 1500,
@@ -361,6 +375,7 @@
     },
     {
       "id": "oathguard",
+      "standsFor": null,
       "category": "infantry",
       "armor": "none",
       "cost": 0,
@@ -387,6 +402,7 @@
     },
     {
       "id": "shade",
+      "standsFor": null,
       "category": "infantry",
       "armor": "none",
       "cost": 0,

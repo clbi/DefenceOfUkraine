@@ -3,7 +3,7 @@ using Sandbreaker.Simulation.Core;
 namespace Sandbreaker.Net;
 
 /// <summary>What a host tells the local network about its lobby.</summary>
-public sealed record LanGame(string HostName, string MapId, int Players, int OpenSeats, string Version);
+public sealed record LanGame(string HostName, string MapId, int Players, int OpenSeats, string Version, string Game);
 
 /// <summary>A lobby found on the local network. Join it with <see cref="Address"/> and <see cref="Port"/>.</summary>
 public sealed record FoundGame(string Address, int Port, LanGame Game, bool VersionMatches);
@@ -42,7 +42,7 @@ internal static class LanProtocol
     {
         id = 0;
         port = 0;
-        game = new LanGame("", "", 0, 0, "");
+        game = new LanGame("", "", 0, 0, "", "");
         try
         {
             Sync(new StateReader(packet), ref id, ref port, ref game);
@@ -62,7 +62,7 @@ internal static class LanProtocol
         {
             throw new InvalidDataException("Not a Sandbreaker packet.");
         }
-        (string hostName, string mapId, int players, int openSeats, string version) = game;
+        (string hostName, string mapId, int players, int openSeats, string version, string kind) = game;
         s.ULong(ref id);
         s.Int(ref port);
         s.String(ref hostName);
@@ -70,6 +70,7 @@ internal static class LanProtocol
         s.Int(ref players);
         s.Int(ref openSeats);
         s.String(ref version);
-        game = new LanGame(Message.CleanText(hostName, Message.MaxNameLength), mapId, players, openSeats, version);
+        s.String(ref kind);
+        game = new LanGame(Message.CleanText(hostName, Message.MaxNameLength), mapId, players, openSeats, version, kind);
     }
 }
