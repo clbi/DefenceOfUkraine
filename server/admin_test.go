@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -145,6 +146,32 @@ func TestPasswordOnlyOpensTheFirstRegistration(t *testing.T) {
 	if again, err = openPasskeys(folder); err != nil || again.count() != 0 {
 		t.Fatal("the reset did not forget the passkey")
 	}
+}
+
+// Password managers add outputs that nobody asked for, such as credProps.
+func TestPasskeysFromPasswordManagersWork(t *testing.T) {
+	_, url, _, store := startAdmin(t)
+	b, d := newBrowser(t, url), newDevice(store)
+	b.post("password", `{"password":"`+testPassword+`"}`, http.StatusOK)
+	chatty := func(answer string) string {
+		var fields map[string]any
+		if err := json.Unmarshal([]byte(answer), &fields); err != nil {
+			t.Fatal(err)
+		}
+		fields["clientExtensionResults"] = map[string]any{"credProps": map[string]any{"rk": true}, "somethingNew": 1}
+		changed, _ := json.Marshal(fields)
+		return string(changed)
+	}
+	creation, err := virtualwebauthn.ParseAttestationOptions(b.post("register/begin", "", http.StatusOK))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.post("register/finish", chatty(virtualwebauthn.CreateAttestationResponse(d.party, d.auth, d.key, *creation)), http.StatusOK)
+	request, err := virtualwebauthn.ParseAssertionOptions(b.post("login/begin", "", http.StatusOK))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.post("login/finish", chatty(virtualwebauthn.CreateAssertionResponse(d.party, d.auth, d.key, *request)), http.StatusOK)
 }
 
 func TestOnlyRegisteredPasskeysLogIn(t *testing.T) {
