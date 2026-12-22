@@ -114,7 +114,7 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
             _rallyHint = HudStyle.Label(size: 15, color: HudStyle.Muted);
             column.AddChild(_rallyHint);
             // Wide enough for every hint, so that the buttons stay in place when it changes.
-            column.CustomMinimumSize = new Vector2(310, 0);
+            column.CustomMinimumSize = new Vector2(360, 0);
             _rally = AddAction(HudStyle.Button(hud, Loc.T("hud.action.rally"),
                 () => hud.Match.SetMode(hud.Match.Mode == PointerMode.Rally ? PointerMode.Select : PointerMode.Rally),
                 "rally", Loc.T("hud.action.rally.tooltip")));
