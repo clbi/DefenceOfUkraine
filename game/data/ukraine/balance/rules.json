@@ -63,15 +63,23 @@
   "start": {
     "units": [
       {
-        "unit": "base_crawler",
+        "unit": "command_vehicle",
         "count": 1
       },
       {
-        "unit": "scout",
+        "unit": "kozak_2m",
         "count": 1
       },
       {
-        "unit": "trooper",
+        "unit": "tigr_m",
+        "count": 1
+      },
+      {
+        "unit": "ua_rifleman",
+        "count": 3
+      },
+      {
+        "unit": "ru_rifleman",
         "count": 3
       }
     ]

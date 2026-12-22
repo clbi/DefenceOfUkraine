@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "buildings": [
     {
-      "id": "fabrication_hub",
-      "standsFor": null,
+      "id": "command_post",
+      "standsFor": "fabrication_hub",
       "factions": [],
       "width": 3,
       "height": 3,
@@ -23,8 +23,8 @@
       "needsPower": false
     },
     {
-      "id": "foundation_slab",
-      "standsFor": null,
+      "id": "foundation",
+      "standsFor": "foundation_slab",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -44,8 +44,8 @@
       "needsPower": false
     },
     {
-      "id": "power_plant",
-      "standsFor": null,
+      "id": "generator_station",
+      "standsFor": "power_plant",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -65,8 +65,8 @@
       "needsPower": false
     },
     {
-      "id": "refinery",
-      "standsFor": null,
+      "id": "grain_elevator",
+      "standsFor": "refinery",
       "factions": [],
       "width": 3,
       "height": 2,
@@ -80,16 +80,16 @@
       "sightTiles": 5,
       "weapon": null,
       "requires": [
-        "power_plant"
+        "generator_station"
       ],
       "needsFoundation": true,
-      "grantsUnit": "harvester",
+      "grantsUnit": "combine_harvester",
       "role": "refinery",
       "needsPower": false
     },
     {
-      "id": "silo",
-      "standsFor": null,
+      "id": "grain_silo",
+      "standsFor": "silo",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -103,7 +103,7 @@
       "sightTiles": 3,
       "weapon": null,
       "requires": [
-        "refinery"
+        "grain_elevator"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -112,7 +112,7 @@
     },
     {
       "id": "barracks",
-      "standsFor": null,
+      "standsFor": "barracks",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -126,7 +126,7 @@
       "sightTiles": 4,
       "weapon": null,
       "requires": [
-        "power_plant"
+        "generator_station"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -134,8 +134,8 @@
       "needsPower": false
     },
     {
-      "id": "light_factory",
-      "standsFor": null,
+      "id": "motor_pool",
+      "standsFor": "light_factory",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -149,7 +149,7 @@
       "sightTiles": 4,
       "weapon": null,
       "requires": [
-        "refinery"
+        "grain_elevator"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -157,8 +157,8 @@
       "needsPower": false
     },
     {
-      "id": "heavy_factory",
-      "standsFor": null,
+      "id": "tank_plant",
+      "standsFor": "heavy_factory",
       "factions": [],
       "width": 3,
       "height": 2,
@@ -172,7 +172,7 @@
       "sightTiles": 4,
       "weapon": null,
       "requires": [
-        "light_factory"
+        "motor_pool"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -180,8 +180,8 @@
       "needsPower": false
     },
     {
-      "id": "radar",
-      "standsFor": null,
+      "id": "radar_station",
+      "standsFor": "radar",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -195,7 +195,7 @@
       "sightTiles": 10,
       "weapon": null,
       "requires": [
-        "refinery"
+        "grain_elevator"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -203,8 +203,8 @@
       "needsPower": true
     },
     {
-      "id": "repair_pad",
-      "standsFor": null,
+      "id": "repair_workshop",
+      "standsFor": "repair_pad",
       "factions": [],
       "width": 3,
       "height": 3,
@@ -218,7 +218,7 @@
       "sightTiles": 4,
       "weapon": null,
       "requires": [
-        "heavy_factory"
+        "tank_plant"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -226,8 +226,8 @@
       "needsPower": false
     },
     {
-      "id": "wall",
-      "standsFor": null,
+      "id": "concrete_barrier",
+      "standsFor": "wall",
       "factions": [],
       "width": 1,
       "height": 1,
@@ -249,8 +249,8 @@
       "needsPower": false
     },
     {
-      "id": "cannon_turret",
-      "standsFor": null,
+      "id": "mt12_rapira",
+      "standsFor": "cannon_turret",
       "factions": [],
       "width": 1,
       "height": 1,
@@ -262,7 +262,7 @@
       "powerUsed": 10,
       "storage": 0,
       "sightTiles": 7,
-      "weapon": "turret_cannon",
+      "weapon": "rapira_100mm",
       "requires": [
         "barracks"
       ],
@@ -272,9 +272,11 @@
       "needsPower": true
     },
     {
-      "id": "rocket_turret",
-      "standsFor": null,
-      "factions": [],
+      "id": "skynex",
+      "standsFor": "rocket_turret",
+      "factions": [
+        "ukraine"
+      ],
       "width": 1,
       "height": 1,
       "cost": 722,
@@ -285,9 +287,9 @@
       "powerUsed": 25,
       "storage": 0,
       "sightTiles": 9,
-      "weapon": "turret_rockets",
+      "weapon": "skynex_35mm",
       "requires": [
-        "radar"
+        "radar_station"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -295,8 +297,33 @@
       "needsPower": true
     },
     {
-      "id": "research_center",
-      "standsFor": null,
+      "id": "pantsir_s1",
+      "standsFor": "rocket_turret",
+      "factions": [
+        "russia"
+      ],
+      "width": 1,
+      "height": 1,
+      "cost": 722,
+      "buildTicks": 340,
+      "health": 1113,
+      "armor": "building",
+      "powerProduced": 0,
+      "powerUsed": 25,
+      "storage": 0,
+      "sightTiles": 9,
+      "weapon": "pantsir_missiles",
+      "requires": [
+        "radar_station"
+      ],
+      "needsFoundation": true,
+      "grantsUnit": null,
+      "role": "turret",
+      "needsPower": true
+    },
+    {
+      "id": "design_bureau",
+      "standsFor": "research_center",
       "factions": [],
       "width": 2,
       "height": 2,
@@ -310,8 +337,8 @@
       "sightTiles": 5,
       "weapon": null,
       "requires": [
-        "heavy_factory",
-        "radar"
+        "tank_plant",
+        "radar_station"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -319,8 +346,8 @@
       "needsPower": false
     },
     {
-      "id": "spaceport",
-      "standsFor": null,
+      "id": "rail_terminal",
+      "standsFor": "spaceport",
       "factions": [],
       "width": 3,
       "height": 3,
@@ -334,8 +361,8 @@
       "sightTiles": 6,
       "weapon": null,
       "requires": [
-        "heavy_factory",
-        "radar"
+        "tank_plant",
+        "radar_station"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
@@ -343,8 +370,8 @@
       "needsPower": false
     },
     {
-      "id": "palace",
-      "standsFor": null,
+      "id": "general_staff",
+      "standsFor": "palace",
       "factions": [],
       "width": 3,
       "height": 3,
@@ -358,7 +385,7 @@
       "sightTiles": 8,
       "weapon": null,
       "requires": [
-        "research_center"
+        "design_bureau"
       ],
       "needsFoundation": true,
       "grantsUnit": null,
