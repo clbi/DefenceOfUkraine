@@ -78,8 +78,10 @@ Add `--game ukraine` to the skirmish and headless commands above to play the sec
 
 ## Releases and updates
 
-- Every change to `game/` or `src/` on main becomes a release: `windows-build.yml` builds it, runs all
-  tests, tries it and the update to it on Windows, and publishes it. Every running game then finds it.
+- `windows-build.yml` publishes a release every night, if `game/` or `src/` has changed since the last
+  one. To publish at once, run it by hand on main: Actions > Windows build > Run workflow.
+- Before that, and after every merge, it runs all tests and tries the game and the update to it on Windows.
+- Friends can only play together with the same version, so avoid publishing in the evening.
 - The version is `0.1.<number of the build>`. Change the first two numbers in `project.godot`, where the
   last one stays 0. A game with a version that ends with 0 was not made for a release and never updates.
 - A release has two files. `latest.json` has the version, and the name, size and SHA-256 of the zip.

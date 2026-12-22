@@ -3,16 +3,42 @@ on:
   push:
     branches: [main]
     paths: ["game/**", "src/**", ".github/workflows/windows-build.yml"]
+  # A release every night when the game has changed, or at once with "Run workflow" on main.
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: windows-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-build-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 env:
   GODOT: "4.8"
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      found: ${{ steps.compare.outputs.found }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare with the latest release
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[].tagName')
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -n "$latest" ] && git diff --quiet "$latest" HEAD -- game src; then
+            echo "Nothing in the game has changed since $latest."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
   build:
+    needs: changes
+    if: needs.changes.outputs.found == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -87,6 +113,8 @@ jobs:
           path: build/old
           retention-days: 1
   test:
+    needs: changes
+    if: needs.changes.outputs.found == 'true'
     uses: ./.github/workflows/tests.yml
   smoke:
     needs: build
@@ -152,7 +180,7 @@ jobs:
           $server.Kill()
   # Every game that is running looks for the newest release, so this reaches all players.
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'push'
     needs: [build, test, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 15
