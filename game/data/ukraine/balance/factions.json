@@ -17,7 +17,7 @@
         "chargeTicks": 9600
       },
       "reinforcements": {
-        "firstTicks": 6000,
+        "firstTicks": 7200,
         "intervalTicks": 4800,
         "warningTicks": 400,
         "packages": [
@@ -28,7 +28,7 @@
             "units": [
               {
                 "unit": "m2a2_bradley",
-                "count": 2
+                "count": 1
               }
             ]
           },
@@ -39,7 +39,7 @@
             "units": [
               {
                 "unit": "cv90",
-                "count": 2
+                "count": 1
               }
             ]
           },
@@ -50,10 +50,6 @@
             "units": [
               {
                 "unit": "gepard",
-                "count": 1
-              },
-              {
-                "unit": "cv90",
                 "count": 1
               }
             ]
@@ -96,9 +92,9 @@
     },
     {
       "id": "russia",
-      "costPercent": 84,
+      "costPercent": 90,
       "buildTimePercent": 95,
-      "healthPercent": 104,
+      "healthPercent": 100,
       "speedPercent": 97,
       "damagePercent": 100,
       "specialUnit": "tos1a",
