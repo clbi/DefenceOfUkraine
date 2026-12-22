@@ -55,7 +55,7 @@ public sealed class RelayGuest(Uri server, string code) : ITransport
             _over = true;
             Failure = _socket.CloseCode switch
             {
-                RelayProtocol.NoRoom => NetError.RoomNotFound,
+                RelayProtocol.NoRoom or RelayProtocol.ClosedByAdmin => NetError.RoomNotFound,
                 RelayProtocol.RoomFull => NetError.LobbyFull,
                 RelayProtocol.HostAway => NetError.HostAway,
                 _ => NetError.RelayUnavailable,

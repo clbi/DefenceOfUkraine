@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Runtime.CompilerServices;
 using Sandbreaker.Simulation.Commands;
 
@@ -68,7 +69,7 @@ public sealed class RelayServer : IDisposable
         Directory.Delete(_folder, recursive: true);
     }
 
-    private static int FreePort()
+    internal static int FreePort()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -222,6 +223,45 @@ public sealed class RelayTests(RelayServer server) : IClassFixture<RelayServer>
         });
         Assert.Equal(NetError.RelayUnavailable, online.Error);
         Finish();
+    }
+
+    [Fact]
+    public async Task ARoomClosedByTheAdminIsNotTakenBack()
+    {
+        // Only a passkey can close a room on the real server, so this stands in for it.
+        int port = RelayServer.FreePort();
+        using var listener = new HttpListener();
+        listener.Prefixes.Add($"http://127.0.0.1:{port}/");
+        listener.Start();
+        int calls = 0;
+        Task answering = Task.Run(async () =>
+        {
+            while (listener.IsListening)
+            {
+                WebSocket socket = (await (await listener.GetContextAsync()).AcceptWebSocketAsync(null)).WebSocket;
+                calls++;
+                await socket.SendAsync("KX7PM a-secret-of-the-room"u8.ToArray(), WebSocketMessageType.Binary, true, default);
+                await socket.CloseOutputAsync((WebSocketCloseStatus)RelayProtocol.ClosedByAdmin, "", default);
+            }
+        });
+        using var relay = new RelayHost(new Uri($"ws://127.0.0.1:{port}"));
+        long started = Stopwatch.GetTimestamp();
+        while (relay.State != RelayState.Closed)
+        {
+            Assert.True(Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(10), $"still {relay.State}");
+            relay.Poll();
+            await Task.Delay(5);
+        }
+        // Longer than the first retry after an ordinary loss.
+        for (started = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(1.5);)
+        {
+            relay.Poll();
+            await Task.Delay(20);
+        }
+        Assert.Equal(RelayState.Closed, relay.State);
+        Assert.Equal(1, calls);
+        listener.Stop();
+        await Assert.ThrowsAnyAsync<Exception>(() => answering);
     }
 
     [Theory]

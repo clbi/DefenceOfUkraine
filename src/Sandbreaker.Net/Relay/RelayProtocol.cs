@@ -18,6 +18,7 @@ internal static class RelayProtocol
     public const int RoomFull = 4002;
     public const int Limit = 4003;
     public const int HostAway = 4004;
+    public const int ClosedByAdmin = 4005;
 
     private const int HeaderLength = 3;
     private const byte Packet = 0;

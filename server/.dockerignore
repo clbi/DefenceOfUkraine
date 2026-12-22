@@ -2,4 +2,5 @@
 !*.go
 !go.mod
 !go.sum
+!web
 *_test.go
