@@ -208,4 +208,35 @@ public class LobbyTests
         Assert.Equal(NetError.ProtocolError, table.Seats[1].Error);
         Assert.True(table.HostLobby.State.IsHuman(2));
     }
+
+    [Fact]
+    public void FactionsAreSidesWhereTheGameSaysSo()
+    {
+        TestTable table = TestTable.WithPlayers(3, ukraine: true);
+        table.HostLobby.SetSeat(3, SeatKind.AiEasy);
+        table.Run(0.2);
+        SeatSettings[] seats = table.Seats[1].Lobby.State.Settings.Seats;
+        Assert.Equal([0, 1, 0, 1], seats.Select(seat => seat.Faction));
+        Assert.Equal([0, 1, 0, 1], seats.Select(seat => seat.Team));
+        Assert.All(seats, seat => Assert.Equal(seat.Team, seat.StartPosition / 2));
+
+        // Two friends want to play together against the computer: first one side is too large.
+        table.Seats[1].Lobby.SetFaction(0);
+        table.Seats[1].Lobby.SetTeam(1);
+        table.Run(0.2);
+        Assert.Equal(StartProblem.TeamTooLarge, table.Seats[1].Lobby.StartProblem);
+        table.Seats[2].Lobby.SetFaction(1);
+        table.Run(0.2);
+        Assert.Equal(StartProblem.PlayersNotReady, table.Seats[1].Lobby.StartProblem);
+        Assert.Equal([0, 0, 1, 1], table.Seats[1].Lobby.State.Settings.Seats.Select(seat => seat.Team));
+    }
+
+    [Fact]
+    public void PlayersOfTheOtherGameAreRefused()
+    {
+        TestTable table = TestTable.WithPlayers(1);
+        TestTable.Seat seat = table.Join("Guest", TestTable.UkraineContext());
+        table.Run(0.5);
+        Assert.Equal(NetError.OtherGame, seat.Error);
+    }
 }

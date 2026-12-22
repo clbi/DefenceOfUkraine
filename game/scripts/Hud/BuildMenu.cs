@@ -1,5 +1,6 @@
 using Godot;
 using Sandbreaker.Game.App;
+using Sandbreaker.Game.Menus;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
@@ -31,7 +32,7 @@ internal partial class BuildMenu(Hud hud) : VBoxContainer
             int index = _tabs.Count;
             Button button = HudStyle.Button(hud, "", () => Open(index), tooltip: Loc.T($"hud.tab.{tab.Id}"));
             button.ToggleMode = true;
-            button.Icon = HudStyle.Art($"cameos/{tab.Cameo}");
+            button.Icon = MenuUi.Cameo(CameoOf(tab));
             button.ExpandIcon = true;
             button.AddThemeColorOverride("icon_pressed_color", Colors.White);
             button.AddThemeColorOverride("icon_hover_pressed_color", Colors.White);
@@ -105,7 +106,7 @@ internal partial class BuildMenu(Hud hud) : VBoxContainer
             data.Units.Where(unit => unit.SpaceportStock && FitsFaction(unit)).Select(unit => new BuildCard(hud, CardKind.Spaceport, unit)));
 
         IEnumerable<BuildCard> Buildings(Func<BuildingDef, bool> filter) =>
-            data.Buildings.Where(building => building.IsBuildable && filter(building))
+            data.Buildings.Where(building => building.IsBuildable && FitsFaction(building) && filter(building))
                 .Select(building => new BuildCard(hud, CardKind.Building, building));
 
         IEnumerable<BuildCard> Units(Func<UnitDef, bool> filter) =>
@@ -113,8 +114,10 @@ internal partial class BuildMenu(Hud hud) : VBoxContainer
                 .Select(unit => new BuildCard(hud, CardKind.Unit, unit));
     }
 
-    private bool FitsFaction(UnitDef unit) =>
-        unit.Factions.Count == 0 || unit.Factions.Contains(hud.World.Players[hud.Seat].Faction.Id);
+    private bool FitsFaction(ProducedItem item) => item.IsFor(hud.World.Players[hud.Seat].Faction);
+
+    private Item CameoOf(Tab tab) =>
+        hud.Sim.Data.Buildings.Concat<Item>(hud.Sim.Data.Units).First(item => item.Kind == tab.Cameo);
 
     private static bool IsDefense(BuildingDef building) => building.Role is BuildingRole.Turret or BuildingRole.Wall;
 

@@ -16,7 +16,7 @@ internal sealed class Scouting(Situation situation, Orders orders)
             .OrderBy(start => Situation.Distance(situation.Base, start))];
         foreach (Unit scout in situation.Units)
         {
-            if (scout.Def.Id != Ids.Scout || scout.Order != UnitOrder.Idle)
+            if (scout.Def.Kind != Ids.Scout || scout.Order != UnitOrder.Idle)
             {
                 continue;
             }

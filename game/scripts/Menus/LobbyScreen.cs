@@ -102,6 +102,7 @@ public partial class LobbyScreen : MenuScreen
         _status.Text = seconds >= 0 ? Loc.T("menu.lobby.starting", seconds) : Lobby.StartProblem switch
         {
             StartProblem.NeedTwoPlayers => Loc.T("menu.lobby.need_players"),
+            StartProblem.TeamTooLarge => Loc.T("menu.lobby.team_too_large"),
             StartProblem.NeedTwoTeams => Loc.T("menu.lobby.need_teams"),
             _ => Loc.T(IsReady ? "menu.lobby.waiting" : "menu.lobby.press_ready"),
         };
@@ -201,6 +202,7 @@ public partial class LobbyScreen : MenuScreen
     private static string ErrorKey(NetError error) => error switch
     {
         NetError.VersionMismatch => "menu.error.version",
+        NetError.OtherGame => "menu.error.other_game",
         NetError.BalanceMismatch => "menu.error.balance",
         NetError.MapMismatch => "menu.error.map",
         NetError.LobbyFull => "menu.error.full",

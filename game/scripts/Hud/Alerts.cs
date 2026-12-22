@@ -94,6 +94,12 @@ internal sealed class Alerts
             case SimEventType.DeliveryArrived when mine:
                 Show("delivery", HudStyle.Good, "ready", "alert_info", "voice_spaceport_delivery", e);
                 break;
+            case SimEventType.ReinforcementsAnnounced when mine:
+                ShowReinforcements("reinforcements_coming", HudStyle.Text, null, null, e);
+                break;
+            case SimEventType.ReinforcementsArrived when mine:
+                ShowReinforcements("reinforcements_here", HudStyle.Good, "alert_info", "voice_spaceport_delivery", e);
+                break;
             case SimEventType.PalaceReady when mine:
                 Show("palace_ready", HudStyle.Good, "ready", "alert_info", "voice_palace_ready", e);
                 break;
@@ -155,6 +161,12 @@ internal sealed class Alerts
                 Sound(null, "voice_game_resumed");
                 break;
         }
+    }
+
+    private void ShowReinforcements(string id, Color color, string? sound, string? voice, SimEvent e)
+    {
+        ReinforcementPackage package = _hud.World.Players[e.Seat].Faction.Reinforcements!.Packages[e.TypeIndex];
+        Show($"{id}.{package.From.ToString().ToLowerInvariant()}", color, "ready", sound, voice, e, HudStyle.Contents(package));
     }
 
     private void WatchPowerAndRadar()

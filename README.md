@@ -41,6 +41,26 @@ godot --headless --path game --export-release Windows ../build/windows/Sandbreak
 | `tests/` | xUnit tests. |
 | `tools/Sandbreaker.Headless` | Plays computer opponents without graphics. Add `--verify` to compare two runs. |
 
+## Two games in one program
+
+Sandbreaker and Defence of Ukraine share all code. `GameEdition.cs` lists them. The second one keeps its own files in a folder named `ukraine`:
+
+| Folder | Contents |
+|---|---|
+| `game/data/ukraine/balance`, `game/data/ukraine/maps` | Same formats as for Sandbreaker. |
+| `game/locale/ukraine/en.json` | Only the texts that differ from `game/locale/en.json`. |
+| `game/assets/art/ukraine` | A complete `art_manifest.json`, whose paths start in `game/assets/art`. Pictures in `ui/` and `terrain/` replace the shared ones with the same name. |
+
+Balance data decides the differences in the rules:
+
+- `standsFor` on a unit, building or weapon is the Sandbreaker id whose part it plays. The computer opponent and the sounds go by it, and so do the pictures until the item has its own.
+- `factions` on a unit or building limits it to those factions.
+- `teams.byFaction` in `rules.json` makes each faction a side. The first half of a map's start positions belongs to the first faction. `teams.maxSize` limits a side.
+- `sandBeast` in `rules.json` is `null` in a game without the Maw.
+- `reinforcements` on a faction sends every player of it free units at intervals. `null` sends none.
+
+Add `--game ukraine` to the skirmish and headless commands above to play the second game.
+
 ## How network play works
 
 - The host gives every command a step and sends each step to everyone (`HostSession`). All computers

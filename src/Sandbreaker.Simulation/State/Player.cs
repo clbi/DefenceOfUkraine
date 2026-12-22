@@ -121,6 +121,11 @@ public sealed class Player
     public List<Delivery> Deliveries = [];
     public int PalaceCharge;
 
+    /// <summary>When the next free units arrive, for factions that get any.</summary>
+    public int ReinforcementTick;
+    /// <summary>What is on its way: an index in <see cref="ReinforcementRules.Packages"/>, or -1 before it is announced.</summary>
+    public int ReinforcementPackage = -1;
+
     /// <summary>One byte per tile: unexplored, explored or visible. Shared with allies.</summary>
     public byte[] Vision = [];
 
@@ -175,6 +180,8 @@ public sealed class Player
         s.ObjectList(Queues, () => new ProductionQueue(), (item, sync) => item.Sync(sync));
         s.ObjectList(Deliveries, () => new Delivery(), (item, sync) => item.Sync(sync));
         s.Int(ref PalaceCharge);
+        s.Int(ref ReinforcementTick);
+        s.Int(ref ReinforcementPackage);
         s.Bytes(ref Vision);
         s.IntList(AllowedUnits);
         s.IntList(AllowedBuildings);

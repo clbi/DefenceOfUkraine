@@ -20,7 +20,7 @@ public abstract class Lobby
     /// <summary>The seat of this player, or -1 until the host has let them in.</summary>
     public int LocalSeat { get; protected set; } = -1;
     public LobbyState State { get; protected set; } = new();
-    public StartProblem StartProblem => State.StartProblem;
+    public StartProblem StartProblem => State.FindStartProblem(Context.Data.Rules.Teams);
 
     /// <summary>Seconds until the match starts, or null when not everyone is ready.</summary>
     public double? CountdownSeconds => State.CountdownMilliseconds < 0

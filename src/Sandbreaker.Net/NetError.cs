@@ -21,4 +21,6 @@ public enum NetError
     ConnectionLost,
     /// <summary>The other computer sent something that makes no sense.</summary>
     ProtocolError,
+    /// <summary>The host plays the other game in the program.</summary>
+    OtherGame,
 }

@@ -78,7 +78,7 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
             {
                 limit = Math.Min(profile.Harvesters, 2 * situation.Buildings.Count(building => building.Def.Role == BuildingRole.Refinery));
             }
-            else if (def.Id == Ids.Scout)
+            else if (def.Kind == Ids.Scout)
             {
                 limit = !IsOpening() && (profile.Experienced || situation.Memory.Buildings.Count == 0) ? 1 : 0;
             }
@@ -86,7 +86,7 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
             {
                 limit = profile.Experienced && situation.Harvesters.Count >= 3 ? 1 : 0;
             }
-            else if (def.Id == Ids.Engineer)
+            else if (def.Kind == Ids.Engineer)
             {
                 limit = profile.Experienced && situation.Memory.WaveCount >= 2 ? 1 : 0;
             }
@@ -104,7 +104,7 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         + situation.Player.Deliveries.Count(delivery => delivery.UnitType == def.Index);
 
     private static bool IsFighter(UnitDef def) =>
-        def.WeaponDef is { SelfDestruct: false } && def.Id != Ids.Scout;
+        def.WeaponDef is { SelfDestruct: false } && def.Kind != Ids.Scout;
 
     private UnitDef? ChooseFighter(BuildingDef producer)
     {
@@ -177,7 +177,7 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         int bestPercent = situation.Profile.SpaceportPricePercent + 1;
         foreach (UnitDef def in situation.Data.Units)
         {
-            if (!def.SpaceportStock || !IsFighter(def))
+            if (!def.SpaceportStock || !def.IsFor(situation.Player.Faction) || !IsFighter(def))
             {
                 continue;
             }

@@ -81,20 +81,26 @@ public partial class MultiplayerScreen : MenuScreen
             HBoxContainer row = _games.Add(new PanelContainer { ThemeTypeVariation = MenuTheme.RowPanel }).Add(new HBoxContainer());
             VBoxContainer texts = row.Add(new VBoxContainer().Wide());
             texts.AddThemeConstantOverride("separation", 2);
-            texts.Add(MenuUi.Label(found.Game.HostName));
+            GameEdition? edition = GameEdition.Find(found.Game.Game);
+            texts.Add(MenuUi.Label(edition is null || edition == App.App.Instance.Edition
+                ? found.Game.HostName : $"{found.Game.HostName} - {edition.Name}"));
             string map = App.App.Instance.Context.FindMap(found.Game.MapId) is { } known
                 ? MatchSetupView.MapName(known)
                 : found.Game.MapId;
             texts.Add(MenuUi.Label(
                 Loc.T("menu.multiplayer.game_info", map, found.Game.Players, found.Game.OpenSeats), MenuTheme.MutedLabel));
-            string problem = !found.VersionMatches ? "menu.multiplayer.other_version"
+            string problem = !found.VersionMatches || edition is null ? "menu.multiplayer.other_version"
                 : found.Game.OpenSeats == 0 ? "menu.multiplayer.full" : "";
             if (problem.Length > 0)
             {
                 row.Add(MenuUi.Label(Loc.T(problem), MenuTheme.MutedLabel));
                 continue;
             }
-            row.Add(MenuUi.Button(Loc.T("menu.multiplayer.join_button"), () => Join(found.Address, found.Port)));
+            row.Add(MenuUi.Button(Loc.T("menu.multiplayer.join_button"), () =>
+            {
+                App.App.Instance.ChooseGame(edition!);
+                Join(found.Address, found.Port);
+            }));
         }
     }
 

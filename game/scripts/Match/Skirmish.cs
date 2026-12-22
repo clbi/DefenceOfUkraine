@@ -7,7 +7,7 @@ namespace Sandbreaker.Game.Match;
 
 /// <summary>
 /// Starts a match from the command line, for development:
-/// <c>godot --path game -- --skirmish [--map id] [--ais 0-3] [--faction id] [--watch]</c>.
+/// <c>godot --path game -- --skirmish [--game id] [--map id] [--ais 0-3] [--faction id] [--watch]</c>.
 /// </summary>
 public static class Skirmish
 {
@@ -42,10 +42,11 @@ public static class Skirmish
         {
             settings.Seats[0].Faction = content.Data.Faction(faction).Index;
         }
+        Sides.Arrange(settings, map, content.Data);
         return new LocalSession(new Simulation.Simulation(content.Data, map, settings), watch ? -1 : 0);
     }
 
-    private static string? Option(string[] args, string name)
+    public static string? Option(string[] args, string name)
     {
         int index = Array.IndexOf(args, name);
         return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;

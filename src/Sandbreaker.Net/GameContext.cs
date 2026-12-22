@@ -15,6 +15,9 @@ public sealed class GameContext(
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
+    /// <summary>Which of the games in this program it is. Only players of the same one can meet.</summary>
+    public string Game { get; init; } = "sandbreaker";
+
     public GameData Data { get; } = data;
     public IReadOnlyList<MapData> Maps { get; } = maps;
 

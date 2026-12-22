@@ -106,6 +106,8 @@ internal sealed class HelloMessage : Message
     public const int NoMatch = -1;
 
     public string Version = "";
+    /// <summary><see cref="GameContext.Game"/>.</summary>
+    public string Game = "";
     public string DataHash = "";
     /// <summary>"id:hash" of every map the player has, one per line.</summary>
     public string Maps = "";
@@ -119,6 +121,7 @@ internal sealed class HelloMessage : Message
     public static HelloMessage For(GameContext context, string name, ulong ticket, int nextStep) => new()
     {
         Version = context.Version,
+        Game = context.Game,
         DataHash = context.Data.ContentHash,
         Maps = string.Join('\n', context.Maps.Select(MapKey)),
         Name = name,
@@ -132,6 +135,7 @@ internal sealed class HelloMessage : Message
     {
         // The version stays first, so that other versions can still be told apart.
         s.String(ref Version);
+        s.String(ref Game);
         s.String(ref DataHash);
         s.String(ref Maps);
         s.String(ref Name);

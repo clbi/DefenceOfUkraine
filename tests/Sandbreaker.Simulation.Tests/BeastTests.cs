@@ -41,7 +41,7 @@ public class BeastTests
             }
         }
         Assert.True(crawler.IsDead);
-        Assert.InRange(sim.World.Tick - warnedAt, sim.Data.Rules.SandBeast.WarningTicks - 2, sim.Data.Rules.SandBeast.WarningTicks + 2);
+        Assert.InRange(sim.World.Tick - warnedAt, sim.Data.Rules.SandBeast!.WarningTicks - 2, sim.Data.Rules.SandBeast!.WarningTicks + 2);
         Assert.Equal(SandBeastPhase.Digesting, sim.World.Beasts[0].Phase);
     }
 
@@ -60,7 +60,7 @@ public class BeastTests
         }
         Assert.Equal(SandBeastPhase.Surfacing, sim.World.Beasts[0].Phase);
         sim.Order(CommandType.Move, scout, scout.Tile(sim).X > 24 ? 4 : 44, 40);
-        sim.Run(sim.Data.Rules.SandBeast.WarningTicks + 5);
+        sim.Run(sim.Data.Rules.SandBeast!.WarningTicks + 5);
         Assert.False(scout.IsDead);
     }
 

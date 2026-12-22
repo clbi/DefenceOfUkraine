@@ -1,13 +1,26 @@
 using Godot;
 using Sandbreaker.Game.App;
 using Sandbreaker.Game.Audio;
+using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Game.Menus;
 
 /// <summary>Small helpers that build the controls of the menu screens.</summary>
 public static class MenuUi
 {
-    public static Texture2D Art(string path) => GD.Load<Texture2D>($"res://assets/art/ui/{path}.png");
+    /// <summary>A picture in assets/art/ui, without the file ending. The chosen game's own goes first.</summary>
+    public static Texture2D Art(string path) => GD.Load<Texture2D>(App.App.Instance.Edition.ArtPath($"ui/{path}.png"));
+
+    /// <summary>
+    /// The build menu picture of a unit or building, or of the thing it stands for while it has none.
+    /// The part that takes the player color is a picture of its own.
+    /// </summary>
+    public static Texture2D Cameo(Item item, bool team = false)
+    {
+        string layer = team ? "_team" : "";
+        bool hasOwn = ResourceLoader.Exists(App.App.Instance.Edition.ArtPath($"ui/cameos/{item.Id}.png"));
+        return Art($"cameos/{(hasOwn ? item.Id : item.Kind)}{layer}");
+    }
 
     public static T Add<T>(this Node parent, T child) where T : Node
     {

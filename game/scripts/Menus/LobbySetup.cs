@@ -45,7 +45,7 @@ public sealed class LobbySetup(Lobby lobby, GameContent content) : IMatchSetup
     public void SetKind(int seat, SeatKind kind)
     {
         bool isNewComputer = kind >= SeatKind.AiEasy && KindOf(seat) < SeatKind.AiEasy;
-        if (_host?.SetSeat(seat, kind) == true && isNewComputer)
+        if (_host?.SetSeat(seat, kind) == true && isNewComputer && !content.Data.Rules.Teams.ByFaction)
         {
             // Variety from the start, instead of the same faction in every seat.
             _host.SetAiFaction(seat, seat % content.Data.Factions.Count);

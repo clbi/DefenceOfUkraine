@@ -11,7 +11,7 @@ internal sealed record AiProfile
     /// <summary>Ticks between decisions.</summary>
     public required int ThinkInterval { get; init; }
 
-    /// <summary>Building ids in the order they are wanted. A lost building is missing again and gets rebuilt.</summary>
+    /// <summary>Kinds of buildings in the order they are wanted. A lost building is missing again and gets rebuilt.</summary>
     public required IReadOnlyList<string> BuildOrder { get; init; }
 
     /// <summary>Lays foundations first, so that buildings do not decay.</summary>

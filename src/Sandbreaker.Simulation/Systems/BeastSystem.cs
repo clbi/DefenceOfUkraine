@@ -11,7 +11,7 @@ internal sealed class BeastSystem(Simulation sim)
     private const int WanderTiles = 16;
 
     private World World => sim.World;
-    private SandBeastRules Rules => sim.Data.Rules.SandBeast;
+    private SandBeastRules Rules => sim.Data.Rules.SandBeast!;
 
     public void Update()
     {

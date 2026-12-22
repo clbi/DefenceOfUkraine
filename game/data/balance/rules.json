@@ -50,6 +50,10 @@
     "vehicleWeight": 100,
     "harvesterWeight": 150
   },
+  "teams": {
+    "byFaction": false,
+    "maxSize": 4
+  },
   "terrainSpeedPercent": {
     "infantry": {
       "rock": 100,

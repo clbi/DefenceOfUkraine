@@ -166,8 +166,8 @@ public sealed class MatchAmbience(IMatchSession session, Sight sight, Motion mot
     {
         { IsAircraft: true } => "engine_skylift_loop",
         { IsHarvester: true } or { DeploysInto: not null } => "engine_heavy_loop",
-        { Id: "scout" } => "engine_scout_loop",
-        { Id: "colossus_tank" } => "engine_heavy_loop",
+        { Kind: "scout" } => "engine_scout_loop",
+        { Kind: "colossus_tank" } => "engine_heavy_loop",
         { CanCrush: true } => "engine_tank_loop",
         _ => "engine_light_loop",
     };

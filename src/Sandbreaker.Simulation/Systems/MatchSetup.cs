@@ -52,6 +52,7 @@ internal static class MatchSetup
                 Vision = new byte[cells],
             };
             player.Bind(sim.Data);
+            player.ReinforcementTick = player.Faction.Reinforcements?.FirstTicks ?? 0;
             foreach (BuildingDef def in sim.Data.Buildings)
             {
                 if (def.Role == BuildingRole.FabricationHub || sim.Data.Units.Any(unit => unit.ProducerDef == def))
@@ -79,7 +80,7 @@ internal static class MatchSetup
                 }
             }
         }
-        if (sim.Settings.SandBeastEnabled)
+        if (sim.Settings.SandBeastEnabled && sim.Data.Rules.SandBeast is not null)
         {
             foreach (TilePoint spawn in map.MawSpawns)
             {
@@ -98,6 +99,10 @@ internal static class MatchSetup
         foreach (UnitCount entry in sim.Data.Rules.Start.Units)
         {
             UnitDef def = sim.Data.Unit(entry.Unit);
+            if (!def.IsFor(player.Faction))
+            {
+                continue;
+            }
             for (int i = 0; i < entry.Count; i++)
             {
                 sim.SpawnUnit(player.Seat, def, sim.World.CellOf(start.X, start.Y));

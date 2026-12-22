@@ -121,6 +121,7 @@ public sealed class HostLobby : Lobby
                 SeatKind.AiNormal => Controller.AiNormal,
                 _ => Controller.AiHard,
             };
+            Sides.Join(State.Settings, seat, Context.Data);
         }
         AssignStartPositions(Map);
         RulesChanged();
@@ -168,7 +169,7 @@ public sealed class HostLobby : Lobby
         }
         _announcer?.Update(new LanGame(
             State.Settings.Seats[LocalSeat].Name, State.Settings.MapId, Humans().Count(),
-            State.Seats.Count(seat => seat.Open), Context.Version));
+            State.Seats.Count(seat => seat.Open), Context.Version, Context.Game));
         UpdateCountdown(deltaSeconds);
     }
 
@@ -277,6 +278,7 @@ public sealed class HostLobby : Lobby
         int seat = Array.FindIndex(State.Seats, item => item.Open);
         NetError error =
             hello.Version != Context.Version ? NetError.VersionMismatch
+            : hello.Game != Context.Game ? NetError.OtherGame
             : hello.DataHash != Context.Data.ContentHash ? NetError.BalanceMismatch
             : !maps.Contains(HelloMessage.MapKey(Map)) ? NetError.MapMismatch
             : seat < 0 ? NetError.LobbyFull
@@ -313,6 +315,7 @@ public sealed class HostLobby : Lobby
         State.Seats[seat].Open = false;
         State.Seats[seat].Ready = false;
         State.Settings.Seats[seat].Controller = Controller.Human;
+        Sides.Join(State.Settings, seat, Context.Data);
         Rename(seat, name);
     }
 
@@ -409,7 +412,8 @@ public sealed class HostLobby : Lobby
     /// <summary>Starts or stops the countdown and shows the state to everyone.</summary>
     private void Publish()
     {
-        if (State.StartProblem != StartProblem.None)
+        Sides.Arrange(State.Settings, Map, Context.Data);
+        if (StartProblem != StartProblem.None)
         {
             State.CountdownMilliseconds = -1;
         }

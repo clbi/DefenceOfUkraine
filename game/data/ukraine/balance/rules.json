@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "economy": {
+    "startingCreditOptions": [
+      2500,
+      5000,
+      7500,
+      10000
+    ],
+    "defaultStartingCredits": 5000,
+    "baseStorage": 1000,
+    "cancelRefundPercent": 100,
+    "sellRefundPercent": 50,
+    "harvestPerTick": 1,
+    "unloadPerTick": 5
+  },
+  "power": {
+    "lowPowerProductionPercent": 50
+  },
+  "foundation": {
+    "decayIntervalTicks": 100,
+    "decayPermille": 10,
+    "minHealthPercent": 50
+  },
+  "construction": {
+    "buildRadiusTiles": 2,
+    "extraFactorySpeedPercent": 50,
+    "queueLimit": 10,
+    "repairPermillePerTick": 2,
+    "repairCostPercent": 30
+  },
+  "spaceport": {
+    "minPricePercent": 70,
+    "maxPricePercent": 150,
+    "priceChangeTicks": 600,
+    "deliveryTicks": 600
+  },
+  "crystal": {
+    "amountPerTile": 500,
+    "richAmountPerTile": 900,
+    "regrowIntervalTicks": 600,
+    "regrowAmount": 5
+  },
+  "sandBeast": null,
+  "teams": {
+    "byFaction": true,
+    "maxSize": 2
+  },
+  "terrainSpeedPercent": {
+    "infantry": {
+      "rock": 100,
+      "sand": 90,
+      "dunes": 70,
+      "mountain": 50
+    },
+    "vehicle": {
+      "rock": 100,
+      "sand": 100,
+      "dunes": 60,
+      "mountain": 0
+    }
+  },
+  "start": {
+    "units": [
+      {
+        "unit": "base_crawler",
+        "count": 1
+      },
+      {
+        "unit": "scout",
+        "count": 1
+      },
+      {
+        "unit": "trooper",
+        "count": 3
+      }
+    ]
+  }
+}

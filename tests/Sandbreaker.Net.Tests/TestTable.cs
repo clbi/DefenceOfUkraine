@@ -13,6 +13,10 @@ internal sealed class TestTable
     public static GameData Data { get; } = GameData.LoadFromDirectory(
         Path.GetFullPath(Path.Combine(SourceDirectory(), "../../game/data/balance")));
 
+    /// <summary>The second game, where the faction decides the side.</summary>
+    public static GameData UkraineData { get; } = GameData.LoadFromDirectory(
+        Path.GetFullPath(Path.Combine(SourceDirectory(), "../../game/data/ukraine/balance")));
+
     public static MapData BigMap { get; } = FlatMap("big", 4);
     public static MapData SmallMap { get; } = FlatMap("small", 2);
 
@@ -56,22 +60,25 @@ internal sealed class TestTable
     public static GameContext Context(Dictionary<string, byte[]>? files = null, string version = "1.0", params MapData[] maps) =>
         new(version, Data, maps.Length > 0 ? maps : [BigMap, SmallMap], (path, content) => (files ?? [])[path] = content);
 
-    public static TestTable WithPlayers(int count)
+    public static GameContext UkraineContext(Dictionary<string, byte[]>? files = null) =>
+        new("1.0", UkraineData, [BigMap, SmallMap], (path, content) => (files ?? [])[path] = content) { Game = "ukraine" };
+
+    public static TestTable WithPlayers(int count, bool ukraine = false)
     {
         var table = new TestTable();
-        table.AddHost();
+        table.AddHost(context: ukraine ? UkraineContext() : null);
         for (int i = 1; i < count; i++)
         {
-            table.Join($"Player{i}");
+            table.Join($"Player{i}", ukraine ? UkraineContext() : null);
             table.Run(0.2 + table.Network.Delay * 4);
         }
         return table;
     }
 
     /// <summary>A match that has just started, with humans only.</summary>
-    public static TestTable InMatch(int players, Action<TestTable>? prepare = null)
+    public static TestTable InMatch(int players, Action<TestTable>? prepare = null, bool ukraine = false)
     {
-        TestTable table = WithPlayers(players);
+        TestTable table = WithPlayers(players, ukraine);
         prepare?.Invoke(table);
         table.StartMatch();
         return table;
@@ -88,11 +95,11 @@ internal sealed class TestTable
         Assert.All(Seats, seat => Assert.NotNull(seat.Session));
     }
 
-    public void AddHost(MapData? map = null)
+    public void AddHost(MapData? map = null, GameContext? context = null)
     {
         var files = new Dictionary<string, byte[]>();
         map ??= BigMap;
-        Add(new HostLobby(Context(files, maps: [map, SmallMap]), Network.Listen(), "Host", map.Id), files);
+        Add(new HostLobby(context ?? Context(files, maps: [map, SmallMap]), Network.Listen(), "Host", map.Id), files);
     }
 
     public Seat Join(string name, GameContext? context = null, ulong ticket = 0, params MapData[] maps)

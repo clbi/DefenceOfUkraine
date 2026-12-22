@@ -3,15 +3,13 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Game.App;
 
-/// <summary>Balance data and maps, read from the game files.</summary>
-public sealed class GameContent
+/// <summary>Balance data and maps of one game, read from the game files.</summary>
+public sealed class GameContent(GameEdition edition)
 {
-    private const string MapFolder = "res://data/maps";
-
-    public GameData Data { get; } = new(name => ReadText($"res://data/balance/{name}"));
+    public GameData Data { get; } = new(name => ReadText($"{edition.BalanceFolder}/{name}"));
 
     /// <summary>Every multiplayer map file in the folder, sorted by id. Adding a file adds a map.</summary>
-    public IReadOnlyList<MapData> Maps { get; } = LoadMaps();
+    public IReadOnlyList<MapData> Maps { get; } = LoadMaps(edition.MapFolder);
 
     public MapData Map(string id) => Maps.First(map => map.Id == id);
 
@@ -22,10 +20,10 @@ public sealed class GameContent
         return file.GetAsText();
     }
 
-    private static List<MapData> LoadMaps()
+    private static List<MapData> LoadMaps(string folder)
     {
         var maps = new List<MapData>();
-        foreach (string file in DirAccess.GetFilesAt(MapFolder))
+        foreach (string file in DirAccess.GetFilesAt(folder))
         {
             if (!file.EndsWith(".json", StringComparison.Ordinal))
             {
@@ -33,7 +31,7 @@ public sealed class GameContent
             }
             try
             {
-                maps.Add(MapData.Parse(ReadText($"{MapFolder}/{file}")));
+                maps.Add(MapData.Parse(ReadText($"{folder}/{file}")));
             }
             catch (InvalidDataException error)
             {

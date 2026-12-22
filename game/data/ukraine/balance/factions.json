@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "factions": [
+    {
+      "id": "ukraine",
+      "costPercent": 100,
+      "buildTimePercent": 100,
+      "healthPercent": 100,
+      "speedPercent": 100,
+      "damagePercent": 100,
+      "specialUnit": "resonance_tank",
+      "palacePower": {
+        "type": "summonUnits",
+        "unit": "oathguard",
+        "count": 6,
+        "weapon": null,
+        "chargeTicks": 6000
+      },
+      "reinforcements": {
+        "firstTicks": 6000,
+        "intervalTicks": 4800,
+        "warningTicks": 600,
+        "packages": [
+          {
+            "from": "nato",
+            "weight": 1,
+            "notBeforeTicks": 0,
+            "units": [
+              {
+                "unit": "battle_tank",
+                "count": 2
+              }
+            ]
+          },
+          {
+            "from": "eu",
+            "weight": 1,
+            "notBeforeTicks": 0,
+            "units": [
+              {
+                "unit": "siege_vehicle",
+                "count": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "russia",
+      "costPercent": 105,
+      "buildTimePercent": 105,
+      "healthPercent": 130,
+      "speedPercent": 85,
+      "damagePercent": 112,
+      "specialUnit": "colossus_tank",
+      "palacePower": {
+        "type": "missile",
+        "unit": null,
+        "count": 0,
+        "weapon": "hammerfall_warhead",
+        "chargeTicks": 9600
+      },
+      "reinforcements": null
+    }
+  ]
+}

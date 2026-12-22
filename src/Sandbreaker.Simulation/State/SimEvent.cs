@@ -8,6 +8,9 @@ public enum SimEventType
     // Economy and base.
     UnitReady, BuildingReady, BuildingPlaced, BuildingSold, BuildingCaptured, DeliveryArrived, PalaceReady,
 
+    // Free units from allies. TypeIndex is the package of the faction.
+    ReinforcementsAnnounced, ReinforcementsArrived,
+
     // Alerts for one player.
     BaseUnderAttack, HarvesterUnderAttack, LowPower, StorageFull, InsufficientCredits, NoExit,
 

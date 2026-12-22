@@ -44,7 +44,7 @@ internal sealed class Situation
         Units = [.. view.OwnUnits().Where(unit => unit.TrueOwner == Seat && !unit.IsCarried && !unit.IsDead)];
         Harvesters = [.. Units.Where(unit => unit.Def.IsHarvester)];
         Army = [.. Units.Where(unit =>
-            unit.Def.WeaponDef is { SelfDestruct: false } && unit.Def.Id != Ids.Scout)];
+            unit.Def.WeaponDef is { SelfDestruct: false } && unit.Def.Kind != Ids.Scout)];
         Buildings = [.. view.OwnBuildings().Where(building => !building.IsDead)];
         EnemyUnits = [.. view.VisibleEnemyUnits().Where(unit => !unit.IsDead)];
         EnemyBuildings = [.. view.VisibleEnemyBuildings().Where(building => !building.IsDead)];
@@ -86,6 +86,10 @@ internal sealed class Situation
     public bool IsKnownCrystal(int cell) =>
         _view.IsVisible(cell) ? World.Crystal[cell] > 0 : _view.IsExplored(cell) && World.CrystalMax[cell] > 0;
 
+    /// <summary>The building with a role that this faction can have.</summary>
+    public BuildingDef TypeOf(BuildingRole role) =>
+        Data.Buildings.First(def => def.Role == role && def.IsFor(Player.Faction));
+
     public int CountOf(BuildingDef def) => Buildings.Count(building => building.TypeIndex == def.Index);
 
     /// <summary>True when every required building stands and the match allows the item.</summary>
@@ -95,7 +99,7 @@ internal sealed class Situation
     public bool CanBuild(UnitDef def) =>
         def.ProducerDef is not null && CountOf(def.ProducerDef) > 0
         && def.RequiresDefs.All(required => CountOf(required) > 0)
-        && (def.Factions.Count == 0 || def.Factions.Contains(Player.Faction.Id)) && Rules.IsUnlocked(Seat, def);
+        && def.IsFor(Player.Faction) && Rules.IsUnlocked(Seat, def);
 
     public int ValueOf(UnitDef def) => def.Cost > 0 ? def.Cost : def.Health * 2;
     public int ValueOf(IEnumerable<Unit> units) => units.Sum(unit => ValueOf(unit.Def));
@@ -141,7 +145,7 @@ internal sealed class Situation
     /// <summary>A random tile to look at, preferably one never seen, that vehicles can stand on.</summary>
     public TilePoint RandomSearchTile()
     {
-        UnitDef vehicle = Data.Unit(Ids.Scout);
+        UnitDef vehicle = Data.Units.First(def => def.Kind == Ids.Scout);
         TilePoint best = Base;
         int bestScore = -1;
         for (int i = 0; i < 24; i++)
@@ -266,6 +270,7 @@ internal sealed class Situation
 }
 
 /// <summary>The few items the AI has to know by name. Everything else it judges by its data.</summary>
+/// <summary>Values of <see cref="Item.Kind"/> with a special use.</summary>
 internal static class Ids
 {
     public const string Scout = "scout";
