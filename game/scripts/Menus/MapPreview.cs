@@ -6,7 +6,7 @@ namespace Sandbreaker.Game.Menus;
 /// <summary>A small picture of a map with its start positions. Click a position to choose it.</summary>
 public partial class MapPreview : Control
 {
-    private static readonly Dictionary<Terrain, Color> TerrainColors = new()
+    private static readonly Dictionary<Terrain, Color> DesertColors = new()
     {
         [Terrain.Sand] = new Color("a8835a"),
         [Terrain.Rock] = new Color("6a5b51"),
@@ -18,6 +18,20 @@ public partial class MapPreview : Control
         [Terrain.Bridge] = new Color("b9b2a4"),
         [Terrain.Forest] = new Color("24381f"),
         [Terrain.Town] = new Color("7d4a3c"),
+    };
+
+    /// <summary>Grass, mud, wheat and sunflowers, as the minimap shows them outside the desert.</summary>
+    private static readonly Dictionary<Terrain, Color> FarmlandColors = new(DesertColors)
+    {
+        [Terrain.Sand] = new Color("666441"),
+        [Terrain.Rock] = new Color("77736a"),
+        [Terrain.Dunes] = new Color("4f3e2d"),
+        [Terrain.Mountain] = new Color("2b3022"),
+        [Terrain.Crystal] = new Color("cda145"),
+        [Terrain.RichCrystal] = new Color("f0a01a"),
+        [Terrain.Water] = new Color("2b4c5c"),
+        [Terrain.Forest] = new Color("1f2e17"),
+        [Terrain.Town] = new Color("5c4b44"),
     };
 
     private MapData? _map;
@@ -110,12 +124,13 @@ public partial class MapPreview : Control
 
     private static ImageTexture Paint(MapData map)
     {
+        Dictionary<Terrain, Color> colors = App.App.Instance.Edition.InDesert ? DesertColors : FarmlandColors;
         Image image = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgb8);
         for (int y = 0; y < map.Height; y++)
         {
             for (int x = 0; x < map.Width; x++)
             {
-                image.SetPixel(x, y, TerrainColors[map.TerrainAt(x, y)]);
+                image.SetPixel(x, y, colors[map.TerrainAt(x, y)]);
             }
         }
         return ImageTexture.CreateFromImage(image);
