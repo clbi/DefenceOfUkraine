@@ -19,6 +19,8 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
     private Label? _healthText;
     private Label? _detail;
     private Button? _repair;
+    private Button? _rally;
+    private Label? _rallyHint;
 
     public override void _Ready()
     {
@@ -49,13 +51,14 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         HudStyle.Clear(_row);
         _health = null;
         _healthText = _detail = null;
-        _repair = null;
+        _repair = _rally = null;
+        _rallyHint = null;
         Unit[] units = [.. _shown.Select(hud.World.FindUnit).OfType<Unit>()];
         Building? building = _shown.Count == 1 ? hud.World.FindBuilding(_shown[0]) : null;
         if (building is not null)
         {
-            AddOne(building.Def, HudStyle.BuildingName(building.Def.Id), building.Owner);
-            AddBuildingActions(building);
+            VBoxContainer column = AddOne(building.Def, HudStyle.BuildingName(building.Def.Id), building.Owner);
+            AddBuildingActions(building, column);
         }
         else if (units.Length == 1)
         {
@@ -79,7 +82,7 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         ResetSize();
     }
 
-    private void AddOne(Item item, string name, int owner)
+    private VBoxContainer AddOne(Item item, string name, int owner)
     {
         _row.AddChild(Cameo(item, owner, new Vector2(96, 72), ""));
         var column = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = new Vector2(220, 0) };
@@ -94,9 +97,10 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         details.AddChild(_detail);
         column.AddChild(details);
         _row.AddChild(column);
+        return column;
     }
 
-    private void AddBuildingActions(Building building)
+    private void AddBuildingActions(Building building, VBoxContainer column)
     {
         if (building.Owner != hud.Session.LocalSeat || !hud.CanCommand)
         {
@@ -105,6 +109,17 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         int id = building.Id;
         _repair = Action("repair", "hud.action.repair", CommandType.ToggleRepair);
         _repair.ToggleMode = true;
+        if (hud.Match.CanSetRally)
+        {
+            _rallyHint = HudStyle.Label(size: 15, color: HudStyle.Muted);
+            column.AddChild(_rallyHint);
+            // Wide enough for every hint, so that the buttons stay in place when it changes.
+            column.CustomMinimumSize = new Vector2(360, 0);
+            _rally = AddAction(HudStyle.Button(hud, Loc.T("hud.action.rally"),
+                () => hud.Match.SetMode(hud.Match.Mode == PointerMode.Rally ? PointerMode.Select : PointerMode.Rally),
+                "rally", Loc.T("hud.action.rally.tooltip")));
+            _rally.ToggleMode = true;
+        }
         bool produces = hud.Sim.Data.Units.Any(unit => unit.ProducerDef == building.Def);
         if (produces)
         {
@@ -181,6 +196,13 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
                 _ => "",
             };
             _repair?.SetPressedNoSignal(building.Repairing);
+            if (_rally is not null)
+            {
+                bool aiming = hud.Match.Mode == PointerMode.Rally;
+                _rally.SetPressedNoSignal(aiming);
+                _rallyHint!.Text = Loc.T(aiming ? "hud.selection.rally_aim"
+                    : building.RallyCell >= 0 ? "hud.selection.rally_set" : "hud.selection.rally_unset");
+            }
         }
         else
         {

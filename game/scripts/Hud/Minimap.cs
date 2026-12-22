@@ -91,6 +91,12 @@ internal partial class Minimap(Hud hud) : Control
         switch (@event)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } click:
+                if (click.Pressed && !click.AltPressed && Online && hud.Match.Mode == PointerMode.Rally)
+                {
+                    hud.Match.OrderAt(ToWorld(click.Position));
+                    AcceptEvent();
+                    break;
+                }
                 _dragging = click.Pressed && !click.AltPressed;
                 if (click.Pressed && Online)
                 {

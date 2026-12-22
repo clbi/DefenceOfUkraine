@@ -307,7 +307,7 @@ internal sealed class CommandSystem(Simulation sim)
                 {
                     return false;
                 }
-                building.RallyCell = World.CellOf(command.X, command.Y);
+                sim.Production.SetRally(building, World.CellOf(command.X, command.Y));
                 return true;
             default:
                 sim.Production.MakePrimary(building);

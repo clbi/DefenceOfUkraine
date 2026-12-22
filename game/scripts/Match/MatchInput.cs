@@ -88,6 +88,10 @@ public sealed class MatchInput(
         {
             AimTrench(world, overHud);
         }
+        else if (Mode == PointerMode.Rally && !planner.CanSetRally)
+        {
+            SetMode(PointerMode.Select, null);
+        }
         if (_panning && !Input.IsMouseButtonPressed(MouseButton.Middle))
         {
             _panning = false;
@@ -107,12 +111,16 @@ public sealed class MatchInput(
     /// <summary>Same as a right click at this place.</summary>
     public void OrderAt(Vector2 world)
     {
+        // Either button sets the rally point, since a right click does it without the mode too.
+        bool gives = Mode is PointerMode.Select or PointerMode.Rally;
         if (Mode != PointerMode.Select)
         {
             SetMode(PointerMode.Select, null);
-            return;
         }
-        Give(planner.PlanAt(world), world);
+        if (gives)
+        {
+            Give(planner.PlanAt(world), world);
+        }
     }
 
     /// <summary>Gives the pointer back to the menus.</summary>
@@ -192,6 +200,9 @@ public sealed class MatchInput(
                 break;
             case PointerMode.PalaceTarget:
                 FirePalace(world);
+                break;
+            case PointerMode.Rally:
+                OrderAt(world);
                 break;
         }
     }
@@ -401,6 +412,9 @@ public sealed class MatchInput(
                 return true;
             case Key.T when planner.CanDig:
                 SetMode(PointerMode.Dig, null);
+                return true;
+            case Key.G when planner.CanSetRally:
+                SetMode(PointerMode.Rally, null);
                 return true;
             case Key.H:
                 GoHome();
