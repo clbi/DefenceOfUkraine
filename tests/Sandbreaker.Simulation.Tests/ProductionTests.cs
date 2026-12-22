@@ -144,6 +144,38 @@ public class ProductionTests
     }
 
     [Fact]
+    public void EachBarracksAddsPlacesToTheQueue()
+    {
+        Simulation sim = WithBase();
+        sim.World.Players[0].Cash = 0;
+        sim.Building(0, "barracks", 14, 10);
+        BuildingDef def = sim.Data.Building("barracks");
+        ProductionQueue queue = sim.QueueOf(0, def);
+        int places = sim.Data.Rules.Construction.QueueLimit;
+        Fill(places);
+
+        Building second = sim.Building(0, "barracks", 14, 14);
+        Assert.Equal(places * 2, sim.QueueLimitOf(0, def));
+        Fill(places * 2);
+
+        // Nothing already ordered is lost with the building, but there is no room for more.
+        sim.Combat.Destroy(second, 1);
+        sim.Step([]);
+        Assert.Equal(places, sim.QueueLimitOf(0, def));
+        Assert.Equal(places * 2, queue.Items.Count);
+        Assert.False(sim.QueueUnit(0, "trooper"));
+
+        void Fill(int count)
+        {
+            while (queue.Items.Count < count)
+            {
+                Assert.True(sim.QueueUnit(0, "trooper"));
+            }
+            Assert.False(sim.QueueUnit(0, "trooper"));
+        }
+    }
+
+    [Fact]
     public void UnitsGoToTheRallyPoint()
     {
         Simulation sim = WithBase();

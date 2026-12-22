@@ -45,6 +45,7 @@ public sealed record ConstructionRules
 {
     public required int BuildRadiusTiles { get; init; }
     public required int ExtraFactorySpeedPercent { get; init; }
+    /// <summary>Places in the queue for each producing building of the same type.</summary>
     public required int QueueLimit { get; init; }
     public required int RepairPermillePerTick { get; init; }
     public required int RepairCostPercent { get; init; }

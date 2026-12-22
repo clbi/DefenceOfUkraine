@@ -107,14 +107,22 @@ internal sealed class ProductionSystem(Simulation sim)
     }
 
     public bool Enqueue(Player player, UnitDef unit) =>
-        IsUnlocked(player, unit) && Add(QueueFor(player, unit.ProducerDef!), unit.Index);
+        IsUnlocked(player, unit) && Add(player, unit.ProducerDef!, unit.Index);
 
     public bool Enqueue(Player player, BuildingDef building) =>
-        IsUnlocked(player, building) && Add(QueueFor(player, Hub()!), building.Index);
+        IsUnlocked(player, building) && Add(player, Hub()!, building.Index);
 
-    private bool Add(ProductionQueue? queue, int index)
+    /// <summary>
+    /// Each building of the type adds its own places. When one is lost the queue keeps what it holds,
+    /// but takes nothing new until it is below the lower limit.
+    /// </summary>
+    public int QueueLimitOf(Player player, BuildingDef producer) =>
+        Math.Max(1, player.BuildingCounts[producer.Index]) * Rules.Construction.QueueLimit;
+
+    private bool Add(Player player, BuildingDef producer, int index)
     {
-        if (queue is null || queue.Items.Count >= Rules.Construction.QueueLimit)
+        ProductionQueue? queue = QueueFor(player, producer);
+        if (queue is null || queue.Items.Count >= QueueLimitOf(player, producer))
         {
             return false;
         }

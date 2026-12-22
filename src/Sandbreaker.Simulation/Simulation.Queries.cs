@@ -23,6 +23,9 @@ public sealed partial class Simulation
     public ProductionQueue QueueOf(int seat, BuildingDef producer) =>
         World.Players[seat].Queues.First(queue => queue.ProducerIndex == producer.Index);
 
+    /// <summary>How many items that queue holds with the current buildings.</summary>
+    public int QueueLimitOf(int seat, BuildingDef producer) => Production.QueueLimitOf(World.Players[seat], producer);
+
     /// <summary>Progress of the first item in a queue, 0..1000.</summary>
     public int QueuePermille(int seat, ProductionQueue queue) => Production.QueuePermille(World.Players[seat], queue);
 
