@@ -232,6 +232,7 @@ public partial class Hud : CanvasLayer
             column.AddChild(_replayBar);
         }
         column.AddChild(new StatusBanner(this) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter });
+        column.AddChild(new SellPrompt(this) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter });
         _players = new PlayerList(this) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         column.AddChild(_players);
     }
@@ -249,6 +250,10 @@ public partial class Hud : CanvasLayer
         if (_results?.Visible == true)
         {
             _results.Visible = false;
+        }
+        else if (!_menu.Visible && Match.Selling != 0)
+        {
+            Match.Selling = 0;
         }
         else if (!_menu.Visible && Match.Mode != PointerMode.Select)
         {

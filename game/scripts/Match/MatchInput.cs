@@ -29,6 +29,9 @@ public sealed class MatchInput(
     /// <summary>What is being placed in <see cref="PointerMode.Place"/>.</summary>
     public BuildingDef? Placing { get; private set; }
 
+    /// <summary>The building the player is asked about selling, or 0. The HUD asks and gives the order.</summary>
+    public int Selling { get; set; }
+
     /// <summary>The box being dragged, in world pixels.</summary>
     public Rect2? DragBox { get; private set; }
 
@@ -181,7 +184,8 @@ public sealed class MatchInput(
                 _digFrom = Motion.ToTile(world);
                 break;
             case PointerMode.Sell when OwnBuildingAt(world) is { } building:
-                session.Submit(GameCommand.Building(CommandType.SellBuilding, Seat, building.Id));
+                Selling = building.Id;
+                GameAudio.Instance.Play("ui_click");
                 break;
             case PointerMode.Repair:
                 Repair(world);
@@ -206,6 +210,12 @@ public sealed class MatchInput(
         }
 
         Unit? unit = selection.UnitAt(end);
+        // Ctrl+click takes all of the same type in view, like a double click. Shift adds them.
+        if (unit?.Owner == Seat && (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)))
+        {
+            Select(selection.SameTypeIn(unit, camera.View));
+            return;
+        }
         // A second click on a selected construction vehicle unfolds it.
         if (unit is { Def.DeployDef: not null } && selection.Ids is [int only] && only == unit.Id && unit.Owner == Seat)
         {

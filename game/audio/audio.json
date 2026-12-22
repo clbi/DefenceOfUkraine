@@ -1460,6 +1460,515 @@
       "positional": false,
       "loop": false
     },
+    "voice_russia_ally_under_attack": {
+      "files": [
+        "voice/en-russia/ally_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_base_under_attack": {
+      "files": [
+        "voice/en-russia/base_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_building_captured": {
+      "files": [
+        "voice/en-russia/building_captured.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_building_lost": {
+      "files": [
+        "voice/en-russia/building_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_building_placement_blocked": {
+      "files": [
+        "voice/en-russia/building_placement_blocked.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_building_sold": {
+      "files": [
+        "voice/en-russia/building_sold.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_computer_takeover": {
+      "files": [
+        "voice/en-russia/computer_takeover.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_construction_complete": {
+      "files": [
+        "voice/en-russia/construction_complete.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_defeat": {
+      "files": [
+        "voice/en-russia/defeat.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_engineer_attack": {
+      "files": [
+        "voice/en-russia/engineer_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_engineer_move": {
+      "files": [
+        "voice/en-russia/engineer_move_1.ogg",
+        "voice/en-russia/engineer_move_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_engineer_select": {
+      "files": [
+        "voice/en-russia/engineer_select_1.ogg",
+        "voice/en-russia/engineer_select_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_game_paused": {
+      "files": [
+        "voice/en-russia/game_paused.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_game_resumed": {
+      "files": [
+        "voice/en-russia/game_resumed.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_hammerfall_launched": {
+      "files": [
+        "voice/en-russia/hammerfall_launched.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_harvester_harvest": {
+      "files": [
+        "voice/en-russia/harvester_harvest_1.ogg",
+        "voice/en-russia/harvester_harvest_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_harvester_lost": {
+      "files": [
+        "voice/en-russia/harvester_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_harvester_move": {
+      "files": [
+        "voice/en-russia/harvester_move_1.ogg",
+        "voice/en-russia/harvester_move_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_harvester_select": {
+      "files": [
+        "voice/en-russia/harvester_select_1.ogg",
+        "voice/en-russia/harvester_select_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_harvester_under_attack": {
+      "files": [
+        "voice/en-russia/harvester_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_infantry_attack": {
+      "files": [
+        "voice/en-russia/infantry_attack_1.ogg",
+        "voice/en-russia/infantry_attack_2.ogg",
+        "voice/en-russia/infantry_attack_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_infantry_move": {
+      "files": [
+        "voice/en-russia/infantry_move_1.ogg",
+        "voice/en-russia/infantry_move_2.ogg",
+        "voice/en-russia/infantry_move_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_infantry_select": {
+      "files": [
+        "voice/en-russia/infantry_select_1.ogg",
+        "voice/en-russia/infantry_select_2.ogg",
+        "voice/en-russia/infantry_select_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_insufficient_credits": {
+      "files": [
+        "voice/en-russia/insufficient_credits.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_low_power": {
+      "files": [
+        "voice/en-russia/low_power.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_palace_ready": {
+      "files": [
+        "voice/en-russia/palace_ready.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_player_defeated": {
+      "files": [
+        "voice/en-russia/player_defeated.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_power_restored": {
+      "files": [
+        "voice/en-russia/power_restored.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_radar_offline": {
+      "files": [
+        "voice/en-russia/radar_offline.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_radar_online": {
+      "files": [
+        "voice/en-russia/radar_online.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_reinforcements_arrived": {
+      "files": [
+        "voice/en-russia/reinforcements_arrived.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_skylift_move": {
+      "files": [
+        "voice/en-russia/skylift_move.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_skylift_select": {
+      "files": [
+        "voice/en-russia/skylift_select.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_spaceport_delivery": {
+      "files": [
+        "voice/en-russia/spaceport_delivery.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_storage_full": {
+      "files": [
+        "voice/en-russia/storage_full.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_unit_lost": {
+      "files": [
+        "voice/en-russia/unit_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_unit_ready": {
+      "files": [
+        "voice/en-russia/unit_ready.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_vehicle_attack": {
+      "files": [
+        "voice/en-russia/vehicle_attack_1.ogg",
+        "voice/en-russia/vehicle_attack_2.ogg",
+        "voice/en-russia/vehicle_attack_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_vehicle_move": {
+      "files": [
+        "voice/en-russia/vehicle_move_1.ogg",
+        "voice/en-russia/vehicle_move_2.ogg",
+        "voice/en-russia/vehicle_move_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_vehicle_select": {
+      "files": [
+        "voice/en-russia/vehicle_select_1.ogg",
+        "voice/en-russia/vehicle_select_2.ogg",
+        "voice/en-russia/vehicle_select_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_russia_victory": {
+      "files": [
+        "voice/en-russia/victory.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
     "voice_sand_beast_attack": {
       "files": [
         "voice/en/sand_beast_attack.ogg"
@@ -1535,6 +2044,515 @@
     "voice_storage_full": {
       "files": [
         "voice/en/storage_full.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_ally_under_attack": {
+      "files": [
+        "voice/en-ukraine/ally_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_base_under_attack": {
+      "files": [
+        "voice/en-ukraine/base_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_building_captured": {
+      "files": [
+        "voice/en-ukraine/building_captured.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_building_lost": {
+      "files": [
+        "voice/en-ukraine/building_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_building_placement_blocked": {
+      "files": [
+        "voice/en-ukraine/building_placement_blocked.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_building_sold": {
+      "files": [
+        "voice/en-ukraine/building_sold.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_computer_takeover": {
+      "files": [
+        "voice/en-ukraine/computer_takeover.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_construction_complete": {
+      "files": [
+        "voice/en-ukraine/construction_complete.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_defeat": {
+      "files": [
+        "voice/en-ukraine/defeat.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_engineer_attack": {
+      "files": [
+        "voice/en-ukraine/engineer_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_engineer_move": {
+      "files": [
+        "voice/en-ukraine/engineer_move_1.ogg",
+        "voice/en-ukraine/engineer_move_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_engineer_select": {
+      "files": [
+        "voice/en-ukraine/engineer_select_1.ogg",
+        "voice/en-ukraine/engineer_select_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_game_paused": {
+      "files": [
+        "voice/en-ukraine/game_paused.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_game_resumed": {
+      "files": [
+        "voice/en-ukraine/game_resumed.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_hammerfall_launched": {
+      "files": [
+        "voice/en-ukraine/hammerfall_launched.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_harvester_harvest": {
+      "files": [
+        "voice/en-ukraine/harvester_harvest_1.ogg",
+        "voice/en-ukraine/harvester_harvest_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_harvester_lost": {
+      "files": [
+        "voice/en-ukraine/harvester_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_harvester_move": {
+      "files": [
+        "voice/en-ukraine/harvester_move_1.ogg",
+        "voice/en-ukraine/harvester_move_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_harvester_select": {
+      "files": [
+        "voice/en-ukraine/harvester_select_1.ogg",
+        "voice/en-ukraine/harvester_select_2.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_harvester_under_attack": {
+      "files": [
+        "voice/en-ukraine/harvester_under_attack.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_infantry_attack": {
+      "files": [
+        "voice/en-ukraine/infantry_attack_1.ogg",
+        "voice/en-ukraine/infantry_attack_2.ogg",
+        "voice/en-ukraine/infantry_attack_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_infantry_move": {
+      "files": [
+        "voice/en-ukraine/infantry_move_1.ogg",
+        "voice/en-ukraine/infantry_move_2.ogg",
+        "voice/en-ukraine/infantry_move_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_infantry_select": {
+      "files": [
+        "voice/en-ukraine/infantry_select_1.ogg",
+        "voice/en-ukraine/infantry_select_2.ogg",
+        "voice/en-ukraine/infantry_select_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_insufficient_credits": {
+      "files": [
+        "voice/en-ukraine/insufficient_credits.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_low_power": {
+      "files": [
+        "voice/en-ukraine/low_power.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_palace_ready": {
+      "files": [
+        "voice/en-ukraine/palace_ready.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_player_defeated": {
+      "files": [
+        "voice/en-ukraine/player_defeated.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_power_restored": {
+      "files": [
+        "voice/en-ukraine/power_restored.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_radar_offline": {
+      "files": [
+        "voice/en-ukraine/radar_offline.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_radar_online": {
+      "files": [
+        "voice/en-ukraine/radar_online.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_reinforcements_arrived": {
+      "files": [
+        "voice/en-ukraine/reinforcements_arrived.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_skylift_move": {
+      "files": [
+        "voice/en-ukraine/skylift_move.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_skylift_select": {
+      "files": [
+        "voice/en-ukraine/skylift_select.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_spaceport_delivery": {
+      "files": [
+        "voice/en-ukraine/spaceport_delivery.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_storage_full": {
+      "files": [
+        "voice/en-ukraine/storage_full.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_unit_lost": {
+      "files": [
+        "voice/en-ukraine/unit_lost.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_unit_ready": {
+      "files": [
+        "voice/en-ukraine/unit_ready.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": 0,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 4000,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_vehicle_attack": {
+      "files": [
+        "voice/en-ukraine/vehicle_attack_1.ogg",
+        "voice/en-ukraine/vehicle_attack_2.ogg",
+        "voice/en-ukraine/vehicle_attack_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_vehicle_move": {
+      "files": [
+        "voice/en-ukraine/vehicle_move_1.ogg",
+        "voice/en-ukraine/vehicle_move_2.ogg",
+        "voice/en-ukraine/vehicle_move_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_vehicle_select": {
+      "files": [
+        "voice/en-ukraine/vehicle_select_1.ogg",
+        "voice/en-ukraine/vehicle_select_2.ogg",
+        "voice/en-ukraine/vehicle_select_3.ogg"
+      ],
+      "bus": "Voice",
+      "volumeDb": -5,
+      "pitchJitter": 0.0,
+      "maxInstances": 1,
+      "cooldownMs": 700,
+      "positional": false,
+      "loop": false
+    },
+    "voice_ukraine_victory": {
+      "files": [
+        "voice/en-ukraine/victory.ogg"
       ],
       "bus": "Voice",
       "volumeDb": 0,

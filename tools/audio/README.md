@@ -5,7 +5,8 @@ Nothing is sampled from other games or sound libraries.
 
 ## Regenerate
 
-Needs Python 3.11 or later, `ffmpeg` and `flite` on the path.
+Needs Python 3.11 or later, `ffmpeg` and `flite` on the path. The accented voices
+need about 200 MB of models, which the first build downloads from Hugging Face.
 
 ```
 pip install -r tools/audio/requirements.txt
@@ -19,6 +20,7 @@ python3 tools/audio/check.py                 # verify files against the manifest
 | `synth.py` | Oscillators, filters, envelopes, levelling |
 | `effects.py` | Sound effects and alert stings |
 | `voices.py` | Announcer and unit lines |
+| `accents.py` | The same lines with Ukrainian and Russian accents |
 | `music.py` | Score, instruments and desert wind |
 
 ## Using the sounds
@@ -46,3 +48,12 @@ The lines are read by the CMU ARCTIC voices `slt`, `rms` and `awb` in
 [Flite](https://github.com/festvox/flite), which are free for any use, and then processed
 in `voices.py`. To use recorded actors, or to add a language, put files with the same names
 in `game/audio/voice/<language>/`.
+
+### Accents in Defence of Ukraine
+
+Lines named `voice_<faction>_<line>` replace `voice_<line>` when the player leads that faction;
+`GameAudio` picks them by itself. The Ukrainian and Russian ones are in `accents.py`: native
+[Piper](https://github.com/OHF-Voice/piper1-gpl) voices read English words spelled the way their
+own language sounds them out. The voices are `ukrainian_tts` for Ukraine, and `dmitri` and `denis`
+for Russia, from [piper-voices](https://huggingface.co/rhasspy/piper-voices), all trained on CC0
+recordings. Other voices there have other licences, and some do not allow commercial use.

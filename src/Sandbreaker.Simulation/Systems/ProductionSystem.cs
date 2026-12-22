@@ -107,14 +107,22 @@ internal sealed class ProductionSystem(Simulation sim)
     }
 
     public bool Enqueue(Player player, UnitDef unit) =>
-        IsUnlocked(player, unit) && Add(QueueFor(player, unit.ProducerDef!), unit.Index);
+        IsUnlocked(player, unit) && Add(player, unit.ProducerDef!, unit.Index);
 
     public bool Enqueue(Player player, BuildingDef building) =>
-        IsUnlocked(player, building) && Add(QueueFor(player, Hub()!), building.Index);
+        IsUnlocked(player, building) && Add(player, Hub()!, building.Index);
 
-    private bool Add(ProductionQueue? queue, int index)
+    /// <summary>
+    /// Each building of the type adds its own places. When one is lost the queue keeps what it holds,
+    /// but takes nothing new until it is below the lower limit.
+    /// </summary>
+    public int QueueLimitOf(Player player, BuildingDef producer) =>
+        Math.Max(1, player.BuildingCounts[producer.Index]) * Rules.Construction.QueueLimit;
+
+    private bool Add(Player player, BuildingDef producer, int index)
     {
-        if (queue is null || queue.Items.Count >= Rules.Construction.QueueLimit)
+        ProductionQueue? queue = QueueFor(player, producer);
+        if (queue is null || queue.Items.Count >= QueueLimitOf(player, producer))
         {
             return false;
         }
@@ -556,11 +564,12 @@ internal sealed class ProductionSystem(Simulation sim)
 
     // ---- Selling and capturing
 
+    public int SellRefund(Building building) =>
+        (int)((long)WorldMath.Percent(building.Def.Cost, Rules.Economy.SellRefundPercent) * building.Health / building.MaxHealth);
+
     public bool Sell(Building building)
     {
-        Player player = World.Players[building.Owner];
-        int refund = (int)((long)WorldMath.Percent(building.Def.Cost, Rules.Economy.SellRefundPercent) * building.Health / building.MaxHealth);
-        EconomySystem.Refund(player, refund);
+        EconomySystem.Refund(World.Players[building.Owner], SellRefund(building));
         building.Health = 0;
         sim.Raise(SimEventType.BuildingSold, building.Owner, building.Id, building.TypeIndex, building.CenterX, building.CenterY);
         return true;
