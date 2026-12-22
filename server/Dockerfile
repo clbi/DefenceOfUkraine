@@ -10,6 +10,8 @@ RUN mkdir /data && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /relay .
 ADD https://github.com/sapics/ip-location-db/releases/download/latest/user-country.mmdb /countries.mmdb
 
 FROM scratch
+# The server does not need these, but Proxmox does to make a container from the image.
+COPY --from=build /etc/passwd /etc/group /etc/
 COPY --from=build /relay /relay
 COPY --from=build --chmod=444 /countries.mmdb /countries.mmdb
 # A new volume gets the owner of this folder, so that the server can write to it.

@@ -36,6 +36,16 @@ Do not forward port 8080 in the router.
 docker compose --profile https up -d
 ```
 
+**Cloudflare** in front works too. The server knows its addresses and finds the real address of each player in the header that Cloudflare adds.
+
+### Without Docker
+
+Proxmox can make a container straight from the image `ghcr.io/clbi/sandbreaker-relay:latest`. What the compose file otherwise takes care of:
+
+- Start `/relay` as user and group 65534.
+- Set `RELAY_ADMIN_PASSWORD` in the environment. See [Settings](#settings) for the others.
+- Give the container a volume of its own at `/data`, which user 65534 can write to. **It has to survive an update.** Without it the passkeys are gone afterwards, and the password works again.
+
 ## Check it
 
 `https://dou.tootit.se/healthz` should answer `ok` from outside your home. Then host a game: the lobby shows a room code at the bottom. If it says "None right now", the game cannot reach the server.
@@ -56,6 +66,8 @@ docker compose run --rm relay -reset-admin
 docker compose up -d
 ```
 
+Without Docker, stop the container, delete `passkeys.json` from its `/data`, and start it again.
+
 The passkeys are in the volume `relay`. Deleting it has the same effect, so do the first login again at once if you ever do. If the page is missing, `docker compose logs relay` says why.
 
 ### Statistics
@@ -64,13 +76,15 @@ The page shows how many matches were played with a room code, on which maps, wit
 
 Names and addresses are never saved. The country is looked up in a list inside the image ([user-country](https://github.com/sapics/ip-location-db), public domain), so no address is sent anywhere. It is a good guess, and wrong for players with a VPN. Players in the same home as the server may show up as "Unknown".
 
-The newest 10,000 matches are kept in `matches.jsonl` in the volume `relay`, one line of JSON each. `docker compose cp relay:/data/matches.jsonl .` gets a copy.
+The newest 10,000 matches are kept in `matches.jsonl` in the volume `relay`, one line of JSON each. `docker compose cp relay:/data/matches.jsonl .` gets a copy. Without Docker, copy it from `/data`.
 
 ## Update it
 
 ```sh
 docker compose pull && docker compose up -d
 ```
+
+Without Docker, make the container again from the new image, with the same settings and the same `/data`. Afterwards `/dou-admin` should ask for the passkey. If it asks for a password, `/data` was lost, so register a passkey at once.
 
 Matches in progress stop for a few seconds and go on by themselves.
 
