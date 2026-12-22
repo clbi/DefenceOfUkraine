@@ -43,8 +43,15 @@ func main() {
 		log.Print("no RELAY_ADMIN_PASSWORD, so there is no admin page")
 	} else if store, err := openPasskeys(folder); err != nil {
 		log.Printf("no admin page: %v", err)
-	} else if err := newAdmin(relay, store, env("RELAY_ADMIN_ORIGIN", "https://dou.tootit.se"), password); err != nil {
+	} else if matches, err := openMatches(folder); err != nil {
 		log.Printf("no admin page: %v", err)
+	} else if err := newAdmin(relay, store, matches, env("RELAY_ADMIN_ORIGIN", "https://dou.tootit.se"), password); err != nil {
+		log.Printf("no admin page: %v", err)
+	}
+	if relay.matches != nil {
+		if relay.countries, err = openCountries(env("RELAY_COUNTRIES", "/countries.mmdb")); err != nil {
+			log.Printf("the statistics will not know countries: %v", err)
+		}
 	}
 	server := &http.Server{
 		Addr:              address,

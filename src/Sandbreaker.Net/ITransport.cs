@@ -31,6 +31,11 @@ public interface ITransport : IDisposable
     /// <summary>Round trip time in milliseconds, or -1 when unknown.</summary>
     int PingOf(int peer);
 
+    /// <summary>Tells a server in between, if there is one, about the match. Only on the host.</summary>
+    void Report(MatchReport report)
+    {
+    }
+
     /// <summary>Delivers waiting events. Call every frame.</summary>
     void Poll();
 }

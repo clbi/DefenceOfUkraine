@@ -31,6 +31,7 @@ public sealed class HostSession : NetworkSession
     private readonly Queue<(int Step, GameCommand Command)> _own = [];
     private readonly Dictionary<int, ulong> _checksums = [];
     private readonly Queue<int> _checksumSteps = [];
+    private readonly MatchReporter _reporter;
     private double _untilStatus;
 
     internal sealed record Seat(int Index, int Peer, ulong Ticket);
@@ -56,6 +57,7 @@ public sealed class HostSession : NetworkSession
     {
         _transport = transport;
         _remotes = [.. seats.Select(seat => new Remote(seat))];
+        _reporter = new MatchReporter(context, settings, Simulation, transport);
         _transport.PacketReceived += OnPacket;
         _transport.PeerDisconnected += OnDisconnected;
     }
@@ -116,6 +118,7 @@ public sealed class HostSession : NetworkSession
 
     protected override void OnLeave()
     {
+        _reporter.Finish("left");
         foreach (Remote remote in _remotes.Where(remote => remote.Connected))
         {
             Refuse(remote.Peer, NetError.HostLeft);
@@ -152,6 +155,7 @@ public sealed class HostSession : NetworkSession
             }
             SendToAll(new FrameMessage { Frame = frame });
             RunStep(frame);
+            _reporter.AfterStep();
         }
     }
 
@@ -386,6 +390,7 @@ public sealed class HostSession : NetworkSession
         {
             SendToAll(new DesyncMessage { Step = checksum.Step });
             StopForDesync(checksum.Step);
+            _reporter.Finish("desync");
         }
     }
 

@@ -10,7 +10,8 @@ services:
       - "8080:8080"
     environment:
       # Opens the admin page once, to register a passkey. Put it in a file named .env beside this
-      # one, as RELAY_ADMIN_PASSWORD=... Without it there is no admin page.
+      # one, as RELAY_ADMIN_PASSWORD=... Without it there is no admin page and
+      # there are no statistics.
       RELAY_ADMIN_PASSWORD: ${RELAY_ADMIN_PASSWORD:-}
       RELAY_ADMIN_ORIGIN: ${RELAY_ADMIN_ORIGIN:-https://dou.tootit.se}
     volumes:

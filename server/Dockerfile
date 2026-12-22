@@ -6,8 +6,12 @@ COPY *.go ./
 COPY web ./web
 RUN mkdir /data && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /relay .
 
+# Which country an address belongs to. Public domain (PDDL), new every day.
+ADD https://github.com/sapics/ip-location-db/releases/download/latest/user-country.mmdb /countries.mmdb
+
 FROM scratch
 COPY --from=build /relay /relay
+COPY --from=build --chmod=444 /countries.mmdb /countries.mmdb
 # A new volume gets the owner of this folder, so that the server can write to it.
 COPY --from=build --chown=65534:65534 /data /data
 VOLUME /data

@@ -97,7 +97,11 @@ func startAdmin(t *testing.T) (r *relay, url, folder string, store *passkeyStore
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := newAdmin(r, store, testOrigin, testPassword); err != nil {
+	matches, err := openMatches(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := newAdmin(r, store, matches, testOrigin, testPassword); err != nil {
 		t.Fatal(err)
 	}
 	return r, url, folder, store
@@ -205,7 +209,7 @@ func TestBadAdminSettingsAreRefused(t *testing.T) {
 	r, _ := start(t, nil)
 	store, _ := openPasskeys(t.TempDir())
 	for _, setting := range [][2]string{{testOrigin, "short"}, {"http://relay.example.com", testPassword}, {"relay.example.com", testPassword}} {
-		if newAdmin(r, store, setting[0], setting[1]) == nil {
+		if newAdmin(r, store, nil, setting[0], setting[1]) == nil {
 			t.Fatalf("%q was accepted", setting)
 		}
 	}

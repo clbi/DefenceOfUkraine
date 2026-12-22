@@ -61,8 +61,8 @@ type admin struct {
 }
 
 // newAdmin adds the admin page to a relay. The origin is where the browser finds it, such as
-// https://relay.example.com.
-func newAdmin(r *relay, store *passkeyStore, origin, password string) error {
+// https://relay.example.com. Matches are only counted when there is a page to show them.
+func newAdmin(r *relay, store *passkeyStore, matches *matchStore, origin, password string) error {
 	if len(password) < minPasswordLength {
 		return errors.New("the password needs at least 12 characters")
 	}
@@ -97,6 +97,7 @@ func newAdmin(r *relay, store *passkeyStore, origin, password string) error {
 	mux.HandleFunc("GET "+adminPath+"/admin.css", serveFile("admin.css", "text/css; charset=utf-8"))
 	mux.Handle("GET "+adminPath+"/{$}", http.RedirectHandler(adminPath, http.StatusSeeOther))
 	mux.HandleFunc("GET "+adminPath+"/api/state", a.serveState)
+	mux.HandleFunc("GET "+adminPath+"/api/statistics", a.serveStatistics)
 	mux.HandleFunc("POST "+adminPath+"/api/password", a.servePassword)
 	mux.HandleFunc("POST "+adminPath+"/api/register/begin", a.serveRegisterBegin)
 	mux.HandleFunc("POST "+adminPath+"/api/register/finish", a.serveRegisterFinish)
@@ -111,6 +112,7 @@ func newAdmin(r *relay, store *passkeyStore, origin, password string) error {
 		return err
 	}
 	handler := adminHeaders(sameSite.Handler(mux))
+	r.matches = matches
 	r.mux.Handle(adminPath, handler)
 	r.mux.Handle(adminPath+"/", handler)
 	return nil

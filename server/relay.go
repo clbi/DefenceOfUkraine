@@ -31,11 +31,12 @@ import (
 //	guest to server  data
 //	server to guest  data
 //
-// The server never looks at the data. It closes connections with one of the codes below.
+// The server never looks at the data, except in reports about a match. It closes connections with one of the codes below.
 const (
 	kindData  = 0
 	kindJoin  = 1 // to the host: a guest has come
 	kindLeave = 2 // to the host: a guest has gone; from the host: send the guest away
+	kindMatch = 3 // from the host: what is played, for the statistics; see matches.go
 )
 
 const (
@@ -67,6 +68,10 @@ type relay struct {
 	// Codes of rooms that the admin closed, so that the host cannot take them back.
 	banned map[string]time.Time
 	totals counters
+
+	matches   *matchStore // nil when there are no statistics
+	countries *countryList
+	reports   guessGuard // a stranger should not fill the statistics
 }
 
 type room struct {
@@ -80,6 +85,8 @@ type room struct {
 	host      *peer // nil while the host is away
 	guests    map[uint16]*peer
 	nextGuest uint16
+	match     *match // nil until the host has reported one
+	reported  bool   // the match is over and saved
 	expiry    *time.Timer
 	lifetime  *time.Timer
 }
@@ -93,6 +100,7 @@ func newRelay(l limits, proxies []netip.Prefix) *relay {
 		banned: map[string]time.Time{},
 	}
 	r.totals.started = time.Now()
+	r.reports = guessGuard{limits: limits{guesses: 30, guessInterval: 2 * time.Minute}, buckets: map[string]*bucket{}}
 	r.mux.HandleFunc("GET /v1/host", r.withPeer(r.serveHost))
 	r.mux.HandleFunc("GET /v1/join", r.withPeer(r.serveGuest))
 	r.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok\n") })
@@ -153,6 +161,10 @@ func (r *relay) serveHost(p *peer, req *http.Request) {
 		if len(message) < 3 {
 			p.close(closeProtocol, "short message")
 			return
+		}
+		if message[0] == kindMatch {
+			r.report(room, p, message[3:])
+			continue
 		}
 		number := binary.LittleEndian.Uint16(message[1:])
 		r.mu.Lock()
@@ -357,6 +369,7 @@ func (r *relay) count(room *room, message []byte) {
 
 // endRoom needs relay.mu.
 func (r *relay) endRoom(room *room, reason websocket.StatusCode) {
+	r.saveMatch(room)
 	delete(r.rooms, room.code)
 	room.lifetime.Stop()
 	r.dropGuests(room, reason)
