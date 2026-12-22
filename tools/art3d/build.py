@@ -85,7 +85,7 @@ def sheets():
                 "harvester": 1.95}.get(name, 1.6)
         out[f"ui/cameos/{name}"] = close_up(with_turret(body, turret, pivot), size, size * 0.12, 40)
     for name in m.INFANTRY:
-        out[f"ui/cameos/{name}"] = close_up(lambda n=name: m.soldier(n), 0.95, 0.29, 55)
+        out[f"ui/cameos/{name}"] = close_up(lambda n=name: m.soldier(n), 0.98, 0.35, 55)
     for name, (body, turret, (w, h)) in m.BUILDINGS.items():
         def station(b=body, t=turret, n=name):
             b()
