@@ -14,6 +14,10 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
     private const int StagingTiles = 16;
     private const int GatheringTicks = 900;
     private const int WaveTicks = 7200;
+    /// <summary>How long after beating off an attack the enemy counts as weakened.</summary>
+    private const int CounterTicks = 600;
+    /// <summary>How long a wave that is ready waits for the allies to be ready too.</summary>
+    private const int AllyPatience = 2400;
     private const int RaidTicks = 3600;
     private const int RaiderSpeed = 150;
 
@@ -150,6 +154,10 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             return;
         }
 
+        if (situation.ValueOf(situation.Threats) * 2 >= _profile.NeededFor(_memory.WaveCount))
+        {
+            _memory.AttackedTick = situation.Tick;
+        }
         Unit nearest = situation.Threats.MinBy(threat => Situation.Distance(situation.Base, situation.TileOf(threat)))!;
         TilePoint place = situation.TileOf(nearest);
         if (_profile.Experienced && Situation.Distance(situation.Base, place) > 2 * GatherTiles
@@ -186,9 +194,7 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             TryLaunch();
             return;
         }
-        int value = situation.ValueOf(_wave);
-        bool beaten = value * 100L < _memory.WaveStartValue * (long)_profile.RetreatPercent && HasFactory() && _memory.BankruptTick < 0;
-        if (_wave.Count == 0 || beaten || situation.Tick - _memory.WavePhaseTick > WaveTicks)
+        if (_wave.Count == 0 || IsBeaten() || situation.Tick - _memory.WavePhaseTick > WaveTicks)
         {
             EndWave();
             return;
@@ -196,10 +202,11 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
         if (_memory.WavePhase == WavePhase.Gathering)
         {
             TilePoint staging = situation.TileOf(_memory.WaveCell);
-            int arrived = _wave.Count(unit => Situation.Distance(staging, situation.TileOf(unit)) <= GatherTiles);
+            bool gathered = HasGathered(situation.Player)
+                && Partners().All(ally => !IsGathering(ally) || ally.Ai.WaveSeat != _memory.WaveSeat || HasGathered(ally));
             bool met = situation.EnemyUnits.Any(enemy => Situation.Distance(CenterOf(_wave), situation.TileOf(enemy)) <= GatherTiles);
             // Late units catch up during the assault. The timer covers staging tiles nobody can reach.
-            if (arrived * 10 >= _wave.Count * 7 || met || situation.Tick - _memory.WavePhaseTick > GatheringTicks)
+            if (gathered || met || situation.Tick - _memory.WavePhaseTick > GatheringTicks)
             {
                 SetPhase(WavePhase.Assault);
                 ChooseTarget(CenterOf(_wave));
@@ -212,6 +219,28 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             return;
         }
         Assault();
+    }
+
+    /// <summary>
+    /// Little is left of the wave, and the enemies known around it are worth more. A wave that has beaten
+    /// the defenders stays, however few it has left, or they would have time to start over. Late in the
+    /// match no wave turns back at all.
+    /// </summary>
+    private bool IsBeaten()
+    {
+        int value = situation.ValueOf(_wave);
+        if (value * 100L >= _memory.WaveStartValue * (long)_profile.RetreatPercent || !HasFactory() || IsLate || _memory.BankruptTick >= 0)
+        {
+            return false;
+        }
+        TilePoint here = CenterOf(_wave);
+        int units = situation.EnemyUnits
+            .Where(enemy => enemy.Def.WeaponDef is not null && Situation.Distance(here, situation.TileOf(enemy)) <= StagingTiles)
+            .Sum(enemy => situation.ValueOf(enemy.Def));
+        int turrets = _memory.Buildings
+            .Where(seen => situation.Data.Buildings[seen.TypeIndex].WeaponDef is not null && Situation.Distance(here, situation.TileOf(seen)) <= GatherTiles)
+            .Sum(seen => situation.Data.Buildings[seen.TypeIndex].Cost);
+        return units + turrets > value;
     }
 
     private bool IsLate => situation.Tick >= AiProfile.LateGameTick;
@@ -236,18 +265,25 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
         {
             int needed = _profile.NeededFor(_memory.WaveCount);
             int earliest = Math.Max(_memory.NextWaveTick, _profile.FirstWaveTick);
-            if (_profile.RetreatPercent > 0 && AllyIsAttacking())
+            bool isCunning = _profile.RetreatPercent > 0 || IsLate;
+            bool isWeakened = _memory.AttackedTick >= 0 && situation.Tick - _memory.AttackedTick <= CounterTicks;
+            if (isCunning && (AllyIsAttacking() || isWeakened))
             {
-                // Two attacks at the same time are worth more than two in a row.
+                // Two attacks at the same time are worth more than two in a row, and an enemy who has
+                // just lost an army is easier to beat than one who has had time to build the next.
                 needed = needed * 6 / 10;
                 earliest = _profile.FirstWaveTick;
+            }
+            else if (isCunning && situation.Tick < earliest + AllyPatience && Partners().Any(IsStillPreparing))
+            {
+                return;
             }
             if (situation.Tick < earliest || value < needed)
             {
                 return;
             }
         }
-        if (ChooseEnemy() is not { } enemy)
+        if ((Partners().FirstOrDefault(IsGathering)?.Ai.WaveSeat ?? ChooseEnemy()) is not { } enemy)
         {
             return;
         }
@@ -322,10 +358,12 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             Advance(Idle(_wave));
         }
 
-        if ((_profile.Experienced || IsLate) && situation.ValueOf(_home) * 3 >= _memory.WaveStartValue && situation.Threats.Count == 0)
+        // Late in the match even a handful goes at once, to keep up the pressure.
+        int reinforcements = situation.ValueOf(_home);
+        if ((_profile.Experienced || IsLate) && reinforcements * (IsLate ? 8 : 3) >= _memory.WaveStartValue && situation.Threats.Count == 0)
         {
             Advance(_home);
-            _memory.WaveStartValue = situation.ValueOf(_wave) + situation.ValueOf(_home);
+            _memory.WaveStartValue = Math.Max(IsLate ? _memory.WaveStartValue : 0, situation.ValueOf(_wave) + reinforcements);
             _wave.AddRange(_home);
             _home.Clear();
             Remember();
@@ -361,7 +399,28 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
         _memory.WaveCell = situation.CellOf(start is { } tile && !situation.IsExplored(tile) ? tile : situation.RandomSearchTile());
     }
 
-    private bool AllyIsAttacking() => situation.Allies().Any(ally => situation.Enemies().Any(enemy => HasTroopsAt(ally.Seat, enemy.Seat)));
+    /// <summary>Allied computer opponents. They tell each other what they are up to, as people in a team do.</summary>
+    private IEnumerable<Player> Partners() => situation.Allies().Where(ally => ally.Controller is not (Controller.Human or Controller.Empty));
+
+    private static bool IsGathering(Player ally) => ally.Ai.WavePhase == WavePhase.Gathering;
+
+    /// <summary>The ally has an army on the way to being large enough, but not yet.</summary>
+    private bool IsStillPreparing(Player ally)
+    {
+        AiProfile profile = AiProfile.For(ally.Controller);
+        int army = situation.ValueOf(situation.World.Units.Where(unit => unit.Owner == ally.Seat && unit.Def.WeaponDef is not null));
+        return ally.Ai.WavePhase == WavePhase.None && ally.Ai.BankruptTick < 0
+            && (situation.Tick < Math.Max(ally.Ai.NextWaveTick, profile.FirstWaveTick) || army < profile.NeededFor(ally.Ai.WaveCount) * 6 / 10);
+    }
+
+    private bool HasGathered(Player player)
+    {
+        TilePoint staging = situation.TileOf(player.Ai.WaveCell);
+        List<Unit> wave = [.. player.Ai.Wave.Select(situation.World.FindUnit).OfType<Unit>()];
+        return wave.Count(unit => Situation.Distance(staging, situation.TileOf(unit)) <= GatherTiles) * 10 >= wave.Count * 7;
+    }
+
+    private bool AllyIsAttacking() => Partners().Any(IsGathering) || situation.Allies().Any(ally => situation.Enemies().Any(enemy => HasTroopsAt(ally.Seat, enemy.Seat)));
 
     /// <summary>True when an ally, human or not, has several units at an enemy base.</summary>
     private bool HasTroopsAt(int ally, int enemy)

@@ -23,38 +23,68 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         int free = situation.Player.Credits - (isLastStand ? 0 : savings) - reserve;
         int armyLimit = !isLastStand && IsOpening() && situation.Threats.Count == 0 ? OpeningArmyValue : situation.Profile.ArmyLimitAt(situation.Tick);
         bool armyIsFull = situation.ValueOf(situation.Army) + QueuedValue() >= armyLimit;
+        List<BuildingDef> idle = [];
         foreach (ProductionQueue queue in situation.Player.Queues)
         {
             BuildingDef producer = situation.Data.Buildings[queue.ProducerIndex];
-            if (producer.Role == BuildingRole.FabricationHub || situation.CountOf(producer) == 0)
+            if (producer.Role == BuildingRole.FabricationHub || situation.CountOf(producer) == 0
+                || queue.Items.Count >= situation.Profile.QueueLength)
             {
                 continue;
             }
-            UnitDef? essential = essentials.Find(def => def.ProducerDef == producer && situation.CanBuild(def));
-            if (essential is not null)
+            if (essentials.Find(def => def.ProducerDef == producer && situation.CanBuild(def)) is { } essential)
             {
-                if (queue.Items.Count < situation.Profile.QueueLength)
-                {
-                    orders.Produce(CommandType.QueueUnit, essential);
-                }
-                continue;
+                orders.Produce(CommandType.QueueUnit, essential);
             }
-            if (armyIsFull || queue.Items.Count >= situation.Profile.QueueLength || ChooseFighter(producer) is not { } fighter)
+            else
             {
-                continue;
+                idle.Add(producer);
             }
-            int cost = situation.Rules.CostOf(situation.Seat, fighter);
-            if (free >= cost)
-            {
-                orders.Produce(CommandType.QueueUnit, fighter);
-                free -= cost;
-            }
+        }
+        if (!armyIsFull)
+        {
+            free = BuyFighters(idle, free);
         }
         if (!armyIsFull)
         {
             OrderFromSpaceport(free);
         }
         SetRallyPoints();
+    }
+
+    /// <summary>
+    /// Decides on one unit at a time for all factories together, and saves until it can be paid. If each
+    /// factory bought what it could afford at the moment, the cheapest units would take every credit.
+    /// Returns the credits that are left.
+    /// </summary>
+    private int BuyFighters(List<BuildingDef> idle, int free)
+    {
+        AiMemory memory = situation.Memory;
+        while (idle.Count > 0)
+        {
+            UnitDef? next = memory.NextFighter >= 0 ? situation.Data.Units[memory.NextFighter] : null;
+            if (next is null || !idle.Contains(next.ProducerDef!) || !situation.CanBuild(next)
+                || (situation.Threats.Count > 0 && situation.Rules.CostOf(situation.Seat, next) > free))
+            {
+                // With enemies at the door there is no time to save.
+                next = ChooseFighter(idle, situation.Threats.Count > 0 ? free : int.MaxValue);
+                memory.NextFighter = next?.Index ?? -1;
+            }
+            if (next is null)
+            {
+                return free;
+            }
+            int cost = situation.Rules.CostOf(situation.Seat, next);
+            if (cost > free)
+            {
+                return 0;
+            }
+            orders.Produce(CommandType.QueueUnit, next);
+            free -= cost;
+            memory.NextFighter = -1;
+            idle.Remove(next.ProducerDef!);
+        }
+        return free;
     }
 
     private int QueuedValue() => situation.Player.Queues
@@ -108,10 +138,11 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
     private static bool IsFighter(UnitDef def) =>
         def.WeaponDef is { } weapon && (!weapon.SelfDestruct || def.IsDrone) && def.Kind != Ids.Scout;
 
-    private UnitDef? ChooseFighter(BuildingDef producer)
+    private UnitDef? ChooseFighter(List<BuildingDef> producers, int limit)
     {
         List<UnitDef> choices = [.. situation.Data.Units.Where(def =>
-            IsFighter(def) && def.ProducerDef == producer && situation.CanBuild(def) && (!def.IsDrone || Existing(def) < MaxDrones))];
+            IsFighter(def) && def.ProducerDef is not null && producers.Contains(def.ProducerDef) && situation.CanBuild(def)
+            && situation.Rules.CostOf(situation.Seat, def) <= limit && (!def.IsDrone || Existing(def) < MaxDrones))];
         long[] weights = [.. choices.Select(Weight)];
         long total = weights.Sum();
         if (total <= 0)
@@ -137,8 +168,10 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         {
             return 10;
         }
-        int worth = Worth(def, situation.Memory.ArmorSeen);
-        return 1 + (long)worth * worth / 100;
+        // Strength per credit alone favours crowds of the cheapest soldiers, who die before they all get to
+        // fire. The cost evens that out.
+        long worth = Worth(def, situation.Memory.ArmorSeen);
+        return 1 + worth * worth * def.Cost / 10000;
     }
 
     /// <summary>Fighting strength per credit against a mix of armor types.</summary>
@@ -165,6 +198,11 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         }
         // Range counts as extra health: the unit fires before it is fired at.
         long toughness = def.Health + weapon.Range / 50;
+        if (def.IsAircraft && !def.IsDrone)
+        {
+            // Few weapons reach into the air.
+            toughness *= 4;
+        }
         return (int)Math.Min(1000, WorldMath.Sqrt(perSecond * toughness) * 100 / Math.Max(1, def.Cost));
     }
 

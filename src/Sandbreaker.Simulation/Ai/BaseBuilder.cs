@@ -213,7 +213,7 @@ internal sealed class BaseBuilder(Situation situation, Orders orders)
         }
         if (!IsBasic(goal) && situation.Profile.Reserve > 0 && situation.Player.Credits < goal.Cost + situation.Profile.Reserve)
         {
-            return 0;
+            return SavingsFor(goal, goal.Cost);
         }
         if (_sites.Find(goal) is not { } site)
         {
