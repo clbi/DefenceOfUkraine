@@ -206,6 +206,12 @@ public sealed class MatchInput(
         }
 
         Unit? unit = selection.UnitAt(end);
+        // Ctrl+click takes all of the same type in view, like a double click. Shift adds them.
+        if (unit?.Owner == Seat && (Input.IsKeyPressed(Key.Ctrl) || Input.IsKeyPressed(Key.Meta)))
+        {
+            Select(selection.SameTypeIn(unit, camera.View));
+            return;
+        }
         // A second click on a selected construction vehicle unfolds it.
         if (unit is { Def.DeployDef: not null } && selection.Ids is [int only] && only == unit.Id && unit.Owner == Seat)
         {
