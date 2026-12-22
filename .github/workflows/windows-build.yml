@@ -173,6 +173,8 @@ jobs:
             Start-Sleep 2
             if ((Test-Path restarted.log) -and -not (Get-Process DefenceOfUkraine -ErrorAction SilentlyContinue)) { break }
           }
+          Get-Content "$env:APPDATA\Godot\app_userdata\Sandbreaker\updates\restart.log" -ErrorAction SilentlyContinue
+          if (-not (Test-Path restarted.log)) { throw "The new version did not start." }
           Get-Content restarted.log
           if (-not (Select-String -Path restarted.log -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The new version did not start." }
           # The next start tidies up and does not update again.

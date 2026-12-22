@@ -115,11 +115,16 @@ public sealed class GameUpdates : IDisposable
     /// </summary>
     private void StartAfterExit()
     {
+        // Only .NET calls: commands such as Start-Process are missing when the game was started from a
+        // newer PowerShell, which leaves its own module folders in the environment.
         const string Script = """
-            Wait-Process -Id $env:GAME_PROCESS -Timeout 60 -ErrorAction SilentlyContinue
-            $more = @{}
-            if ($env:GAME_ARGUMENTS) { $more.ArgumentList = $env:GAME_ARGUMENTS }
-            Start-Process -FilePath $env:GAME_PROGRAM @more
+            $ErrorActionPreference = 'Stop'
+            try {
+                try { $null = [Diagnostics.Process]::GetProcessById($env:GAME_PROCESS).WaitForExit(60000) } catch { }
+                $game = [Diagnostics.ProcessStartInfo]::new($env:GAME_PROGRAM, $env:GAME_ARGUMENTS)
+                $game.UseShellExecute = $false
+                $null = [Diagnostics.Process]::Start($game)
+            } catch { [IO.File]::WriteAllText($env:GAME_LOG, "$_") }
             """;
         ProcessStartInfo info = OperatingSystem.IsWindows()
             ? new ProcessStartInfo("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", Script])
@@ -129,6 +134,7 @@ public sealed class GameUpdates : IDisposable
         info.Environment["GAME_PROCESS"] = $"{System.Environment.ProcessId}";
         info.Environment["GAME_PROGRAM"] = _program;
         info.Environment["GAME_ARGUMENTS"] = _afterUpdate ?? "";
+        info.Environment["GAME_LOG"] = ProjectSettings.GlobalizePath("user://updates/restart.log");
         System.Diagnostics.Process.Start(info)?.Dispose();
     }
 
