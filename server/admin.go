@@ -80,6 +80,8 @@ func newAdmin(r *relay, store *passkeyStore, matches *matchStore, origin, passwo
 			RequireResidentKey: protocol.ResidentKeyRequired(),
 			UserVerification:   protocol.VerificationRequired,
 		},
+		// Password managers send some that nobody asked for. Nothing here uses them.
+		ExtensionsUnsolicitedOutputPolicy: protocol.UnsolicitedOutputPolicyIgnore,
 	})
 	if err != nil {
 		return err
@@ -211,8 +213,9 @@ func (a *admin) serveRegisterFinish(w http.ResponseWriter, r *http.Request) {
 	}
 	credential, err := a.webauthn.FinishRegistration(a.store.user(), *ceremony, r)
 	if err != nil {
-		log.Printf("admin: registration failed: %v", err)
-		fail(w, http.StatusBadRequest, "The passkey was not accepted.")
+		log.Printf("admin: registration failed: %s", explain(err))
+		// Whoever gets here has logged in, and may know why.
+		fail(w, http.StatusBadRequest, "The server did not accept the passkey: "+explain(err))
 		return
 	}
 	// The store checks once more that a first passkey really is the first.
@@ -261,7 +264,7 @@ func (a *admin) serveLoginFinish(w http.ResponseWriter, r *http.Request) {
 		return user, nil
 	}, *ceremony, r)
 	if err != nil || credential.Authenticator.CloneWarning {
-		log.Printf("admin: login refused: %v", err)
+		log.Printf("admin: login refused: %s", explain(err))
 		fail(w, http.StatusForbidden, "The passkey was not accepted.")
 		return
 	}
@@ -380,6 +383,18 @@ func (a *admin) setCookie(w http.ResponseWriter, token string, maxAge int) {
 		Name: adminCookie, Value: token, Path: adminPath, MaxAge: maxAge,
 		HttpOnly: true, Secure: a.secure, SameSite: http.SameSiteStrictMode,
 	})
+}
+
+// explain adds what the library keeps apart from the error itself.
+func explain(err error) string {
+	if err == nil {
+		return "the passkey may have been copied"
+	}
+	var detailed *protocol.Error
+	if errors.As(err, &detailed) && detailed.DevInfo != "" {
+		return err.Error() + " (" + detailed.DevInfo + ")"
+	}
+	return err.Error()
 }
 
 func writeJSON(w http.ResponseWriter, value any) {

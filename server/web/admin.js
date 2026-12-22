@@ -31,8 +31,10 @@ async function run(button, action) {
   } catch (error) {
     const cancelled = error.name === "NotAllowedError";
     const known = error.name === "InvalidStateError";
-    showError(cancelled ? "The passkey was cancelled or took too long. Try again."
+    console.error(error);
+    showError(cancelled ? `The browser stopped the passkey. It was cancelled, took too long or is not allowed here. (${error.message})`
       : known ? "This device already has a passkey here."
+      : error instanceof DOMException ? `${error.message} (${error.name})`
       : error.message);
   } finally {
     button.disabled = false;
@@ -40,20 +42,49 @@ async function run(button, action) {
   await refresh().catch((error) => showError(error.message));
 }
 
+// What PublicKeyCredential.parse...OptionsFromJSON() returns, which older browsers do not have.
+function fromJSON(options) {
+  const bytes = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (character) => character.charCodeAt(0));
+  const parsed = { ...options, challenge: bytes(options.challenge) };
+  if (options.user) {
+    parsed.user = { ...options.user, id: bytes(options.user.id) };
+  }
+  for (const list of ["excludeCredentials", "allowCredentials"]) {
+    if (options[list]) {
+      parsed[list] = options[list].map((known) => ({ ...known, id: bytes(known.id) }));
+    }
+  }
+  return parsed;
+}
+
+// What passkey.toJSON() returns. Some password managers put in a passkey of their own, where that
+// function is missing or fails.
+function toJSON(passkey) {
+  const text = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const response = {};
+  for (const name of ["clientDataJSON", "attestationObject", "authenticatorData", "signature", "userHandle"]) {
+    if (passkey.response[name]) {
+      response[name] = text(passkey.response[name]);
+    }
+  }
+  return { id: passkey.id, rawId: text(passkey.rawId), type: passkey.type, response, clientExtensionResults: {} };
+}
+
 async function register() {
   const options = await call("register/begin", {});
   const passkey = await navigator.credentials.create({
-    publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
+    publicKey: fromJSON(options),
   });
-  await call("register/finish", passkey.toJSON());
+  await call("register/finish", toJSON(passkey));
 }
 
 async function login() {
   const options = await call("login/begin", {});
   const passkey = await navigator.credentials.get({
-    publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
+    publicKey: fromJSON(options),
   });
-  await call("login/finish", passkey.toJSON());
+  await call("login/finish", toJSON(passkey));
 }
 
 function duration(seconds) {
