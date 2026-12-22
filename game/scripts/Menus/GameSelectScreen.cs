@@ -4,10 +4,11 @@ using Sandbreaker.Game.Audio;
 
 namespace Sandbreaker.Game.Menus;
 
-/// <summary>First screen: which of the games to play.</summary>
+/// <summary>First screen: the main game, large, and next to it the side games.</summary>
 public partial class GameSelectScreen : Control
 {
-    private static readonly Vector2 PictureSize = new(700, 525);
+    private static readonly Vector2 MainPicture = new(1000, 620);
+    private static readonly Vector2 SidePicture = new(440, 270);
 
     public override void _Ready()
     {
@@ -19,16 +20,13 @@ public partial class GameSelectScreen : Control
 
         VBoxContainer page = this.Add(new CenterContainer()).Add(new VBoxContainer());
         page.GetParent<Control>().SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        page.AddThemeConstantOverride("separation", 36);
-        Label heading = page.Add(MenuUi.Label(Loc.T("menu.games.title"), MenuTheme.TitleLabel));
-        heading.HorizontalAlignment = HorizontalAlignment.Center;
-
+        page.AddThemeConstantOverride("separation", 28);
         HBoxContainer row = page.Add(new HBoxContainer());
         row.AddThemeConstantOverride("separation", 48);
         foreach (GameEdition edition in GameEdition.All)
         {
             Button choice = AddChoice(row, edition);
-            if (edition == App.App.Instance.Edition)
+            if (edition.IsMain)
             {
                 choice.GrabFocus();
             }
@@ -42,21 +40,39 @@ public partial class GameSelectScreen : Control
     /// <summary>The picture can be clicked as well as the button below it.</summary>
     private static Button AddChoice(Control row, GameEdition edition)
     {
-        VBoxContainer box = row.Add(new PanelContainer()).Add(new VBoxContainer());
+        Vector2 size = edition.IsMain ? MainPicture : SidePicture;
+        PanelContainer panel = row.Add(new PanelContainer { SizeFlagsVertical = SizeFlags.ShrinkEnd });
+        VBoxContainer box = panel.Add(new VBoxContainer());
+        if (!edition.IsMain)
+        {
+            box.Add(MenuUi.Label(Loc.T("menu.games.side_game"), MenuTheme.HeadingLabel));
+        }
         TextureRect picture = box.Add(new TextureRect
         {
             Texture = Picture(edition),
-            CustomMinimumSize = PictureSize,
+            CustomMinimumSize = size,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
             ClipContents = true,
             MouseFilter = MouseFilterEnum.Stop,
             MouseDefaultCursorShape = CursorShape.PointingHand,
         });
+        if (edition.HasOwnArt("ui/title.png"))
+        {
+            TextureRect title = picture.Add(new TextureRect
+            {
+                Texture = GD.Load<Texture2D>(edition.ArtPath("ui/title.png")),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+            title.Size = new Vector2(size.X * 0.8f, size.Y * 0.25f);
+            title.Position = new Vector2(size.X * 0.1f, size.Y * 0.03f);
+        }
         Label about = box.Add(MenuUi.Paragraph(Loc.T($"game.{edition.Id}.about")));
-        about.CustomMinimumSize = new Vector2(PictureSize.X, 64);
-        Button button = box.Add(MenuUi.Button(edition.Name, Choose, primary: true));
-        button.CustomMinimumSize = new Vector2(0, 72);
+        about.CustomMinimumSize = new Vector2(size.X, 0);
+        Button button = box.Add(MenuUi.Button(Loc.T("menu.games.play", edition.Name), Choose, primary: edition.IsMain));
+        button.CustomMinimumSize = new Vector2(0, edition.IsMain ? 84 : 56);
         picture.GuiInput += input =>
         {
             if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })

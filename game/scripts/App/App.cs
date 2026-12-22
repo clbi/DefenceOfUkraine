@@ -21,7 +21,7 @@ public partial class App : Node
     public override void _EnterTree()
     {
         Instance = this;
-        ChooseGame(GameEdition.Sandbreaker);
+        ChooseGame(GameEdition.Main);
         Settings.Load();
         Updates = GameUpdates.Create();
     }
@@ -39,6 +39,7 @@ public partial class App : Node
         }
         Edition = edition;
         Loc.Load("en", edition);
+        GetWindow().Title = edition.Name;
         Content = new GameContent(edition);
         Context = new GameContext(
             ProjectSettings.GetSetting("application/config/version").AsString(), Content.Data, Content.Maps, SaveUserFile)

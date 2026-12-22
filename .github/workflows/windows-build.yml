@@ -145,14 +145,16 @@ jobs:
             $game.ExitCode
           }
           '@ | Set-Content game.ps1
-      - name: Start a match on Windows
+      - name: Start a match of each game on Windows
         shell: pwsh
         run: |
           . .\game.ps1
-          $code = Start-Game new match.log @("--quit-after", "600", "--", "--skirmish", "--ais", "3")
-          if ($code -ne 0) { throw "Exit code $code" }
-          if (-not (Select-String -Path match.log -Pattern "Skirmish started")) { throw "The match did not start." }
-          if (-not (Select-String -Path match.log -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The version is wrong." }
+          foreach ($name in "ukraine", "sandbreaker") {
+            $code = Start-Game new "$name.log" @("--quit-after", "600", "--", "--game", $name, "--skirmish", "--ais", "3")
+            if ($code -ne 0) { throw "Exit code $code" }
+            if (-not (Select-String -Path "$name.log" -Pattern "Skirmish started")) { throw "The match did not start." }
+            if (-not (Select-String -Path "$name.log" -SimpleMatch "Version $env:VERSION, code $env:VERSION")) { throw "The version is wrong." }
+          }
       - name: Update an old version to this one
         shell: pwsh
         run: |
