@@ -89,11 +89,11 @@ Both games share the same skirmish, multiplayer and replays.
 
 There is no published release yet. Until there is, every change to the game is built automatically:
 
-1. Sign in to GitHub and open the latest successful [Windows build](https://github.com/clbi/Sandbreaker/actions/workflows/windows-build.yml?query=branch%3Amain+is%3Asuccess).
+1. Sign in to GitHub and open the latest successful [Windows build](https://github.com/clbi/DefenceOfUkraine/actions/workflows/windows-build.yml?query=branch%3Amain+is%3Asuccess).
 2. Download **Sandbreaker-windows** under *Artifacts* and unzip it.
 3. Run `Sandbreaker.exe`. There is nothing to install.
 
-The game is at version 0.1.0 and under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/Sandbreaker/issues).
+The game is at version 0.1.0 and under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/DefenceOfUkraine/issues).
 
 ## Build it yourself
 
