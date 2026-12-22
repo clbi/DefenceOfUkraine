@@ -50,6 +50,12 @@ public sealed class AiMemory
     /// <summary>When income was lost for good, or -1.</summary>
     public int BankruptTick = -1;
 
+    /// <summary>The unit type it saves for, or -1.</summary>
+    public int NextFighter = -1;
+
+    /// <summary>When a large attack on it was last seen, or -1.</summary>
+    public int AttackedTick = -1;
+
     // The main attack.
     public List<int> Wave = [];
     public WavePhase WavePhase;
@@ -86,6 +92,8 @@ public sealed class AiMemory
         s.Int(ref DeployCell);
         s.Int(ref DeployTries);
         s.Int(ref BankruptTick);
+        s.Int(ref NextFighter);
+        s.Int(ref AttackedTick);
         s.IntList(Wave);
         s.Enum(ref WavePhase);
         s.Int(ref WaveCount);

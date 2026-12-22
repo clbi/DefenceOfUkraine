@@ -61,7 +61,7 @@ internal sealed record AiProfile
     /// From here on every level attacks with all it has and sends everyone new after them, so that even
     /// matches between equals come to an end.
     /// </summary>
-    public const int LateGameTick = 42000;
+    public const int LateGameTick = 34000;
     /// <summary>The army limit grows by its normal size once per this time in the late game.</summary>
     private const int LateGrowthTicks = 18000;
 
@@ -142,7 +142,7 @@ internal sealed record AiProfile
         BuildOrder =
         [
             "power_plant", "refinery", "barracks", "light_factory", "refinery", "cannon_turret", "heavy_factory", "radar",
-            "cannon_turret", "refinery", "rocket_turret", "heavy_factory", "repair_pad", "research_center", "cannon_turret",
+            "cannon_turret", "refinery", "research_center", "rocket_turret", "heavy_factory", "repair_pad", "cannon_turret",
             "rocket_turret", "palace", "barracks", "cannon_turret", "refinery", "spaceport", "rocket_turret",
         ],
         LaysFoundations = true,
