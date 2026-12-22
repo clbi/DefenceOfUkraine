@@ -106,9 +106,18 @@ public sealed class Selection(IMatchSession session, Sight sight, Motion motion)
         static bool IsTroop(Unit unit) => unit.Def.WeaponDef is not null || unit.Def.CanCapture || unit.Def.DeployDef is not null;
     }
 
-    public List<int> SameTypeIn(Unit unit, Rect2 view) => [.. World.Units.Where(other =>
-        other.Owner == session.LocalSeat && other.TypeIndex == unit.TypeIndex && !other.IsCarried
-        && view.HasPoint(motion.PositionOf(other))).Select(other => other.Id)];
+    /// <summary>
+    /// Own units of the same type in view. Soldiers in a trench are left at their post, unless the
+    /// unit stands in one itself. Then it is only those in that trench.
+    /// </summary>
+    public List<int> SameTypeIn(Unit unit, Rect2 view)
+    {
+        IReadOnlyList<int> trench = session.Simulation.TrenchAround(unit);
+        return [.. World.Units.Where(other =>
+            other.Owner == session.LocalSeat && other.TypeIndex == unit.TypeIndex && !other.IsCarried
+            && view.HasPoint(motion.PositionOf(other))
+            && (session.Simulation.IsInTrench(other) ? trench.Contains(other.Cell) : trench.Count == 0)).Select(other => other.Id)];
+    }
 
     public void SaveGroup(int number)
     {
