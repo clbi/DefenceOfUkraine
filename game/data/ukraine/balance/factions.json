@@ -18,7 +18,7 @@
       },
       "reinforcements": {
         "firstTicks": 7200,
-        "intervalTicks": 4800,
+        "intervalTicks": 6000,
         "warningTicks": 400,
         "packages": [
           {
@@ -92,7 +92,7 @@
     },
     {
       "id": "russia",
-      "costPercent": 90,
+      "costPercent": 92,
       "buildTimePercent": 95,
       "healthPercent": 100,
       "speedPercent": 97,
