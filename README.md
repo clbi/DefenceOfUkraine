@@ -65,9 +65,9 @@ The game is under active development, so expect rough edges. Found one? [Tell us
 
 The war is not a game. If you want to help, one way is [Blågula Bilen](https://www.blagulabilen.se/en/donate/), a Swedish organization that collects money mainly to buy vehicles, and delivers them to Ukraine together with donated material.
 
-**[Donate to Blågula Bilen](https://www.blagulabilen.se/en/donate/)** · [På svenska](https://www.blagulabilen.se/donera/)
+**[Donate to Blågula Bilen](https://www.blagulabilen.se/en/donate/)**
 
-Your money goes straight to them, and this game takes no part of it. Blågula Bilen has nothing to do with making the game. The same links are in the game, under **Support Ukraine** in the main menu.
+Your money goes straight to them, and this game takes no part of it. Blågula Bilen has nothing to do with making the game. The same link is in the game, under **Support Ukraine** in the main menu.
 
 ## Side game: Sandbreaker
 

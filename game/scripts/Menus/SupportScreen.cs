@@ -9,8 +9,7 @@ namespace Sandbreaker.Game.Menus;
 /// </summary>
 public partial class SupportScreen : MenuScreen
 {
-    private const string EnglishPage = "https://www.blagulabilen.se/en/donate/";
-    private const string SwedishPage = "https://www.blagulabilen.se/donera/";
+    private const string DonationPage = "https://www.blagulabilen.se/en/donate/";
 
     protected override string Title => Loc.T("menu.support.title");
 
@@ -24,8 +23,8 @@ public partial class SupportScreen : MenuScreen
         box.Add(MenuUi.Paragraph(Loc.T("menu.support.money"), ""));
         box.Add(MenuUi.Paragraph(Loc.T("menu.support.independent")));
 
-        HBoxContainer row = box.Add(new HBoxContainer());
-        row.Add(MenuUi.Button(Loc.T("menu.support.english"), () => OS.ShellOpen(EnglishPage), primary: true)).GrabFocus();
-        row.Add(MenuUi.Button(Loc.T("menu.support.swedish"), () => OS.ShellOpen(SwedishPage)));
+        Button donate = box.Add(MenuUi.Button(Loc.T("menu.support.donate"), () => OS.ShellOpen(DonationPage), primary: true));
+        donate.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        donate.GrabFocus();
     }
 }
