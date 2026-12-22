@@ -4,17 +4,30 @@ A Ukrainian and a Russian synthetic voice each read the English words spelled th
 their own language would sound them out, so the accent comes from the voices' native
 sounds and rhythm. An acute accent marks the stressed vowel.
 
-Only the RHVoice voices licensed LGPL-2.1+ are used. Several others in the same packages
-forbid commercial use or changes, so check a voice's licence before adding it.
+Piper varies each reading a little, so a line is read a few times and the first take that a
+speech recogniser for English understands is kept. Rebuilding gives slightly different files.
+
+Only voices trained on CC0 recordings are used. Check the MODEL_CARD of a voice before
+adding it: some of Piper's Russian voices do not allow commercial use.
 """
 
-import subprocess
-import tempfile
+import functools
+import os
+import re
+import urllib.request
 from pathlib import Path
 
-from scipy.io import wavfile
+import numpy as np
+from piper_tts import PiperVoice, SynthesisConfig
+from pocketsphinx import Decoder
+from scipy.signal import resample_poly
 
+from synth import level, trim
 from voices import finish_announcer, finish_radio, prepare
+
+MODELS = "https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "sandbreaker-voices"
+TAKES = 8
 
 FACTIONS = ("ukraine", "russia")
 
@@ -71,9 +84,9 @@ CREWS = {
         ("Awaiting orders.", "Еве́йтінґ о́рдерз.", "Эвэ́йтинг о́рдэрз."),
     ],
     "vehicle_move": [
-        ("Rolling.", "Ро́улінґ.", "Ро́улинг."),
+        ("On the move.", "Он зе мув.", "Он зэ мув."),
         ("Changing course.", "Че́йнджінґ корс.", "Чэ́йнджинг корс."),
-        ("Copy that.", "Ка́пі зет.", "Ка́пи зэт."),
+        ("Orders received.", "О́рдерз рісі́вд.", "О́рдэрз риси́вд."),
     ],
     "vehicle_attack": [
         ("Target locked.", "Та́рґет лакт.", "Та́ргэт лакт."),
@@ -105,39 +118,90 @@ CREWS = {
     "skylift_move": [("Changing heading.", "Че́йнджінґ ге́дінґ.", "Чэ́йнджинг хэ́динг.")],
 }
 
-# RHVoice voice, playback speed-up (raises pitch), speech rate in percent
+UKRAINIAN = "uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium"
+DMITRI = "ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium"
+DENIS = "ru/ru_RU/denis/medium/ru_RU-denis-medium"
+
+# Piper model, speaker in it, playback speed-up (raises pitch), length of the speech
 CAST = {
     "ukraine": {
-        "announcer": ("natalia", 1.0, 92),
-        "infantry": ("anatol", 1.05, 98),
-        "vehicle": ("anatol", 0.90, 100),
-        "engineer": ("anatol", 1.12, 90),
-        "harvester": ("anatol", 0.96, 95),
-        "skylift": ("natalia", 1.05, 98),
+        "announcer": (UKRAINIAN, "tetiana", 1.0, 1.05),
+        "infantry": (UKRAINIAN, "mykyta", 1.04, 1.05),
+        "vehicle": (UKRAINIAN, "mykyta", 0.92, 0.95),
+        "engineer": (UKRAINIAN, "mykyta", 1.1, 1.12),
+        "harvester": (UKRAINIAN, "mykyta", 0.97, 1.05),
+        "skylift": (UKRAINIAN, "lada", 1.0, 1.05),
     },
     "russia": {
-        "announcer": ("irina", 1.0, 92),
-        "infantry": ("aleksandr", 1.04, 98),
-        "vehicle": ("aleksandr", 0.88, 100),
-        "engineer": ("aleksandr", 1.12, 90),
-        "harvester": ("aleksandr", 0.95, 95),
-        "skylift": ("elena", 1.0, 98),
+        "announcer": (DMITRI, None, 0.97, 1.05),
+        "infantry": (DENIS, None, 1.03, 1.05),
+        "vehicle": (DMITRI, None, 0.9, 0.95),
+        "engineer": (DENIS, None, 1.1, 1.12),
+        "harvester": (DENIS, None, 0.94, 1.0),
+        "skylift": (DMITRI, None, 1.05, 1.05),
     },
 }
 
 
-def speak(text, voice, speed, rate):
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "line.wav"
-        subprocess.run(["RHVoice-test", "-p", voice, "-r", str(rate), "-o", str(path)],
-                       input=text.encode(), check=True, capture_output=True)
-        return prepare(*wavfile.read(path), speed)
+def fetch():
+    """Download the voice models once. Call before rendering in several processes."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for model in (UKRAINIAN, DMITRI, DENIS):
+        for suffix in (".onnx.json", ".onnx"):
+            path = CACHE / (Path(model).name + suffix)
+            if not path.exists():
+                part = path.with_suffix(".part")
+                urllib.request.urlretrieve(f"{MODELS}/{model}{suffix}", part)
+                part.rename(path)
 
 
-def record(spelling, faction, role):
-    x = speak(spelling, *CAST[faction][role])
-    seed = faction + role + spelling
-    return finish_announcer(x, seed) if role == "announcer" else finish_radio(x, seed)
+@functools.lru_cache(maxsize=None)
+def load(model):
+    return PiperVoice.load(CACHE / f"{Path(model).name}.onnx")
+
+
+def speak(spelling, model, speaker, speed, length):
+    voice = load(model)
+    config = SynthesisConfig(speaker_id=voice.config.speaker_id_map.get(speaker), length_scale=length)
+    chunks = list(voice.synthesize(spelling.lower(), config))
+    return prepare(chunks[0].sample_rate, np.concatenate([chunk.audio_int16_array for chunk in chunks]), speed)
+
+
+def plain(text):
+    return re.sub("[^a-z ]", "", text.lower())
+
+
+@functools.lru_cache(maxsize=None)
+def recogniser():
+    decoder = Decoder(lm=None, loglevel="FATAL")
+    known = {plain(line[2]) for line in lines()}
+    known = sorted(text for text in known if all(decoder.lookup_word(word) for word in text.split()))
+    decoder.add_jsgf_string("lines", f"#JSGF V1.0; grammar lines; public <line> = {' | '.join(known)};")
+    decoder.activate_search("lines")
+    return decoder
+
+
+def understood(x, text):
+    """Whether a listener that knows every line would pick the right one."""
+    y = resample_poly(level(trim(x)), 160, 441)
+    silence = np.zeros(4000)
+    decoder = recogniser()
+    decoder.start_utt()
+    decoder.process_raw((np.concatenate((silence, y, silence)) * 32767).astype("<i2").tobytes(), full_utt=True)
+    decoder.end_utt()
+    return decoder.hyp() is not None and decoder.hyp().hypstr == plain(text)
+
+
+def record(spelling, faction, role, text):
+    finish = finish_announcer if role == "announcer" else finish_radio
+    first = None
+    for _ in range(TAKES):
+        take = finish(speak(spelling, *CAST[faction][role]), faction + role + spelling)
+        if understood(take, text):
+            return take
+        first = take if first is None else first
+    print(f"Not recognised in {TAKES} takes: {faction} {role}: {text}")
+    return first
 
 
 def lines():

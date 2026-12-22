@@ -5,8 +5,8 @@ Nothing is sampled from other games or sound libraries.
 
 ## Regenerate
 
-Needs Python 3.11 or later, `ffmpeg`, `flite` and RHVoice on the path
-(on Debian or Ubuntu: `apt install ffmpeg flite rhvoice rhvoice-ukrainian rhvoice-russian`).
+Needs Python 3.11 or later, `ffmpeg` and `flite` on the path. The accented voices
+need about 200 MB of models, which the first build downloads from Hugging Face.
 
 ```
 pip install -r tools/audio/requirements.txt
@@ -53,6 +53,7 @@ in `game/audio/voice/<language>/`.
 
 Lines named `voice_<faction>_<line>` replace `voice_<line>` when the player leads that faction;
 `GameAudio` picks them by itself. The Ukrainian and Russian ones are in `accents.py`: native
-[RHVoice](https://github.com/RHVoice/RHVoice) voices read English words spelled the way their
-own language sounds them out. Only voices under LGPL-2.1+ are used (`anatol` and `natalia`;
-`aleksandr`, `elena` and `irina`). Many other RHVoice voices do not allow commercial use or changes.
+[Piper](https://github.com/OHF-Voice/piper1-gpl) voices read English words spelled the way their
+own language sounds them out. The voices are `ukrainian_tts` for Ukraine, and `dmitri` and `denis`
+for Russia, from [piper-voices](https://huggingface.co/rhasspy/piper-voices), all trained on CC0
+recordings. Other voices there have other licences, and some do not allow commercial use.
