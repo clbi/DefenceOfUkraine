@@ -18,8 +18,17 @@ import (
 
 func main() {
 	check := flag.Bool("healthcheck", false, "ask a running relay whether it is well, for Docker")
+	reset := flag.Bool("reset-admin", false, "forget all passkeys, so that the password works once more; restart the relay afterwards")
 	flag.Parse()
 	address := env("RELAY_LISTEN", ":8080")
+	folder := env("RELAY_DATA", "/data")
+	if *reset {
+		if err := resetPasskeys(folder); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("All passkeys are forgotten. Restart the relay, then log in with the password.")
+		return
+	}
 	if *check {
 		os.Exit(healthcheck(address))
 	}
@@ -29,6 +38,14 @@ func main() {
 		log.Fatalf("RELAY_TRUSTED_PROXIES: %v", err)
 	}
 	relay := newRelay(defaultLimits, proxies)
+	// The relay is useful without the admin page, so a problem there does not stop it.
+	if password := os.Getenv("RELAY_ADMIN_PASSWORD"); password == "" {
+		log.Print("no RELAY_ADMIN_PASSWORD, so there is no admin page")
+	} else if store, err := openPasskeys(folder); err != nil {
+		log.Printf("no admin page: %v", err)
+	} else if err := newAdmin(relay, store, env("RELAY_ADMIN_ORIGIN", "https://dou.tootit.se"), password); err != nil {
+		log.Printf("no admin page: %v", err)
+	}
 	server := &http.Server{
 		Addr:              address,
 		Handler:           relay,

@@ -10,6 +10,8 @@ public enum RelayState
     Open,
     /// <summary>The server does not answer or has no room. The game keeps trying.</summary>
     Unavailable,
+    /// <summary>Whoever runs the server closed the room. It does not come back.</summary>
+    Closed,
 }
 
 /// <summary>
@@ -68,7 +70,7 @@ public sealed class RelayHost(Uri server) : ITransport
 
     public void Poll()
     {
-        if (_disposed)
+        if (_disposed || State == RelayState.Closed)
         {
             return;
         }
@@ -166,7 +168,7 @@ public sealed class RelayHost(Uri server) : ITransport
     private void Lose(int closeCode)
     {
         _socket = null;
-        State = RelayState.Unavailable;
+        State = closeCode == RelayProtocol.ClosedByAdmin ? RelayState.Closed : RelayState.Unavailable;
         _closedAt = Stopwatch.GetTimestamp();
         _retry = _retry == TimeSpan.Zero ? ShortestRetry : TimeSpan.FromTicks(Math.Min(_retry.Ticks * 2, LongestRetry.Ticks));
         if (closeCode == RelayProtocol.NoRoom)

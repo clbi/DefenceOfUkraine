@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Relay admin</title>
+<link rel="stylesheet" href="/dou-admin/admin.css">
+<script src="/dou-admin/admin.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Relay admin</h1>
+    <button id="logout" hidden>Log out</button>
+  </header>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="password" hidden>
+    <h2>First login</h2>
+    <p>Type the password from the deployment. It works only until you have registered a passkey.</p>
+    <form id="password-form">
+      <label for="password-field">Password</label>
+      <input id="password-field" type="password" autocomplete="off" required>
+      <button class="primary">Continue</button>
+    </form>
+  </section>
+
+  <section id="register" hidden>
+    <h2>Register a passkey</h2>
+    <p>The passkey replaces the password. After this step the password no longer works.</p>
+    <button id="register-first" class="primary">Register passkey</button>
+  </section>
+
+  <section id="login" hidden>
+    <h2>Log in</h2>
+    <button id="login-button" class="primary">Log in with passkey</button>
+  </section>
+
+  <section id="admin" hidden>
+    <dl id="numbers"></dl>
+    <h2>Open rooms</h2>
+    <p id="no-rooms">No open rooms.</p>
+    <div class="table" id="rooms" hidden>
+      <table>
+        <thead><tr><th>Code</th><th>Open for</th><th>Players</th><th>Traffic</th><th><span class="quiet">Close</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h2>Passkeys</h2>
+    <p id="keys"></p>
+    <button id="register-more">Add another passkey</button>
+  </section>
+</main>
+</body>
+</html>

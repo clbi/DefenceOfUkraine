@@ -11,6 +11,7 @@ import (
 	"net/netip"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
@@ -43,6 +44,7 @@ const (
 	closeFull     = websocket.StatusCode(4002)
 	closeLimit    = websocket.StatusCode(4003) // too much from this address, or from everyone
 	closeHostAway = websocket.StatusCode(4004) // the host may come back, so try again
+	closeByAdmin  = websocket.StatusCode(4005) // do not try again
 )
 
 // No vowels, so no words, and nothing that looks like something else.
@@ -62,6 +64,9 @@ type relay struct {
 	mu    sync.Mutex
 	rooms map[string]*room
 	conns map[string]int // open connections per address
+	// Codes of rooms that the admin closed, so that the host cannot take them back.
+	banned map[string]time.Time
+	totals counters
 }
 
 type room struct {
@@ -69,6 +74,7 @@ type room struct {
 	secret string
 	owner  string // address of the host
 	opened time.Time
+	bytes  atomic.Int64
 
 	// The rest is protected by relay.mu.
 	host      *peer // nil while the host is away
@@ -84,7 +90,9 @@ func newRelay(l limits, proxies []netip.Prefix) *relay {
 		limits: l, proxies: proxies, mux: http.NewServeMux(), context: ctx, stop: cancel,
 		guesses: guessGuard{limits: l, buckets: map[string]*bucket{}},
 		rooms:   map[string]*room{}, conns: map[string]int{},
+		banned: map[string]time.Time{},
 	}
+	r.totals.started = time.Now()
 	r.mux.HandleFunc("GET /v1/host", r.withPeer(r.serveHost))
 	r.mux.HandleFunc("GET /v1/join", r.withPeer(r.serveGuest))
 	r.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok\n") })
@@ -158,6 +166,7 @@ func (r *relay) serveHost(p *peer, req *http.Request) {
 		}
 		switch message[0] {
 		case kindData:
+			r.count(room, message)
 			guest.send(message[3:])
 		case kindLeave:
 			guest.close(websocket.StatusNormalClosure, "")
@@ -174,6 +183,10 @@ func (r *relay) takeRoom(p *peer, code, secret string) *room {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	returning := isCode(code) && len(secret) >= 20 && len(secret) <= 64
+	if _, banned := r.banned[code]; banned {
+		p.close(closeByAdmin, "closed by the admin")
+		return nil
+	}
 	if returning {
 		if old := r.rooms[code]; old != nil {
 			if subtle.ConstantTimeCompare([]byte(old.secret), []byte(secret)) != 1 {
@@ -206,12 +219,13 @@ func (r *relay) takeRoom(p *peer, code, secret string) *room {
 	}
 	if !returning {
 		secret = rand.Text()
-		for code = newCode(); r.rooms[code] != nil; code = newCode() {
+		for code = newCode(); r.isTaken(code); code = newCode() {
 		}
 	}
 	created := &room{code: code, secret: secret, owner: p.ip, opened: time.Now(), host: p, guests: map[uint16]*peer{}}
 	r.rooms[code] = created
 	created.lifetime = time.AfterFunc(r.limits.roomLifetime, func() { r.closeRoom(created) })
+	r.totals.rooms.Add(1)
 	log.Printf("room opened, %d open", len(r.rooms))
 	p.send([]byte(code + " " + secret))
 	return created
@@ -226,6 +240,10 @@ func (r *relay) serveGuest(p *peer, req *http.Request) {
 	r.mu.Lock()
 	room := r.rooms[code]
 	switch {
+	case room == nil && r.isTaken(code):
+		r.mu.Unlock()
+		p.close(closeByAdmin, "closed by the admin")
+		return
 	case room == nil:
 		r.mu.Unlock()
 		r.guesses.wrong(p.ip)
@@ -265,6 +283,7 @@ func (r *relay) serveGuest(p *peer, req *http.Request) {
 		if err != nil {
 			return
 		}
+		r.count(room, message)
 		packed := frame(kindData, number, message)
 		r.mu.Lock()
 		if room.guests[number] == p && room.host != nil {
@@ -302,14 +321,47 @@ func (r *relay) hostGone(room *room, p *peer) {
 func (r *relay) closeRoom(room *room) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.rooms[room.code] != room {
-		return
+	if r.rooms[room.code] == room {
+		r.endRoom(room, websocket.StatusNormalClosure)
 	}
+}
+
+// closeForGood ends a room for the admin, and tells whether there was one.
+func (r *relay) closeForGood(code string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	room := r.rooms[code]
+	if room == nil {
+		return false
+	}
+	for old, since := range r.banned {
+		if time.Since(since) > r.limits.roomLifetime {
+			delete(r.banned, old)
+		}
+	}
+	r.banned[code] = time.Now()
+	r.endRoom(room, closeByAdmin)
+	return true
+}
+
+// isTaken needs relay.mu. A code that the admin closed is not given to anybody else.
+func (r *relay) isTaken(code string) bool {
+	_, banned := r.banned[code]
+	return banned || r.rooms[code] != nil
+}
+
+func (r *relay) count(room *room, message []byte) {
+	room.bytes.Add(int64(len(message)))
+	r.totals.bytes.Add(int64(len(message)))
+}
+
+// endRoom needs relay.mu.
+func (r *relay) endRoom(room *room, reason websocket.StatusCode) {
 	delete(r.rooms, room.code)
 	room.lifetime.Stop()
-	r.dropGuests(room, websocket.StatusNormalClosure)
+	r.dropGuests(room, reason)
 	if room.host != nil {
-		room.host.close(websocket.StatusNormalClosure, "the room has closed")
+		room.host.close(reason, "the room has closed")
 	}
 	log.Printf("room closed after %s, %d open", time.Since(room.opened).Round(time.Second), len(r.rooms))
 }

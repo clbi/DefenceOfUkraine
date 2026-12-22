@@ -159,11 +159,18 @@ public partial class LobbyScreen : MenuScreen
         _relayShown = Relay.State;
         bool open = Relay.State == RelayState.Open;
         _copy!.Visible = open;
-        _code.Text = open ? Relay.Code : Loc.T(Relay.State == RelayState.Connecting ? "menu.lobby.code_wait" : "menu.lobby.code_none");
+        _code.Text = Relay.State switch
+        {
+            RelayState.Open => Relay.Code,
+            RelayState.Connecting => Loc.T("menu.lobby.code_wait"),
+            RelayState.Closed => Loc.T("menu.lobby.code_closed"),
+            _ => Loc.T("menu.lobby.code_none"),
+        };
         _code.ThemeTypeVariation = open ? MenuTheme.TitleLabel : MenuTheme.MutedLabel;
         if (Relay.State != RelayState.Connecting)
         {
-            AddSystemLine(open ? Loc.T("menu.lobby.code_help", Relay.Code) : Loc.T("menu.lobby.code_unavailable"));
+            AddSystemLine(open ? Loc.T("menu.lobby.code_help", Relay.Code)
+                : Loc.T(Relay.State == RelayState.Closed ? "menu.lobby.code_closed_help" : "menu.lobby.code_unavailable"));
         }
     }
 
