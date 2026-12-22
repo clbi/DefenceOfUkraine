@@ -1,4 +1,4 @@
-"""Interface art: icons, symbols, cursors, markers, app icon, menu picture."""
+"""Interface art: icons, symbols, cursors, markers."""
 import math
 
 import numpy as np
@@ -372,25 +372,6 @@ def rally_flag():
     s.rect(8, 3, 10, 29, P.METAL_LIGHT)
     s.poly([(10, 4), (27, 9), (10, 15)], P.TEAM, True)
     s.poly([(10, 9.5), (27, 9), (10, 15)], P.TEAM_DARK, True)
-    return s
-
-
-# Whole pictures -------------------------------------------------------------
-
-def app_icon():
-    """A tank on a wheat field under a blue sky, for Defence of Ukraine, the main game."""
-    s = Sprite(64, 64, True)
-    s.rect(-31, -31, 31, 31, (24, 32, 48), r=12)
-    s.rect(-29, -29, 29, 29, (38, 98, 190), r=10)
-    s.rect(-29, 4, 29, 29, (246, 200, 52), r=10)
-    s.rect(-29, 4, 29, 14, (246, 200, 52))
-    tank = (30, 40, 34)
-    s.poly([(4, -9), (27, -13), (27, -9.5), (4, -4)], tank)
-    s.poly([(-13, -1), (-10, -12), (5, -12), (11, -1)], tank)
-    s.poly([(-24, 6), (-20, -1), (19, -1), (25, 6)], tank)
-    s.rect(-25, 5, 25, 17, tank, r=6)
-    for x in (-18, -9, 0, 9, 18):
-        s.ellipse(x, 11, 3.2, color=(122, 134, 112))
     return s
 
 

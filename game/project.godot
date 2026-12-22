@@ -7,6 +7,7 @@ config/name="Sandbreaker"
 config/version="0.1.0"
 run/main_scene="res://scenes/main.tscn"
 config/icon="res://assets/art/ui/app_icon.png"
+config/windows_native_icon="res://assets/art/ui/app_icon.ico"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 boot_splash/bg_color=Color(0.1, 0.075, 0.055, 1)
 boot_splash/show_image=false
