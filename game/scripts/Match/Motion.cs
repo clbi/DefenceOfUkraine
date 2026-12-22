@@ -21,13 +21,26 @@ public sealed class MotionTrack
     public HarvestPhase HarvestPhase;
     public int PassengerId;
     internal int SeenTick;
+
+    /// <summary>How far a soldier has climbed down into a trench, 0..1.</summary>
+    internal float PreviousDepth;
+    internal float Depth;
 }
 
 /// <summary>Turns the 20 steps per second of the simulation into smooth movement.</summary>
 public sealed class Motion
 {
     public const float WorldToPixels = (float)TerrainView.TilePixels / WorldMath.TileSize;
+    private const float ClimbPerStep = 0.2f;
+
+    /// <summary>The floor of a trench lies lower than the ground, so soldiers in it are drawn further down.</summary>
+    private const float TrenchDrop = 4.5f;
+
+    /// <summary>How much of the distance to the middle line of a trench is left.</summary>
+    private const float TrenchWidth = 0.3f;
+    private const float TrenchStagger = 3.5f;
     private readonly Dictionary<int, MotionTrack> _tracks = [];
+    private Simulation.Simulation? _simulation;
     private int _step;
 
     /// <summary>How far the drawing is between the last two steps, 0..1.</summary>
@@ -42,7 +55,43 @@ public sealed class Motion
 
     public MotionTrack Track(int id) => _tracks.TryGetValue(id, out MotionTrack? track) ? track : _tracks[id] = new MotionTrack();
 
-    public Vector2 PositionOf(Unit unit) => Between(unit.PreviousX, unit.PreviousY, unit.X, unit.Y);
+    public Vector2 PositionOf(Unit unit)
+    {
+        Vector2 place = Between(unit.PreviousX, unit.PreviousY, unit.X, unit.Y);
+        if (!unit.Def.IsInfantry || !_tracks.TryGetValue(unit.Id, out MotionTrack? track))
+        {
+            return place;
+        }
+        float depth = Mathf.Lerp(track.PreviousDepth, track.Depth, Blend);
+        return depth > 0 ? place.Lerp(InTrench(unit, place), depth) : place;
+    }
+
+    /// <summary>Lines soldiers up along the narrow trench instead of in the four corners of the tile.</summary>
+    private Vector2 InTrench(Unit unit, Vector2 place)
+    {
+        World world = _simulation!.World;
+        int x = world.CellX(unit.Cell), y = world.CellY(unit.Cell);
+        Vector2 center = new Vector2(x + 0.5f, y + 0.5f) * TerrainView.TilePixels;
+        Vector2 offset = place - center;
+        bool alongX = IsTrench(x - 1, y) || IsTrench(x + 1, y);
+        bool alongY = IsTrench(x, y - 1) || IsTrench(x, y + 1);
+        if (alongX)
+        {
+            offset = new Vector2(offset.X + Math.Sign(offset.Y) * TrenchStagger, offset.Y * TrenchWidth);
+        }
+        else if (alongY)
+        {
+            offset = new Vector2(offset.X * TrenchWidth, offset.Y + Math.Sign(offset.X) * TrenchStagger);
+        }
+        else
+        {
+            offset *= 0.5f;
+        }
+        return center + offset + new Vector2(0, TrenchDrop);
+
+        bool IsTrench(int tileX, int tileY) => world.InBounds(tileX, tileY) && _simulation.IsTrench(world.CellOf(tileX, tileY));
+    }
+
     public Vector2 PositionOf(Projectile shot) => Between(shot.PreviousX, shot.PreviousY, shot.X, shot.Y);
     public Vector2 PositionOf(SandBeast beast) => Between(beast.PreviousX, beast.PreviousY, beast.X, beast.Y);
 
@@ -58,14 +107,18 @@ public sealed class Motion
         return Turn(track.PreviousTurret, track.Turret);
     }
 
-    public void AfterStep(World world)
+    public void AfterStep(Simulation.Simulation simulation)
     {
+        _simulation = simulation;
+        World world = simulation.World;
         _step++;
         foreach (Unit unit in world.Units)
         {
             MotionTrack track = Follow(unit.Id, unit.Facing, unit.TurretFacing);
             track.Moving = unit.X != unit.PreviousX || unit.Y != unit.PreviousY;
             track.WalkSteps = track.Moving ? track.WalkSteps + 1 : 0;
+            track.PreviousDepth = track.Depth;
+            track.Depth = Mathf.MoveToward(track.Depth, simulation.IsInTrench(unit) ? 1 : 0, ClimbPerStep);
         }
         foreach (Building building in world.Buildings)
         {

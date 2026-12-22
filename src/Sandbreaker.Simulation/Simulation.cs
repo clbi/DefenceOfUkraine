@@ -35,6 +35,7 @@ public sealed partial class Simulation
     internal AirliftSystem Airlift { get; }
     internal VisionSystem Vision { get; }
     internal BeastSystem Beasts { get; }
+    internal TrenchSystem Trenches { get; }
     internal CommandSystem Commands { get; }
     internal ReinforcementSystem Reinforcements { get; }
     internal RulesSystem MatchRules { get; }
@@ -57,6 +58,7 @@ public sealed partial class Simulation
         Airlift = new AirliftSystem(this);
         Vision = new VisionSystem(this);
         Beasts = new BeastSystem(this);
+        Trenches = new TrenchSystem(this);
         Commands = new CommandSystem(this);
         Reinforcements = new ReinforcementSystem(this);
         MatchRules = new RulesSystem(this);
@@ -89,6 +91,7 @@ public sealed partial class Simulation
         Economy.Update();
         Production.Update();
         Reinforcements.Update();
+        Trenches.Update();
         Movement.Update();
         Combat.Update();
         Airlift.Update();

@@ -23,6 +23,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
     private readonly ArtLibrary _art = ArtLibrary.Instance;
     private readonly SpriteBatch _batch = new(ArtLibrary.Instance);
     private readonly List<Standing> _standing = [];
+    private readonly HashSet<int> _manned = [];
     private float _time;
 
     private World World => session.Simulation.World;
@@ -62,6 +63,10 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             {
                 DrawUnit(thing.Unit, thing.Place);
             }
+            else if (thing.Def is null)
+            {
+                _batch.Add(thing.Sprite, thing.Frame, thing.Place, 0, Colors.White);
+            }
             else
             {
                 DrawBuilding(thing);
@@ -82,7 +87,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
         _batch.Flush(this);
     }
 
-    /// <summary>A building or a unit on the ground. Place is the middle of the ground it stands on.</summary>
+    /// <summary>A building, a unit on the ground, or the bank in front of a manned trench. Place is the middle of the ground it stands on.</summary>
     private readonly record struct Standing(
         float Depth, int Id, Vector2 Place, Sprite Sprite, int Frame, Unit? Unit, BuildingDef? Def, Building? Live, int Owner, Vector2I Tile);
 
@@ -93,6 +98,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
     private void CollectStanding()
     {
         _standing.Clear();
+        _manned.Clear();
         // Tall buildings reach into the view from below.
         Rect2 area = _batch.Area.Grow(TerrainView.TilePixels * 4);
         foreach (RememberedBuilding memory in sight.Remembered)
@@ -116,9 +122,23 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
             if (area.HasPoint(place) && sight.Sees(unit))
             {
                 _standing.Add(new Standing(place.Y, unit.Id, place, _art.Units[unit.Def.Id], 0, unit, null, null, unit.Owner, default));
+                if (_art.TrenchFront is not null && session.Simulation.IsInTrench(unit) && _manned.Add(unit.Cell))
+                {
+                    AddTrenchFront(unit.Cell, _art.TrenchFront);
+                }
             }
         }
         _standing.Sort(static (a, b) => a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Id.CompareTo(b.Id));
+
+        void AddTrenchFront(int cell, Sprite front)
+        {
+            int x = World.CellX(cell), y = World.CellY(cell);
+            int neighbors = (IsTrench(x, y - 1) ? 1 : 0) + (IsTrench(x + 1, y) ? 2 : 0) + (IsTrench(x, y + 1) ? 4 : 0) + (IsTrench(x - 1, y) ? 8 : 0);
+            Vector2 center = new Vector2(x + 0.5f, y + 0.5f) * TerrainView.TilePixels;
+            _standing.Add(new Standing((y + 1) * TerrainView.TilePixels, 0, center, front, neighbors, null, null, null, 0, new Vector2I(x, y)));
+        }
+
+        bool IsTrench(int x, int y) => World.InBounds(x, y) && session.Simulation.IsTrench(World.CellOf(x, y));
 
         void AddBuilding(BuildingDef def, int tileX, int tileY, int owner, Building? live)
         {
@@ -139,6 +159,10 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
     /// <summary>All shadows lie on the ground, so they come before everything that stands on it.</summary>
     private void DrawShadow(in Standing thing)
     {
+        if (thing.Unit is { } hidden ? session.Simulation.IsInTrench(hidden) : thing.Def is null)
+        {
+            return;
+        }
         float strength = thing.Unit is { Def.Cloaked: true } ? 0.3f : 1;
         if (thing.Unit is { } unit)
         {

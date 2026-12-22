@@ -17,6 +17,7 @@ public sealed class MatchInput(
     private const float TilePixels = TerrainView.TilePixels;
 
     private Vector2? _pressed;
+    private Vector2I? _digFrom;
     private Vector2 _pointer;
     private bool _panning;
     private int _lastGroup;
@@ -30,6 +31,9 @@ public sealed class MatchInput(
 
     /// <summary>The box being dragged, in world pixels.</summary>
     public Rect2? DragBox { get; private set; }
+
+    /// <summary>The tiles that would be dug in <see cref="PointerMode.Dig"/>.</summary>
+    public IReadOnlyList<int> Trench { get; private set; } = [];
 
     /// <summary>Unit or building under the pointer, or 0.</summary>
     public int Hovered { get; private set; }
@@ -55,6 +59,8 @@ public sealed class MatchInput(
         Mode = mode == PointerMode.Place && building is null ? PointerMode.Select : mode;
         Placing = Mode == PointerMode.Place ? building : null;
         _pressed = null;
+        _digFrom = null;
+        Trench = [];
         DragBox = null;
     }
 
@@ -74,6 +80,10 @@ public sealed class MatchInput(
             {
                 Release();
             }
+        }
+        if (Mode == PointerMode.Dig)
+        {
+            AimTrench(world, overHud);
         }
         if (_panning && !Input.IsMouseButtonPressed(MouseButton.Middle))
         {
@@ -131,6 +141,10 @@ public sealed class MatchInput(
             case MouseButton.Left when button.Pressed:
                 Press(world, button);
                 return true;
+            case MouseButton.Left when _digFrom is not null:
+                AimTrench(world, false);
+                Dig(world, button.ShiftPressed);
+                return true;
             case MouseButton.Left when _pressed is not null:
                 _pointer = button.Position;
                 Release();
@@ -162,6 +176,9 @@ public sealed class MatchInput(
                 break;
             case PointerMode.Place:
                 Place(button.ShiftPressed);
+                break;
+            case PointerMode.Dig:
+                _digFrom = Motion.ToTile(world);
                 break;
             case PointerMode.Sell when OwnBuildingAt(world) is { } building:
                 session.Submit(GameCommand.Building(CommandType.SellBuilding, Seat, building.Id));
@@ -280,6 +297,38 @@ public sealed class MatchInput(
         KeepMode(keep);
     }
 
+    private void AimTrench(Vector2 world, bool overHud)
+    {
+        if (!planner.CanDig)
+        {
+            SetMode(PointerMode.Select, null);
+            return;
+        }
+        Vector2I tile = Motion.ToTile(world);
+        Trench = overHud && _digFrom is null ? [] : planner.TrenchBetween(_digFrom ?? tile, tile);
+        if (_digFrom is not null && !Input.IsMouseButtonPressed(MouseButton.Left))
+        {
+            Dig(world, Input.IsKeyPressed(Key.Shift));
+        }
+    }
+
+    private void Dig(Vector2 world, bool keep)
+    {
+        if (_digFrom is null)
+        {
+            return;
+        }
+        _digFrom = null;
+        OrderPlan plan = planner.PlanDig(Trench);
+        if (plan.Commands.Count == 0)
+        {
+            GameAudio.Instance.Play("ui_error");
+            return;
+        }
+        Give(plan, world);
+        KeepMode(keep);
+    }
+
     private void Repair(Vector2 world)
     {
         if (OwnBuildingAt(world) is { } building)
@@ -339,6 +388,9 @@ public sealed class MatchInput(
                 return true;
             case Key.D:
                 Give(planner.PlanDeploy([.. selection.OwnUnits]), Vector2.Zero);
+                return true;
+            case Key.T when planner.CanDig:
+                SetMode(PointerMode.Dig, null);
                 return true;
             case Key.H:
                 GoHome();
@@ -423,6 +475,8 @@ public sealed class MatchInput(
                 return OwnBuildingAt(world) is null && selection.UnitAt(world) is not { Def.IsVehicle: true } ? "forbidden" : "repair";
             case PointerMode.PalaceTarget:
                 return "attack";
+            case PointerMode.Dig:
+                return planner.PlanDig(Trench).Cursor;
         }
         string order = planner.PlanAt(world).Cursor;
         int owner = World.FindUnit(Hovered)?.Owner ?? World.FindBuilding(Hovered)?.Owner ?? -1;

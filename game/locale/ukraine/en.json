@@ -81,7 +81,7 @@
   "hud.about.ru_rifleman": "Cheap and good against infantry. Can be run over.",
   "hud.about.javelin_team": "Long range missiles against vehicles, weak against infantry.",
   "hud.about.kornet_team": "Guided missiles against vehicles, weak against infantry.",
-  "hud.about.combat_engineer": "Captures enemy buildings. Nearly defenseless.",
+  "hud.about.combat_engineer": "Digs trenches (T) and captures enemy buildings. Infantry in a trench takes much less damage. Nearly defenseless.",
   "hud.about.kozak_2m": "Fast scout with thin armor.",
   "hud.about.tigr_m": "Fast scout with thin armor.",
   "hud.about.btr4": "30 mm gun against infantry, light vehicles and drones. Weak against tanks.",

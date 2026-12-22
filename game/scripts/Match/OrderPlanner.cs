@@ -101,6 +101,41 @@ public sealed class OrderPlanner(IMatchSession session, Sight sight, Selection s
             : new OrderPlan([GameCommand.Units(CommandType.Deploy, Seat, crawlers)], "deploy", null, null);
     }
 
+    public bool CanDig => CanCommand && Simulation.Data.Rules.Trenches is not null && selection.OwnUnits.Any(unit => unit.Def.CanCapture);
+
+    /// <summary>
+    /// The trench between two tiles. With a single tile it is a short one across the way from the
+    /// engineers, so that it faces what lies beyond.
+    /// </summary>
+    public IReadOnlyList<int> TrenchBetween(Vector2I from, Vector2I to)
+    {
+        if (!CanDig || !World.InBounds(from.X, from.Y) || !World.InBounds(to.X, to.Y))
+        {
+            return [];
+        }
+        if (from == to && selection.Center() is { } engineers)
+        {
+            Vector2I way = to - Motion.ToTile(engineers);
+            Vector2I side = Math.Abs(way.X) >= Math.Abs(way.Y) ? Vector2I.Down : Vector2I.Right;
+            (from, to) = (Inside(to - side), Inside(to + side));
+        }
+        return Simulation.TrenchLine(World.CellOf(from.X, from.Y), World.CellOf(to.X, to.Y));
+
+        Vector2I Inside(Vector2I tile) => tile.Clamp(Vector2I.Zero, new Vector2I(World.Width - 1, World.Height - 1));
+    }
+
+    public OrderPlan PlanDig(IReadOnlyList<int> line)
+    {
+        if (!CanDig || !line.Any(cell => sight.IsExplored(cell) && Simulation.CanDig(cell)))
+        {
+            return OrderPlan.Nothing with { Cursor = "forbidden" };
+        }
+        GameCommand command = GameCommand.Units(CommandType.Dig, Seat,
+            selection.OwnUnits.Where(unit => unit.Def.CanCapture).Select(unit => unit.Id), World.CellX(line[0]), World.CellY(line[0]));
+        command.Amount = line[^1];
+        return new OrderPlan([command], "deploy", "order_move", "voice_engineer_move");
+    }
+
     public bool HasRally(BuildingDef building) =>
         building.Role == BuildingRole.Spaceport || Simulation.Data.Units.Any(unit => unit.ProducerDef == building);
 

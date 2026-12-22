@@ -42,6 +42,18 @@
     "regrowAmount": 5
   },
   "sandBeast": null,
+  "trenches": {
+    "digTicks": 100,
+    "maxTiles": 8,
+    "damagePercent": 45,
+    "rangePercent": 115,
+    "fullDamageFrom": [
+      "siege_shell",
+      "hailstorm_rockets",
+      "shade_charge",
+      "hammerfall_warhead"
+    ]
+  },
   "teams": {
     "byFaction": true,
     "maxSize": 2

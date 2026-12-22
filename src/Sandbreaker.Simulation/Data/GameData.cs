@@ -126,6 +126,11 @@ public sealed class GameData
         {
             Unit(start.Unit);
         }
+        if (Rules.Trenches is { } trenches && (trenches.DigTicks is < 1 or > byte.MaxValue || trenches.MaxTiles < 1
+            || trenches.FullDamageFrom.Any(kind => Weapons.All(weapon => weapon.Kind != kind))))
+        {
+            throw new InvalidDataException("The trenches have an impossible time or length, or name an unknown kind of weapon.");
+        }
     }
 
     private void CheckFactions(ProducedItem item)

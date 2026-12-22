@@ -111,6 +111,8 @@ public sealed class ArtLibrary
     public IReadOnlyDictionary<string, Sprite> Markers { get; }
     public IReadOnlyDictionary<string, WeaponLook> Weapons { get; }
     public IReadOnlyDictionary<string, CursorLook> Cursors { get; }
+    /// <summary>The bank in front of a trench, which hides the legs of the soldiers in it. One cell per set of neighbors.</summary>
+    public Sprite? TrenchFront { get; }
     public Sprite BeastRipple { get; }
     public Sprite BeastWarning { get; }
     public Sprite BeastBite { get; }
@@ -135,6 +137,7 @@ public sealed class ArtLibrary
         BeastRipple = beast["sand_beast_ripple"];
         BeastWarning = beast["sand_beast_warning"];
         BeastBite = beast["sand_beast_bite"];
+        TrenchFront = root.GetProperty("terrain").TryGetProperty("trench_front", out JsonElement front) ? LoadSprite(front) : null;
 
         JsonElement ui = root.GetProperty("ui");
         Markers = LoadAll(ui.GetProperty("markers"));

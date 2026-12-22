@@ -19,6 +19,8 @@ internal sealed class MovementSystem(Simulation sim)
     private const int LeaveFlowAfter = 48;
     private const int GiveUpAfter = 240;
     private const int CrowdTiles = 8;
+    private const int LeaveTrenchAfter = 60;
+    private const int TrenchSearchTiles = 60;
 
     private World World => sim.World;
     private Pathfinder _paths = null!;
@@ -149,7 +151,8 @@ internal sealed class MovementSystem(Simulation sim)
                 continue;
             }
             Unit? infantry = World.FindUnit(id);
-            if (infantry is { IsDead: false } && !(def.CanCrush && infantry.Def.Crushable && !World.AreAllies(seat, infantry.Owner)))
+            if (infantry is { IsDead: false } && !(def.CanCrush && infantry.Def.Crushable && !World.AreAllies(seat, infantry.Owner)
+                && !sim.Trenches.Shelters(infantry)))
             {
                 return false;
             }
@@ -285,11 +288,15 @@ internal sealed class MovementSystem(Simulation sim)
             int flow = group.Count >= GroupSize ? center : -1;
             int perCell = kind == 0 ? SlotsPerCell : 1;
             int index = 0;
+            if (kind == 0 && sim.Trenches.IsTrench(center))
+            {
+                index = FillTrench(group, center, (unit, cell) => Order(unit, cell, flow));
+            }
             for (int radius = 0; index < group.Count && radius < 40; radius++)
             {
                 foreach (int cell in RingTowards(center, radius, group[0].Cell))
                 {
-                    if (!_paths.AreConnected(kind, center, cell))
+                    if (!_paths.AreConnected(kind, center, cell) || sim.Trenches.IsTrench(cell))
                     {
                         continue;
                     }
@@ -328,6 +335,31 @@ internal sealed class MovementSystem(Simulation sim)
             unit.OrderFlow = flow;
             SetGoal(unit, cell, flow);
         }
+    }
+
+    /// <summary>
+    /// Spreads soldiers evenly along the trench around a tile, where others leave room. Returns how
+    /// many got a place.
+    /// </summary>
+    private int FillTrench(List<Unit> group, int center, Action<Unit, int> order)
+    {
+        var members = group.Select(unit => unit.Id).ToHashSet();
+        List<int> cells = [.. sim.Trenches.Connected(center, TrenchSearchTiles).Where(cell => _paths.AreConnected(0, center, cell))];
+        int[] taken = [.. cells.Select(cell => Enumerable.Range(cell * SlotsPerCell, SlotsPerCell)
+            .Count(slot => _infantryAt[slot] != 0 && !members.Contains(_infantryAt[slot])))];
+        int placed = 0;
+        for (int crowd = 0; crowd < SlotsPerCell; crowd++)
+        {
+            for (int i = 0; i < cells.Count && placed < group.Count; i++)
+            {
+                if (taken[i] == crowd && VehicleAt(cells[i]) is null)
+                {
+                    order(group[placed++], cells[i]);
+                    taken[i]++;
+                }
+            }
+        }
+        return placed;
     }
 
     // ---- Update
@@ -583,7 +615,9 @@ internal sealed class MovementSystem(Simulation sim)
             Arrive(unit);
             return;
         }
-        if (unit.BlockedTicks == 3 && blocker is not null && blocker.Owner == unit.Owner
+        // Soldiers in a trench only move for someone who has found no other way.
+        int askAfter = blocker is not null && sim.Trenches.Shelters(blocker) ? LeaveTrenchAfter : 3;
+        if (unit.BlockedTicks == askAfter && blocker is not null && blocker.Owner == unit.Owner
             && blocker.Order == UnitOrder.Idle && blocker.GoalCell < 0 && blocker.NextCell < 0)
         {
             StepAside(blocker, unit);

@@ -77,7 +77,7 @@ public partial class MatchScreen : Node2D, IMatchControl
         _ground = new Node2D();
         _fogHolder = new Node2D();
         _entities = new EntityLayer(Session, _sight, _motion, _effects);
-        _overlay = new OverlayLayer(Session, _motion, _selection, planner, _input, _markers);
+        _overlay = new OverlayLayer(Session, _sight, _motion, _selection, planner, _input, _markers);
         AddChild(_ground);
         float drift = App.App.Instance.Edition.InDesert ? 1 : 0;
         _shade = new GroundShade(World, 1, drift);
@@ -173,7 +173,7 @@ public partial class MatchScreen : Node2D, IMatchControl
         }
         if (World.PausedBy < 0)
         {
-            _motion.AfterStep(World);
+            _motion.AfterStep(Session.Simulation);
             _sight.AfterStep();
             _ambience.AfterStep();
         }
@@ -199,11 +199,11 @@ public partial class MatchScreen : Node2D, IMatchControl
             _terrain.QueueFree();
             _fog.QueueFree();
         }
-        _terrain = new TerrainView(World, _sight);
+        _terrain = new TerrainView(Session.Simulation, _sight);
         _fog = new FogView(World, _sight);
         _ground.AddChild(_terrain);
         _fogHolder.AddChild(_fog);
-        _motion.AfterStep(World);
+        _motion.AfterStep(Session.Simulation);
     }
 
     private void ShakeNear(Vector2 place, float strength)

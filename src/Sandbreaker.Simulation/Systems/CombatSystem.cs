@@ -86,7 +86,7 @@ internal sealed class CombatSystem(Simulation sim)
             && (target.Unit is null ? sim.View(seat).CanSee(target.Building!) : sim.Vision.CanTarget(seat, target.Unit));
     }
 
-    private static bool InRange(WeaponDef weapon, int distance) => distance <= weapon.Range && distance >= weapon.MinRange;
+    private static bool InRange(WeaponDef weapon, int range, int distance) => distance <= range && distance >= weapon.MinRange;
 
     /// <summary>
     /// The best enemy in reach: near, dangerous, and one the weapon is good against. A drone also
@@ -168,9 +168,10 @@ internal sealed class CombatSystem(Simulation sim)
             return;
         }
 
+        int range = sim.Trenches.RangeOf(unit, weapon);
         Target current = Find(unit.AttackTarget);
         bool keep = CanAttack(unit.Owner, weapon, current) && !World.AreAllies(unit.Owner, current.Owner)
-            && InRange(weapon, current.DistanceFrom(unit.X, unit.Y));
+            && InRange(weapon, range, current.DistanceFrom(unit.X, unit.Y));
         if (!keep)
         {
             unit.AttackTarget = 0;
@@ -180,7 +181,7 @@ internal sealed class CombatSystem(Simulation sim)
             && !weapon.SelfDestruct;
         if (canScan && (World.Tick + unit.Id) % ScanInterval == 0 && (!keep || current.Building is { Def.Weapon: null }))
         {
-            int found = FindTarget(unit.Owner, unit.X, unit.Y, weapon, weapon.Range);
+            int found = FindTarget(unit.Owner, unit.X, unit.Y, weapon, range);
             unit.AttackTarget = found != 0 ? found : unit.AttackTarget;
             current = Find(unit.AttackTarget);
         }
@@ -253,7 +254,7 @@ internal sealed class CombatSystem(Simulation sim)
     private void Engage(Unit unit, WeaponDef weapon, Target target, bool chase, bool holdPosition = true)
     {
         int distance = target.DistanceFrom(unit.X, unit.Y);
-        if (!InRange(weapon, distance))
+        if (!InRange(weapon, sim.Trenches.RangeOf(unit, weapon), distance))
         {
             if (chase && (unit.GoalCell < 0 || (World.Tick + unit.Id) % ChaseInterval == 0))
             {
@@ -342,7 +343,7 @@ internal sealed class CombatSystem(Simulation sim)
         Target target = Find(building.AttackTarget);
         int x = building.CenterX, y = building.CenterY;
         if (!CanAttack(building.Owner, weapon, target) || World.AreAllies(building.Owner, target.Owner)
-            || !InRange(weapon, target.DistanceFrom(x, y)))
+            || !InRange(weapon, weapon.Range, target.DistanceFrom(x, y)))
         {
             building.AttackTarget = 0;
             if ((World.Tick + building.Id) % ScanInterval != 0)
@@ -537,6 +538,10 @@ internal sealed class CombatSystem(Simulation sim)
         {
             return;
         }
+        if (target.Unit is not null)
+        {
+            damagePercent = WorldMath.Percent(damagePercent, sim.Trenches.DamagePercent(target.Unit, weapon));
+        }
         int damage = Math.Max(1, (int)((long)weapon.Damage * versus * damagePercent / 10_000));
         if (target.Unit is not null)
         {
@@ -579,7 +584,7 @@ internal sealed class CombatSystem(Simulation sim)
         Retaliate(unit, sourceId);
     }
 
-    /// <summary>An idle unit that is hit from beyond its own range goes after the attacker.</summary>
+    /// <summary>An idle unit that is hit from beyond its own range goes after the attacker, but never leaves a trench.</summary>
     private void Retaliate(Unit unit, int sourceId)
     {
         if (unit.Order != UnitOrder.Idle || unit.AttackTarget != 0 || unit.GoalCell >= 0 || unit.Def.WeaponDef is not { SelfDestruct: false } weapon)
@@ -587,7 +592,7 @@ internal sealed class CombatSystem(Simulation sim)
             return;
         }
         Target source = Find(sourceId);
-        if (source.Exists && !World.AreAllies(unit.Owner, source.Owner) && CanAttack(unit.Owner, weapon, source)
+        if (!sim.Trenches.Shelters(unit) && source.Exists && !World.AreAllies(unit.Owner, source.Owner) && CanAttack(unit.Owner, weapon, source)
             && source.DistanceFrom(unit.X, unit.Y) <= RetaliationTiles * WorldMath.TileSize)
         {
             unit.Order = UnitOrder.AttackMove;

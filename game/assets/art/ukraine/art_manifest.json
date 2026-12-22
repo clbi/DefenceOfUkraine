@@ -5083,6 +5083,20 @@
       "image": "terrain/wobble.png",
       "layout": "ground"
     },
+    "trench": {
+      "image": "ukraine/terrain/trench.png",
+      "layout": "neighbors_4x4",
+      "scale": 0.5
+    },
+    "trench_front": {
+      "image": "ukraine/terrain/trench_front.png",
+      "frameSize": [
+        64,
+        64
+      ],
+      "layout": "neighbors_4x4",
+      "scale": 0.5
+    },
     "foundation_slab": {
       "image": "ukraine/terrain/foundation_slab.png",
       "layout": "variants_4x1",
@@ -5587,6 +5601,7 @@
       "stop": "ui/icons/stop.png",
       "harvest": "ui/icons/harvest.png",
       "deploy": "ui/icons/deploy.png",
+      "dig": "ui/icons/dig.png",
       "rally": "ui/icons/rally.png",
       "repair": "ui/icons/repair.png",
       "sell": "ui/icons/sell.png",

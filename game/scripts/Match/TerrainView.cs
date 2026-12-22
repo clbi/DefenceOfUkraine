@@ -20,6 +20,8 @@ public partial class TerrainView : Node2D
 
     /// <summary>Ground pictures for water and towns, which only the shader of Defence of Ukraine asks for.</summary>
     private static readonly string[] SceneryPictures = ["town", "water"];
+    /// <summary>North, east, south and west, as in the sheets with one cell per set of neighbors.</summary>
+    private static readonly Vector2I[] Sides = [Vector2I.Up, Vector2I.Right, Vector2I.Down, Vector2I.Left];
     private const int BridgeWidth = 5;
     private const int BridgeRepeat = 4;
 
@@ -27,6 +29,7 @@ public partial class TerrainView : Node2D
     private const int BroadleafTrees = 7;
     private const int Pines = 5;
 
+    private readonly Simulation.Simulation _simulation;
     private readonly World _world;
     private readonly Sight _sight;
     private readonly byte[] _crystalLevel;
@@ -34,16 +37,32 @@ public partial class TerrainView : Node2D
     private readonly TileMapLayer _crystals;
     private readonly TileMapLayer _slabs;
 
-    public TerrainView(World world, Sight sight)
+    /// <summary>What is known of the digging on each tile.</summary>
+    private readonly Digging[] _digging;
+    private readonly TileMapLayer? _trenches;
+    private readonly TileMapLayer? _unfinished;
+
+    private enum Digging : byte { None, Started, Finished }
+
+    public TerrainView(Simulation.Simulation simulation, Sight sight)
     {
+        World world = simulation.World;
+        _simulation = simulation;
         _world = world;
         _sight = sight;
         _crystalLevel = new byte[world.CellCount];
         _foundation = new byte[world.CellCount];
+        _digging = new Digging[world.CellCount];
 
         AddGround();
         AddBridges();
         _slabs = AddLayer(new Vector2I(Density, Density), Vector2I.Zero, "foundation_slab");
+        if (simulation.Data.Rules.Trenches is not null)
+        {
+            _unfinished = AddLayer(new Vector2I(Density, Density), Vector2I.Zero, "trench");
+            _unfinished.Modulate = new Color(1, 1, 1, 0.5f);
+            _trenches = AddLayer(new Vector2I(Density, Density), Vector2I.Zero, "trench");
+        }
         // Tall crystals reach above their tile and must cover those behind them.
         _crystals = AddLayer(CrystalCell, new Vector2I(0, 16), "crystal", "rich_crystal");
         _crystals.YSortEnabled = true;
@@ -63,7 +82,8 @@ public partial class TerrainView : Node2D
         {
             bool crystalChanged = _world.CrystalMax[cell] > 0 && _crystalLevel[cell] != CrystalLevel(cell);
             bool slabChanged = _foundation[cell] != _world.Foundation[cell];
-            if ((!crystalChanged && !slabChanged) || !_sight.SeesCell(cell))
+            bool trenchChanged = _digging[cell] != DiggingAt(cell);
+            if ((!crystalChanged && !slabChanged && !trenchChanged) || !_sight.SeesCell(cell))
             {
                 continue;
             }
@@ -78,7 +98,38 @@ public partial class TerrainView : Node2D
                 Vector2I tile = TileOf(cell);
                 _slabs.SetCell(tile, _foundation[cell] == 0 ? -1 : 0, new Vector2I((tile.X * 7 + tile.Y * 13) % 4, 0));
             }
+            if (trenchChanged)
+            {
+                _digging[cell] = DiggingAt(cell);
+                Vector2I tile = TileOf(cell);
+                DrawTrench(tile);
+                foreach (Vector2I side in Sides)
+                {
+                    DrawTrench(tile + side);
+                }
+            }
         }
+    }
+
+    private Digging DiggingAt(int cell) =>
+        _simulation.IsTrench(cell) ? Digging.Finished : _world.Trench[cell] > 0 ? Digging.Started : Digging.None;
+
+    /// <summary>Draws one tile of a trench so that it opens towards its neighbors.</summary>
+    private void DrawTrench(Vector2I tile)
+    {
+        Digging state = At(tile);
+        int neighbors = 0;
+        for (int i = 0; i < Sides.Length; i++)
+        {
+            // Finished tiles do not open towards the one being dug, or there would be a hole in the bank.
+            Digging next = At(tile + Sides[i]);
+            neighbors |= next == Digging.Finished || (next == Digging.Started && state == Digging.Started) ? 1 << i : 0;
+        }
+        var picture = new Vector2I(neighbors % 4, neighbors / 4);
+        _trenches?.SetCell(tile, state == Digging.Finished ? 0 : -1, picture);
+        _unfinished?.SetCell(tile, state == Digging.Started ? 0 : -1, picture);
+
+        Digging At(Vector2I place) => _world.InBounds(place.X, place.Y) ? _digging[_world.CellOf(place.X, place.Y)] : Digging.None;
     }
 
     private Vector2I TileOf(int cell) => new(_world.CellX(cell), _world.CellY(cell));

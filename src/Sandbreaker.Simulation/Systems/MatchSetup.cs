@@ -21,6 +21,7 @@ internal static class MatchSetup
         world.Crystal = new int[cells];
         world.CrystalMax = new int[cells];
         world.Foundation = new byte[cells];
+        world.Trench = new byte[cells];
         world.BuildingAt = new int[cells];
         for (int cell = 0; cell < cells; cell++)
         {

@@ -50,6 +50,7 @@
     "vehicleWeight": 100,
     "harvesterWeight": 150
   },
+  "trenches": null,
   "teams": {
     "byFaction": false,
     "maxSize": 4

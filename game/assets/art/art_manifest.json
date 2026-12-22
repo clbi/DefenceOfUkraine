@@ -2364,6 +2364,7 @@
       "stop": "ui/icons/stop.png",
       "harvest": "ui/icons/harvest.png",
       "deploy": "ui/icons/deploy.png",
+      "dig": "ui/icons/dig.png",
       "rally": "ui/icons/rally.png",
       "repair": "ui/icons/repair.png",
       "sell": "ui/icons/sell.png",

@@ -8,7 +8,7 @@ namespace Sandbreaker.Game.Match;
 
 /// <summary>Drawn above the fog: selection, health, orders, beacons and the building being placed.</summary>
 public partial class OverlayLayer(
-    IMatchSession session, Motion motion, Selection selection, OrderPlanner planner, MatchInput input, EffectList markers) : Node2D
+    IMatchSession session, Sight sight, Motion motion, Selection selection, OrderPlanner planner, MatchInput input, EffectList markers) : Node2D
 {
     private const float BeaconSeconds = 6;
     private const float SymbolScale = 0.36f;
@@ -62,6 +62,10 @@ public partial class OverlayLayer(
             if (input.Mode == PointerMode.Place)
             {
                 DrawPlacement();
+            }
+            else if (input.Mode == PointerMode.Dig)
+            {
+                DrawTrench();
             }
             else if (input.Mode == PointerMode.PalaceTarget && session.LocalSeat >= 0
                 && World.Players[session.LocalSeat].Faction.PalacePower.WeaponDef is { } warhead)
@@ -144,6 +148,16 @@ public partial class OverlayLayer(
         Color color = _art.PlayerColor(World.Players[factory.Owner].Color);
         _batch.AddLine(from, to, 1.5f * _unit, color with { A = 0.7f });
         _batch.AddWithTeam(_art.Markers["rally_flag"], 0, to, 0, Colors.White, color);
+    }
+
+    private void DrawTrench()
+    {
+        foreach (int cell in input.Trench)
+        {
+            bool allowed = sight.IsExplored(cell) && (session.Simulation.CanDig(cell) || session.Simulation.IsTrench(cell));
+            Vector2 center = new Vector2(World.CellX(cell) + 0.5f, World.CellY(cell) + 0.5f) * TilePixels;
+            _batch.Add(_art.Markers[allowed ? "placement_valid" : "placement_invalid"], 0, center, 0, Colors.White);
+        }
     }
 
     private void DrawPlacement()

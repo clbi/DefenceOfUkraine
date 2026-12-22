@@ -3,7 +3,7 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Simulation.State;
 
-public enum UnitOrder { Idle, Move, AttackMove, Attack, Harvest, ReturnCargo, Capture, Repair, Transport, Deploy }
+public enum UnitOrder { Idle, Move, AttackMove, Attack, Harvest, ReturnCargo, Capture, Repair, Transport, Deploy, Dig }
 
 public enum HarvestPhase { None, ToField, Harvesting, ToRefinery, Unloading }
 

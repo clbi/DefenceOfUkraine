@@ -87,6 +87,10 @@ public sealed class EventPlayer(IMatchSession session, Sight sight, Motion motio
             case SimEventType.BuildingPlaced when visible:
                 PlaceBuilding(Data.Buildings[e.TypeIndex], place);
                 break;
+            case SimEventType.TrenchDug when visible:
+                Play("build_slab", place);
+                Puff(place, 18, 5);
+                break;
             case SimEventType.BuildingSold when visible:
                 Puff(place, 40, 8);
                 Play("building_sold", place);

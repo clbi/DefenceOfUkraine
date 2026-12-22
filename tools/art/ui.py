@@ -172,6 +172,11 @@ def _icon_drawers():
         s.rect(-12, 6, 12, 11, W, r=1)
         _arrow(s, 0, -13, 0, 4, 3.6, 7)
 
+    def dig(s):
+        s.line([(9, -11), (-1, -1)], 3, W)
+        s.line([(5.5, -13), (12.5, -7)], 3, W)
+        s.poly([(-5, -4), (3, 4), (-2, 11), (-12, 13), (-11, 2)], W)
+
     def rally(s):
         s.rect(-8, -13, -5.4, 13, W)
         s.poly([(-5, -12), (11, -6.5), (-5, -1)], W)
@@ -241,7 +246,7 @@ def _icon_drawers():
     return {
         "credits": _credits, "power": _bolt, "power_low": power_low, "storage": storage,
         "warning": _warning, "under_attack": under_attack, "move": move, "attack": _crosshair,
-        "attack_move": attack_move, "stop": stop, "harvest": harvest, "deploy": deploy,
+        "attack_move": attack_move, "stop": stop, "harvest": harvest, "deploy": deploy, "dig": dig,
         "rally": rally, "repair": _wrench, "sell": sell, "capture": lambda s: (rally(s), s.rect(-13, 10, 2, 13, W)),
         "guard": _shield, "ping": ping, "chat": lambda s: _bubble(s, (-5, 0, 5)), "chat_team": bubble_team,
         "pause": pause, "play": play, "fast_forward": fast_forward, "settings": _gear,

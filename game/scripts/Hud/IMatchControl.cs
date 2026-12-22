@@ -5,7 +5,7 @@ using Sandbreaker.Simulation.Data;
 namespace Sandbreaker.Game.Hud;
 
 /// <summary>What the next left click on the map does.</summary>
-public enum PointerMode { Select, AttackMove, Place, Sell, Repair, PalaceTarget }
+public enum PointerMode { Select, AttackMove, Place, Sell, Repair, PalaceTarget, Dig }
 
 /// <summary>What the HUD needs from the match screen. Positions are world pixels, 32 per tile.</summary>
 public interface IMatchControl
