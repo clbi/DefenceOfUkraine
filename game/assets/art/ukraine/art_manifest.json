@@ -1945,23 +1945,23 @@
   },
   "terrain": {
     "sand": {
-      "image": "terrain/sand.png",
+      "image": "ukraine/terrain/sand.png",
       "layout": "ground"
     },
     "dunes": {
-      "image": "terrain/dunes.png",
+      "image": "ukraine/terrain/dunes.png",
       "layout": "ground"
     },
     "rock": {
-      "image": "terrain/rock.png",
+      "image": "ukraine/terrain/rock.png",
       "layout": "ground"
     },
     "mountain": {
-      "image": "terrain/mountain.png",
+      "image": "ukraine/terrain/mountain.png",
       "layout": "ground"
     },
     "cliff": {
-      "image": "terrain/cliff.png",
+      "image": "ukraine/terrain/cliff.png",
       "layout": "ground"
     },
     "wobble": {
@@ -1974,7 +1974,7 @@
       "scale": 0.5
     },
     "crystal": {
-      "image": "terrain/crystal.png",
+      "image": "ukraine/terrain/crystal.png",
       "layout": "crystal_6x3",
       "frameSize": [
         96,
@@ -1983,12 +1983,57 @@
       "scale": 0.5
     },
     "rich_crystal": {
-      "image": "terrain/rich_crystal.png",
+      "image": "ukraine/terrain/rich_crystal.png",
       "layout": "crystal_6x3",
       "frameSize": [
         96,
         128
       ],
+      "scale": 0.5
+    },
+    "town": {
+      "image": "ukraine/terrain/town.png",
+      "layout": "ground"
+    },
+    "water": {
+      "image": "ukraine/terrain/water.png",
+      "layout": "ground"
+    },
+    "trees": {
+      "image": "ukraine/terrain/trees.png",
+      "layout": "scenery",
+      "frameSize": [
+        160,
+        160
+      ],
+      "scale": 0.5
+    },
+    "houses": {
+      "image": "ukraine/terrain/houses.png",
+      "layout": "scenery",
+      "frameSize": [
+        144,
+        144
+      ],
+      "scale": 0.5
+    },
+    "blocks": {
+      "image": "ukraine/terrain/blocks.png",
+      "layout": "scenery",
+      "frameSize": [
+        240,
+        240
+      ],
+      "scale": 0.5
+    },
+    "bridge_ew": {
+      "image": "ukraine/terrain/bridge_ew.png",
+      "layout": "bridge",
+      "scale": 0.5
+    },
+    "bridge_ns": {
+      "image": "ukraine/terrain/bridge_ns.png",
+      "layout": "bridge",
       "scale": 0.5
     }
   },

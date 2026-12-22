@@ -4,14 +4,14 @@ namespace Sandbreaker.Game.App;
 
 /// <summary>
 /// One of the games in this program. They share all code, and differ in balance data, maps, texts
-/// and pictures. <see cref="Folder"/> is where a game keeps its own, inside data, locale and assets/art.
+/// and pictures. Crystals only glow and sand only drifts <see cref="InDesert"/>. <see cref="Folder"/> is where a game keeps its own, inside data, locale and assets/art.
 /// </summary>
-public sealed record GameEdition(string Id, string Folder, bool HasCampaign)
+public sealed record GameEdition(string Id, string Folder, bool HasCampaign, bool InDesert)
 {
     private const string ArtRoot = "res://assets/art/";
 
-    public static readonly GameEdition Sandbreaker = new("sandbreaker", "", HasCampaign: true);
-    public static readonly GameEdition Ukraine = new("ukraine", "ukraine/", HasCampaign: false);
+    public static readonly GameEdition Sandbreaker = new("sandbreaker", "", HasCampaign: true, InDesert: true);
+    public static readonly GameEdition Ukraine = new("ukraine", "ukraine/", HasCampaign: false, InDesert: false);
     public static readonly IReadOnlyList<GameEdition> All = [Sandbreaker, Ukraine];
 
     public string Name => Loc.T($"game.{Id}.name");

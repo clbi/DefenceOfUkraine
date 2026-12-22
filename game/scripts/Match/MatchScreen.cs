@@ -79,8 +79,9 @@ public partial class MatchScreen : Node2D, IMatchControl
         _entities = new EntityLayer(Session, _sight, _motion, _effects);
         _overlay = new OverlayLayer(Session, _motion, _selection, planner, _input, _markers);
         AddChild(_ground);
-        _shade = new GroundShade(World, 1, 1);
-        _wind = new GroundShade(World, 0, 0.45f);
+        float drift = App.App.Instance.Edition.InDesert ? 1 : 0;
+        _shade = new GroundShade(World, 1, drift);
+        _wind = new GroundShade(World, 0, 0.45f * drift);
         _smoke = new SmokeLayer(_particles);
         _light = new LightLayer(Session, _sight, _motion, _particles);
         AddChild(_shade);

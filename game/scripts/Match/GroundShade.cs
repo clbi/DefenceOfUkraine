@@ -19,6 +19,7 @@ public partial class GroundShade : ColorRect
         uniform float shade = 1.0;
         uniform float wind = 1.0;
         uniform float seconds;
+        uniform vec3 tint = vec3(0.30, 0.12, 0.06);
         varying vec2 place;
 
         void vertex() {
@@ -36,7 +37,7 @@ public partial class GroundShade : ColorRect
             float drift = smoothstep(0.22, 0.5, streaks) * gusts * texture(sand, UV).r * wind;
 
             float cover = clamp(dark * shade + drift * 0.22, 0.0, 1.0);
-            vec3 light = vec3(0.30, 0.12, 0.06) * dark * shade + vec3(0.98, 0.80, 0.54) * drift * 0.22;
+            vec3 light = tint * dark * shade + vec3(0.98, 0.80, 0.54) * drift * 0.22;
             COLOR = vec4(light, cover);
         }
         """;
@@ -60,6 +61,10 @@ public partial class GroundShade : ColorRect
         _material.SetShaderParameter("map_size", Size);
         _material.SetShaderParameter("shade", shade);
         _material.SetShaderParameter("wind", wind);
+        if (!App.App.Instance.Edition.InDesert)
+        {
+            _material.SetShaderParameter("tint", new Vector3(0.05f, 0.07f, 0.10f));
+        }
         Material = _material;
     }
 

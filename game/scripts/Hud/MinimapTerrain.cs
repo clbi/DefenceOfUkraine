@@ -21,11 +21,17 @@ internal partial class MinimapTerrain : ColorRect
         uniform sampler2D mountain : repeat_enable, filter_linear_mipmap;
         uniform sampler2D wobble : repeat_enable, filter_linear_mipmap;
         uniform vec2 map_tiles;
+        uniform sampler2D scenery : repeat_disable, filter_nearest; // red water, green bridge, blue forest, alpha town
+        uniform bool has_scenery = false;
+        uniform vec3 crystal = vec3(0.66, 0.40, 0.86);
+        uniform vec3 rich = vec3(0.38, 0.84, 0.86);
+        uniform float relief = 1.0;
 
         const vec2 SUN = vec2(0.93, 0.37);
 
         // Smooth curves through 3x3 tiles
-        void gather(vec2 at, out vec4 kind, out vec4 slope_x, out vec4 slope_y, out vec4 seen) {
+        void gather(vec2 at, out vec4 kind, out vec4 slope_x, out vec4 slope_y, out vec4 seen, out vec4 wild) {
+            wild = vec4(0.0);
             ivec2 middle = ivec2(floor(at));
             vec2 f = at - floor(at) - 0.5;
             vec3 wx = vec3(0.5 * (0.5 - f.x) * (0.5 - f.x), 0.75 - f.x * f.x, 0.5 * (0.5 + f.x) * (0.5 + f.x));
@@ -45,6 +51,7 @@ internal partial class MinimapTerrain : ColorRect
                     slope_x += here * dx[i] * wy[j];
                     slope_y += here * wx[i] * dy[j];
                     seen += texelFetch(state, spot, 0) * wx[i] * wy[j];
+                    wild += has_scenery ? texelFetch(scenery, spot, 0) * wx[i] * wy[j] : vec4(0.0);
                 }
             }
         }
@@ -79,19 +86,27 @@ internal partial class MinimapTerrain : ColorRect
             vec2 tile = UV * map_tiles;
             vec3 bend = texture(wobble, tile / 16.0).rgb - 0.5;
             vec3 broad = texture(wobble, tile / 70.0 + 0.37).rgb - 0.5;
-            vec4 kind, slope_x, slope_y, seen;
-            gather(tile + bend.rg * 1.3, kind, slope_x, slope_y, seen);
+            vec4 kind, slope_x, slope_y, seen, wild;
+            gather(tile + bend.rg * 1.3, kind, slope_x, slope_y, seen, wild);
 
             // Larger than on the real ground, so that the grain can still be seen
             vec2 uv = tile / 44.0;
             vec3 color = mix(texture(sand, uv).rgb, texture(dunes, uv).rgb * vec3(1.08, 1.04, 0.98), smoothstep(0.2, 0.8, kind.g));
             color *= 1.12 + broad.b * 0.5;
-            color = raise(color, texture(rock, uv).rgb * 1.08, kind.r, vec2(slope_x.r, slope_y.r));
+            color = raise(color, texture(rock, uv).rgb * 1.08, kind.r, vec2(slope_x.r, slope_y.r) * relief);
             color = raise(color, texture(mountain, uv).rgb * 0.95, kind.b, vec2(slope_x.b, slope_y.b));
+            if (has_scenery) {
+                vec3 wet = vec3(0.13, 0.23, 0.27) * (1.0 + broad.b * 0.6);
+                color = mix(color, wet, smoothstep(0.40, 0.56, wild.r));
+                color = mix(color, vec3(0.13, 0.18, 0.09) * shards(tile / 1.1), smoothstep(0.35, 0.6, wild.b));
+                vec2 street = abs(fract(tile / 2.6) - 0.5);
+                color = mix(color, vec3(0.44, 0.38, 0.34) * (max(street.x, street.y) > 0.36 ? 0.45 : 1.0), smoothstep(0.4, 0.55, wild.a));
+                ivec2 here = clamp(ivec2(floor(tile)), ivec2(0), textureSize(scenery, 0) - 1);
+                color = mix(color, vec3(0.58, 0.57, 0.53), texelFetch(scenery, here, 0).g);
+            }
             color = mix(color, vec3(0.46, 0.45, 0.43), smoothstep(0.3, 0.6, kind.a) * 0.8);
 
             float glint = shards(tile / 1.3);
-            vec3 crystal = vec3(0.66, 0.40, 0.86), rich = vec3(0.38, 0.84, 0.86);
             color += (crystal * seen.b + rich * seen.a) * 0.12;
             color = mix(color, crystal * glint, smoothstep(0.32, 0.62, seen.b));
             color = mix(color, rich * glint, smoothstep(0.32, 0.62, seen.a));
@@ -120,12 +135,17 @@ internal partial class MinimapTerrain : ColorRect
         MouseFilter = MouseFilterEnum.Ignore;
         _ground = new byte[world.CellCount * 4];
         _state = new byte[world.CellCount * 4];
+        byte[] scenery = new byte[world.CellCount * 4];
         for (int cell = 0; cell < world.CellCount; cell++)
         {
             Terrain kind = world.Terrain[cell];
             _ground[cell * 4] = Full(kind is Terrain.Rock or Terrain.Mountain);
             _ground[cell * 4 + 1] = Full(kind == Terrain.Dunes);
             _ground[cell * 4 + 2] = Full(kind == Terrain.Mountain);
+            scenery[cell * 4] = Full(kind is Terrain.Water or Terrain.Bridge);
+            scenery[cell * 4 + 1] = Full(kind == Terrain.Bridge);
+            scenery[cell * 4 + 2] = Full(kind == Terrain.Forest);
+            scenery[cell * 4 + 3] = Full(kind == Terrain.Town);
         }
         _groundImage = Image.CreateFromData(world.Width, world.Height, false, Image.Format.Rgba8, _ground);
         _stateImage = Image.CreateFromData(world.Width, world.Height, false, Image.Format.Rgba8, _state);
@@ -140,6 +160,15 @@ internal partial class MinimapTerrain : ColorRect
         foreach (string picture in new[] { "sand", "dunes", "rock", "mountain", "wobble" })
         {
             material.SetShaderParameter(picture, ArtLibrary.TerrainTexture(picture));
+        }
+        if (!App.App.Instance.Edition.InDesert)
+        {
+            Image wild = Image.CreateFromData(world.Width, world.Height, false, Image.Format.Rgba8, scenery);
+            material.SetShaderParameter("scenery", ImageTexture.CreateFromImage(wild));
+            material.SetShaderParameter("has_scenery", true);
+            material.SetShaderParameter("relief", 0);
+            material.SetShaderParameter("crystal", new Vector3(0.80f, 0.63f, 0.27f)); // Wheat
+            material.SetShaderParameter("rich", new Vector3(0.93f, 0.62f, 0.10f)); // Sunflowers
         }
         Material = material;
     }

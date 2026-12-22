@@ -40,7 +40,10 @@ public partial class LightLayer : Node2D
     public override void _Draw()
     {
         _batch.Clear();
-        DrawCrystals();
+        if (App.App.Instance.Edition.InDesert)
+        {
+            DrawCrystals();
+        }
         foreach (Projectile shot in World.Projectiles)
         {
             if (_sight.SeesPoint(shot.X, shot.Y))
