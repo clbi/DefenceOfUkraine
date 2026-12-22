@@ -104,13 +104,12 @@ public sealed class ScenarioSystem(Simulation sim, Mission mission)
 
     private void SendRelief()
     {
-        BuildingDef heavyFactory = sim.Data.Building("heavy_factory");
         UnitDef harvester = sim.Data.Units.First(unit => unit.IsHarvester);
         for (int seat = 0; seat < mission.Def.Seats.Count; seat++)
         {
-            // Before heavy factories are unlocked the player has no other way to replace a harvester.
+            // Before the factory that builds harvesters is unlocked, the player has no other way to replace a harvester.
             int wanted = mission.Def.Seats[seat].ReliefHarvesters;
-            if (seat == HumanSeat && !World.Players[seat].AllowedBuildings.Contains(heavyFactory.Index))
+            if (seat == HumanSeat && !World.Players[seat].AllowedBuildings.Contains(harvester.ProducerDef!.Index))
             {
                 wanted = Math.Max(wanted, 1);
             }

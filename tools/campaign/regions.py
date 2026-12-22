@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the campaign battlefields and the named places on them. See docs/campaign/README.md.
+"""Builds the battlefields of Sandbreaker's campaigns and the named places on them. See docs/campaign/README.md.
 
 Writes game/data/maps/campaign/<map id>.json and game/data/campaign/regions.json.
 The output is reproducible. Edit the functions below, never the JSON.
@@ -21,7 +21,7 @@ import mapkit  # noqa: E402
 from mapkit import CRYSTAL, DUNE, MOUNTAIN, RICH, ROCK, SAND, MapBuilder  # noqa: E402
 
 mapkit.SYMMETRIES["none"] = lambda x, y, m: [(x, y)]
-mapkit.OUTPUT = ROOT / "game" / "data" / "maps" / "campaign"
+DATA = ROOT / "game" / "data"
 LOOSE = SAND + DUNE
 
 
@@ -383,36 +383,33 @@ REGIONS = [
 ]
 
 
-def main():
-    regions = []
-    for region, column, row, draw in REGIONS:
+def write(regions, campaign_folder, map_folder, colors):
+    """Saves every battlefield and the list of regions."""
+    entries = []
+    for region, column, row, draw in regions:
         entry = {"id": region, "column": column, "row": row, "map": "", "points": {}}
         if draw:
             field = draw()
             map_id = region.replace("_", "-")
-            names = sorted(field.points)
             field.starts = [{"x": x, "y": y} for x, y in list(field.points.values())[:1]]
-            field.save(map_id)
-            path = mapkit.OUTPUT / f"{map_id}.json"
+            field.save(map_id, map_folder)
+            path = map_folder / f"{map_id}.json"
             document = json.loads(path.read_text(encoding="utf-8"))
             document["nameKey"] = f"campaign.region.{region}"
             document["descriptionKey"] = ""
             path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8", newline="\n")
             entry["map"] = map_id
-            entry["points"] = {name: dict(zip("xy", field.points[name])) for name in names}
+            entry["points"] = {name: dict(zip("xy", field.points[name])) for name in sorted(field.points)}
             if sys.argv[1:2] == ["preview"]:
                 document["startPositions"] = list(entry["points"].values())
-                path_text = path.read_text(encoding="utf-8")
-                path.write_text(json.dumps(document), encoding="utf-8")
-                mapkit.preview(map_id, Path(sys.argv[2]) / f"{map_id}.png")
-                path.write_text(path_text, encoding="utf-8", newline="\n")
-        regions.append(entry)
-    lines = ",\n".join("    " + json.dumps(entry) for entry in regions)
-    target = ROOT / "game" / "data" / "campaign" / "regions.json"
+                mapkit.draw(document, colors, Path(sys.argv[2]) / f"{map_id}.png")
+        entries.append(entry)
+    lines = ",\n".join("    " + json.dumps(entry) for entry in entries)
+    target = campaign_folder / "regions.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('{\n  "schemaVersion": 1,\n  "regions": [\n' + lines + "\n  ]\n}\n", encoding="utf-8", newline="\n")
-    print(f"Built {sum(1 for entry in regions if entry['map'])} battlefields")
+    print(f"Built {sum(1 for entry in entries if entry['map'])} battlefields")
 
 
 if __name__ == "__main__":
-    main()
+    write(REGIONS, DATA / "campaign", DATA / "maps" / "campaign", mapkit.PREVIEW_COLORS)

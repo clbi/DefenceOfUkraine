@@ -1,23 +1,49 @@
+using System.Text.Json;
 using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.Scenario;
 
 namespace Sandbreaker.Simulation.Tests.Scenario;
+
+/// <summary>The campaigns of one game, with everything they need from its files.</summary>
+internal sealed class GameCampaign(string folder)
+{
+    private readonly string _data = Path.Combine(TestWorld.GameDirectory, "data", folder);
+
+    public GameData Data { get; } = GameData.LoadFromDirectory(Path.Combine(TestWorld.GameDirectory, "data", folder, "balance"));
+    public CampaignData Campaign { get; } = CampaignData.LoadFromDirectory(Path.Combine(TestWorld.GameDirectory, "data", folder, "campaign"));
+
+    /// <summary>The texts that belong to this game alone.</summary>
+    public IReadOnlyDictionary<string, string> Texts { get; } = JsonSerializer.Deserialize<Dictionary<string, string>>(
+        File.ReadAllText(Path.Combine(TestWorld.GameDirectory, "locale", folder, "en.json")))!;
+
+    public IEnumerable<Mission> Missions =>
+        from faction in Campaign.Factions
+        from number in Enumerable.Range(1, CampaignData.StepCount)
+        from step in Enumerable.Range(Campaign.FirstStep(number), Campaign.LastStep(number) - Campaign.FirstStep(number) + 1)
+        select Campaign.Mission(faction, number, step);
+
+    public Simulation Start(Mission mission, int bonus)
+    {
+        MapData map = MapData.Parse(File.ReadAllText(Path.Combine(_data, $"maps/campaign/{mission.Region.Map}.json")));
+        return new Simulation(Data, map, ScenarioSetup.Settings(mission, Data, 1, "Test", bonus), mission);
+    }
+}
 
 /// <summary>Starts real missions, and small ones written in a test.</summary>
 internal static class Missions
 {
     private static readonly string CampaignDirectory = Path.Combine(TestWorld.GameDirectory, "data/campaign");
 
-    public static CampaignData Campaign { get; } = CampaignData.LoadFromDirectory(CampaignDirectory);
+    public static GameCampaign Sandbreaker { get; } = new("");
+    public static GameCampaign Ukraine { get; } = new("ukraine");
+    public static CampaignData Campaign => Sandbreaker.Campaign;
 
-    public static MapData Map(Mission mission) =>
-        MapData.Parse(File.ReadAllText(Path.Combine(TestWorld.GameDirectory, $"data/maps/campaign/{mission.Region.Map}.json")));
+    /// <summary>The game that a mission key belongs to.</summary>
+    public static GameCampaign GameOf(string key) => key.StartsWith("ukraine_", StringComparison.Ordinal) ? Ukraine : Sandbreaker;
 
-    public static Simulation Start(string key, int bonus = 0)
-    {
-        Mission mission = Campaign.Mission(key);
-        return new Simulation(TestWorld.Data, Map(mission), ScenarioSetup.Settings(mission, TestWorld.Data, 1, "Test", bonus), mission);
-    }
+    public static Mission Mission(string key) => GameOf(key).Campaign.Mission(key);
+
+    public static Simulation Start(string key, int bonus = 0) => GameOf(key).Start(Mission(key), bonus);
 
     /// <summary>The first Halcyon mission with other content, on flat rock with a point in each corner and one in the middle.</summary>
     public static Simulation Custom(Func<MissionDef, MissionDef> change, int step = 1, Action<char[][]>? paint = null)

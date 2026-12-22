@@ -44,7 +44,7 @@ Defence of Ukraine is the main game, and Sandbreaker is a side game. They share 
 
 | Folder | Contents |
 |---|---|
-| `game/data/ukraine/balance`, `game/data/ukraine/maps` | Same formats as for Sandbreaker. |
+| `game/data/ukraine/balance`, `game/data/ukraine/maps`, `game/data/ukraine/campaign` | Same formats as for Sandbreaker. |
 | `game/locale/ukraine/en.json` | Only the texts that differ from `game/locale/en.json`. |
 | `game/assets/art/ukraine` | A complete `art_manifest.json`, whose paths start in `game/assets/art`. Pictures in `ui/` and `terrain/` replace the shared ones with the same name. |
 

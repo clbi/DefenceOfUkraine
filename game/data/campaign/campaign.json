@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "factions": ["halcyon", "sirocco", "korrath"],
   "groups": [1, 2, 3, 2, 1],
   "homes": {"halcyon": "high_vigil", "sirocco": "quiet_harbor", "korrath": "anvil_gate"},
   "bases": {

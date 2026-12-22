@@ -10,14 +10,27 @@ namespace Sandbreaker.Game.Campaign;
 /// <summary>Campaign content, saved progress, and the way into and out of a mission.</summary>
 public static class CampaignGame
 {
-    private const string MapFolder = "res://data/maps/campaign";
     private const string SaveFolder = "user://campaign";
 
-    private static CampaignData? _data;
+    private static readonly Dictionary<GameEdition, CampaignData> Loaded = [];
 
-    public static CampaignData Data => _data ??= new CampaignData(name => GameContent.ReadText($"res://data/campaign/{name}"));
+    private static GameEdition Edition => App.App.Instance.Edition;
 
-    public static MapData LoadMap(CampaignRegion region) => MapData.Parse(GameContent.ReadText($"{MapFolder}/{region.Map}.json"));
+    /// <summary>The campaigns of the game that is chosen now.</summary>
+    public static CampaignData Data
+    {
+        get
+        {
+            GameEdition edition = Edition;
+            if (!Loaded.TryGetValue(edition, out CampaignData? data))
+            {
+                data = Loaded[edition] = new CampaignData(name => GameContent.ReadText($"{edition.CampaignFolder}/{name}"));
+            }
+            return data;
+        }
+    }
+
+    public static MapData LoadMap(CampaignRegion region) => MapData.Parse(GameContent.ReadText($"{Edition.MapFolder}/campaign/{region.Map}.json"));
 
     // ---- Progress ----
 

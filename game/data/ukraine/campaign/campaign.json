@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "factions": ["ukraine"],
+  "groups": [1, 2, 3, 2, 1],
+  "homes": {"ukraine": "kyiv"},
+  "bases": {
+    "player": ["command_post", "generator_station", "grain_elevator"],
+    "advanced": ["command_post", "generator_station", "generator_station", "grain_elevator", "barracks", "motor_pool", "tank_plant", "radar_station", "generator_station", "mt12_rapira", "mt12_rapira", "grain_elevator"],
+    "easy": ["command_post", "generator_station", "generator_station", "grain_elevator", "barracks", "motor_pool", "radar_station", "tank_plant", "mt12_rapira", "mt12_rapira"],
+    "normal": ["command_post", "generator_station", "generator_station", "generator_station", "grain_elevator", "barracks", "motor_pool", "tank_plant", "radar_station", "generator_station", "grain_elevator", "grain_silo", "mt12_rapira", "mt12_rapira", "mt12_rapira", "pantsir_s1"],
+    "hard": ["command_post", "generator_station", "generator_station", "generator_station", "grain_elevator", "barracks", "motor_pool", "tank_plant", "radar_station", "generator_station", "generator_station", "generator_station", "grain_elevator", "design_bureau", "repair_workshop", "rail_terminal", "grain_silo", "grain_silo", "mt12_rapira", "mt12_rapira", "mt12_rapira", "mt12_rapira", "pantsir_s1", "pantsir_s1", "pantsir_s1"]
+  },
+  "technology": {
+    "ukraine": [
+      ["command_post", "foundation", "generator_station", "grain_elevator", "grain_silo", "barracks", "ua_rifleman", "nlaw_team", "combine_harvester"],
+      ["motor_pool", "kozak_2m", "btr4", "concrete_barrier"],
+      ["radar_station", "mt12_rapira", "combat_engineer"],
+      ["tank_plant", "t64bv", "javelin_team"],
+      ["repair_workshop", "skynex", "fpv_drone", "command_vehicle"],
+      ["bm21_grad", "mi8"],
+      ["design_bureau", "bohdana"],
+      ["rail_terminal", "bayraktar_tb2"],
+      ["general_staff"]
+    ],
+    "russia": [
+      ["command_post", "foundation", "generator_station", "grain_elevator", "grain_silo", "barracks", "ru_rifleman", "combine_harvester"],
+      ["motor_pool", "tigr_m", "bmp2", "concrete_barrier"],
+      ["radar_station", "mt12_rapira", "kornet_team"],
+      ["tank_plant", "t72b3", "combat_engineer"],
+      ["repair_workshop", "pantsir_s1", "lancet", "command_vehicle"],
+      ["bm21_grad", "mi8"],
+      ["design_bureau", "msta_s"],
+      ["rail_terminal", "t90m", "tos1a"],
+      ["general_staff"]
+    ]
+  }
+}

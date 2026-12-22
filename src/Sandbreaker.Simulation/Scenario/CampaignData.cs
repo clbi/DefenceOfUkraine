@@ -4,14 +4,18 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Simulation.Scenario;
 
-/// <summary>An area on the planet map, with the battlefield fought over there.</summary>
+/// <summary>
+/// An area on the campaign map, with the battlefield fought over there. On the planet map of Sandbreaker
+/// the column and row are a cell. In Defence of Ukraine they are a place on the picture of the country,
+/// in thousandths of its width and height.
+/// </summary>
 public sealed record CampaignRegion
 {
     public required string Id { get; init; }
     public required int Column { get; init; }
     public required int Row { get; init; }
 
-    /// <summary>Map id in game/data/maps/campaign, or empty for land that is never fought over.</summary>
+    /// <summary>Map id in the maps/campaign folder of the game, or empty for land that is never fought over.</summary>
     public required string Map { get; init; }
 
     /// <summary>Named tiles that missions refer to.</summary>
@@ -25,15 +29,16 @@ public sealed record CampaignRegion
         this != other && Math.Abs(Column - other.Column) <= 1 && Math.Abs(Row - other.Row) <= 1;
 }
 
-/// <summary>Everything in game/data/campaign. Loaded once and never changed.</summary>
+/// <summary>Everything in the campaign folder of a game. Loaded once and never changed.</summary>
 public sealed class CampaignData
 {
-    public static readonly IReadOnlyList<string> Factions = ["halcyon", "sirocco", "korrath"];
     public const int StepCount = 9;
 
     private sealed record CampaignFile
     {
         public required int SchemaVersion { get; init; }
+        /// <summary>Those with a campaign of their own. The others are only enemies.</summary>
+        public required IReadOnlyList<string> Factions { get; init; }
         /// <summary>Number of missions in each group.</summary>
         public required IReadOnlyList<int> Groups { get; init; }
         public required IReadOnlyDictionary<string, string> Homes { get; init; }
@@ -47,11 +52,12 @@ public sealed class CampaignData
     private readonly CampaignFile _file;
     private readonly Dictionary<string, List<MissionDef>> _missions = [];
 
+    public IReadOnlyList<string> Factions => _file.Factions;
     public IReadOnlyList<CampaignRegion> Regions { get; }
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Bases => _file.Bases;
     public IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<string>>> Technology => _file.Technology;
 
-    /// <param name="readFile">Returns the text of a file in game/data/campaign.</param>
+    /// <param name="readFile">Returns the text of a file in the campaign folder.</param>
     public CampaignData(Func<string, string> readFile)
     {
         _file = Parse<CampaignFile>("campaign.json");

@@ -2,7 +2,7 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Simulation.Scenario;
 
-// These records mirror game/data/campaign/<faction>.json. Seat 0 is always the human player.
+// These records mirror <faction>.json in the campaign folder of a game. Seat 0 is always the human player.
 // Places are names of points in regions.json. Times are ticks. An IfLeft value is added once for
 // each other mission in the same group that was won before this one.
 

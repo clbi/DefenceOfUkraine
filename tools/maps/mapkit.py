@@ -211,7 +211,11 @@ def preview(map_id, target):
     """Writes a PNG with white start positions and red Maw spawns, each 3x3 tiles."""
     folder = next(folder for folder in GAMES.values() if (folder / f"{map_id}.json").exists())
     colors = PREVIEW_COLORS if folder == DATA / "maps" else UKRAINE_COLORS
-    document = json.loads((folder / f"{map_id}.json").read_text(encoding="utf-8"))
+    draw(json.loads((folder / f"{map_id}.json").read_text(encoding="utf-8")), colors, target)
+
+
+def draw(document, colors, target):
+    """Writes the PNG of a map document."""
     pixels = [[colors[tile] for tile in row] for row in document["terrain"]]
     for key, color in (("mawSpawns", MAW_COLOR), ("startPositions", START_COLOR)):
         for spot in document[key]:

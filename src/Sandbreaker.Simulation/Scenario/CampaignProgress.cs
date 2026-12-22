@@ -3,7 +3,7 @@ using Sandbreaker.Simulation.Data;
 
 namespace Sandbreaker.Simulation.Scenario;
 
-/// <summary>How far one campaign has come. Everything else on the planet map follows from this.</summary>
+/// <summary>How far one campaign has come. Everything else on the campaign map follows from this.</summary>
 public sealed record CampaignProgress
 {
     public required string Faction { get; init; }
@@ -47,7 +47,7 @@ public sealed record CampaignProgress
 
         // Replay the victories, so that a damaged or edited file cannot skip missions.
         var check = new CampaignProgress { Faction = progress.Faction };
-        bool valid = CampaignData.Factions.Contains(progress.Faction) && progress.BonusCredits is >= 0 and <= 100_000;
+        bool valid = campaign.Factions.Contains(progress.Faction) && progress.BonusCredits is >= 0 and <= 100_000;
         foreach (int number in progress.Won)
         {
             valid = valid && check.Available(campaign).Contains(number);

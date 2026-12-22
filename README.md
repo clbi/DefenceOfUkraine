@@ -46,11 +46,12 @@ Ukraine against Russia. Harvest grain to pay for your army, and fight with real 
 
 ## Ways to play
 
+- **Campaign.** Nine missions for Ukraine, from the first days of the invasion to the coast of the Sea of Azov. The places are real, but the brigade, the people and the battles are made up.
 - **Skirmish.** Up to three computer opponents on easy, normal or hard. Play for Ukraine or Russia, with or without a computer ally.
 - **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over. To help improve the games, the server counts matches played with a room code: the map, the sides, the units, the result and the countries of the players, never names or addresses.
 - **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
 
-The side game Sandbreaker has all of this too, and a campaign.
+The side game Sandbreaker has all of this too.
 
 ## Get the game
 
@@ -114,4 +115,5 @@ Defence of Ukraine and Sandbreaker are written in C# with [Godot](https://godote
 
 - [Development guide](docs/development.md): tools, commands, project layout and how network play works
 - [Making maps](docs/maps.md): a map is a single file, and the game finds it by itself
+- [Defence of Ukraine campaign design](docs/campaign/ukraine.md): the story and all nine missions (spoilers)
 - [Sandbreaker campaign design](docs/campaign/README.md): the story and all 27 missions (spoilers)

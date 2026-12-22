@@ -20,10 +20,8 @@ public partial class MainMenu : Control
         column.Add(Title(App.App.Instance.Edition));
         column.Add(new Control { CustomMinimumSize = new Vector2(0, 50) });
 
-        Button? campaign = App.App.Instance.Edition.HasCampaign
-            ? AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()))
-            : null;
-        Button skirmish = AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
+        Button campaign = AddEntry("menu.main.campaign", () => App.App.Instance.Show(new Campaign.CampaignScreen()));
+        AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
         AddEntry("menu.main.multiplayer", () => App.App.Instance.Show(new MultiplayerScreen()));
         AddEntry("menu.main.replays", () => App.App.Instance.Show(new ReplaysScreen()));
         AddEntry("menu.main.settings", () => App.App.Instance.Show(new SettingsScreen()));
@@ -36,7 +34,7 @@ public partial class MainMenu : Control
             }, other.Name);
         }
         AddEntry("menu.main.quit", () => GetTree().Quit());
-        (campaign ?? skirmish).GrabFocus();
+        campaign.GrabFocus();
 
         Label version = this.Add(MenuUi.Label(
             Loc.T("menu.main.version", ProjectSettings.GetSetting("application/config/version").AsString()), MenuTheme.MutedLabel));

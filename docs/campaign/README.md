@@ -1,5 +1,7 @@
 # Campaign design
 
+This is the design of the campaigns of Sandbreaker, and the rules that all campaigns share. Defence of Ukraine has [a campaign of its own](ukraine.md).
+
 Nine single-player missions for each of the three factions, 27 in all. This folder is the written design. The game itself reads these files, and they win where a number here differs:
 
 | File | Contents |
