@@ -88,7 +88,7 @@ internal sealed class HarvesterManager(Situation situation, Orders orders)
     private TilePoint? FindField(List<TilePoint> claimed)
     {
         TilePoint? best = null;
-        int bestScore = int.MaxValue;
+        (int, uint) bestScore = (int.MaxValue, 0);
         for (int cell = 0; cell < situation.World.CellCount; cell++)
         {
             if (!situation.IsKnownCrystal(cell))
@@ -96,13 +96,13 @@ internal sealed class HarvesterManager(Situation situation, Orders orders)
                 continue;
             }
             TilePoint tile = situation.TileOf(cell);
-            int score = Situation.Distance(tile, situation.Base);
-            if (score >= bestScore)
+            (int Distance, uint) score = (Situation.Distance(tile, situation.Base), situation.Lot(tile));
+            if (score.CompareTo(bestScore) >= 0)
             {
                 continue;
             }
-            score += 4 * claimed.Count(other => Situation.Distance(tile, other) <= 1);
-            if (score < bestScore && !situation.IsDangerous(tile) && !situation.IsBeastNear(tile))
+            score.Distance += 4 * claimed.Count(other => Situation.Distance(tile, other) <= 1);
+            if (score.CompareTo(bestScore) < 0 && !situation.IsDangerous(tile) && !situation.IsBeastNear(tile))
             {
                 best = tile;
                 bestScore = score;

@@ -100,6 +100,16 @@ internal sealed class EconomySystem(Simulation sim)
         MovementSystem.Halt(unit);
     }
 
+    /// <summary>
+    /// Sends a new harvester to the crystal closest to its refinery. Buildings let units out at the bottom,
+    /// so the crystal closest to the harvester would depend on which way the base lies.
+    /// </summary>
+    public void StartHarvestingNearHome(Unit unit) =>
+        StartHarvesting(unit, BestRefinery(unit) is { } refinery ? CenterOf(refinery) : unit.Cell);
+
+    private int CenterOf(Building building) =>
+        World.CellOf(building.TileX + building.Def.Width / 2, building.TileY + building.Def.Height / 2);
+
     public void StartReturning(Unit unit, int refineryId)
     {
         LeaveDock(unit);
@@ -225,14 +235,40 @@ internal sealed class EconomySystem(Simulation sim)
         }
         if (unit.GoalCell < 0 && (World.Tick + unit.Id) % 8 == 0)
         {
-            int below = World.CellOf(refinery.TileX + refinery.Def.Width / 2,
-                Math.Min(World.Height - 1, refinery.TileY + refinery.Def.Height));
-            int cell = sim.Movement.FindFreeCell(unit.Def, below, 5, unit.Cell);
+            int cell = DockFor(unit, refinery);
             if (cell >= 0)
             {
                 sim.Movement.SetGoal(unit, cell);
             }
         }
+    }
+
+    /// <summary>
+    /// The free tile beside the refinery that is closest to the harvester. Every side counts the same, or
+    /// bases with their crystal on the wrong side would earn less.
+    /// </summary>
+    private int DockFor(Unit unit, Building refinery)
+    {
+        int best = -1;
+        long bestDistance = long.MaxValue;
+        for (int y = refinery.TileY - 1; y <= refinery.TileY + refinery.Def.Height; y++)
+        {
+            for (int x = refinery.TileX - 1; x <= refinery.TileX + refinery.Def.Width; x++)
+            {
+                if (!World.InBounds(x, y) || !sim.Movement.IsFree(unit.Def, World.CellOf(x, y), unit.Cell))
+                {
+                    continue;
+                }
+                long distance = sim.Movement.Paths.CellDistanceSquared(World.CellOf(x, y), unit.Cell);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = World.CellOf(x, y);
+                }
+            }
+        }
+        return best >= 0 ? best
+            : sim.Movement.FindFreeCell(unit.Def, CenterOf(refinery), 6, unit.Cell);
     }
 
     private void Unload(Unit unit)
