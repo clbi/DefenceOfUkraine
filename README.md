@@ -1,26 +1,39 @@
 <div align="center">
 
-![Sandbreaker title screen: a caped soldier watches tanks roll towards a base at sunset while the Maw rises behind the dunes](docs/images/title.jpg)
+![Two games side by side: a caped soldier facing the Maw at sunset in Sandbreaker, and Ukrainian soldiers with a tank by a wheat field in Defence of Ukraine](docs/images/two-games.jpg)
 
-# Sandbreaker
+# Sandbreaker + Defence of Ukraine
 
-**Three factions. One planet. And something under the sand that eats tanks.**
+**Two strategy games in one. Pick your war when you start.**
 
-A classic base-building real-time strategy game for Windows, for one to four players.
+Classic base building and real-time battles for Windows, for one to four players.
 
-[Get the game](#get-the-game) · [Factions](#choose-your-side) · [Ways to play](#ways-to-play) · [Defence of Ukraine](#a-second-game-in-the-box) · [Build it yourself](docs/development.md)
+[Get the game](#get-the-game) · [Sandbreaker](#sandbreaker) · [Defence of Ukraine](#defence-of-ukraine) · [Ways to play](#ways-to-play) · [Build it yourself](docs/development.md)
 
 </div>
 
+<table>
+<tr>
+<td width="50%"><a href="#sandbreaker"><img src="docs/images/battle.jpg" alt="Sandbreaker: red and white tanks and infantry attack a blue desert base while its turrets burn"></a></td>
+<td width="50%"><a href="#defence-of-ukraine"><img src="docs/images/ukraine-battle.jpg" alt="Defence of Ukraine: armored vehicles and infantry clash at the edge of a wheat field"></a></td>
+</tr>
+<tr>
+<td><b><a href="#sandbreaker">Sandbreaker</a>.</b> Three factions fight over a desert planet, and something under the sand eats tanks. With a campaign of 27 missions.</td>
+<td><b><a href="#defence-of-ukraine">Defence of Ukraine</a>.</b> Ukraine against Russia in the present day, with real weapon systems and reinforcements from the EU and NATO.</td>
+</tr>
+</table>
+
 ---
+
+## Sandbreaker
+
+**Three factions. One planet. And something under the sand that eats tanks.**
 
 Ossara has one thing worth taking: **Solite**, the crystal that pays for everything. It grows only in open sand. So does your problem.
 
 Build a base on the rock, send your harvesters out into the dunes, and turn what comes back into an army. Your rivals want the same field, and the **Maw** can feel every engine that crosses the sand.
 
-![Red and white tanks and infantry attack a blue base while its turrets burn](docs/images/battle.jpg)
-
-## Why you will want one more match
+### Why you will want one more match
 
 <table>
 <tr>
@@ -41,7 +54,7 @@ Build a base on the rock, send your harvesters out into the dunes, and turn what
 </tr>
 </table>
 
-## Choose your side
+### Choose your side
 
 | | Style | Special unit | Palace power |
 |---|---|---|---|
@@ -49,24 +62,28 @@ Build a base on the rock, send your harvesters out into the dunes, and turn what
 | **Sirocco Consortium** | Fast, cheap and sneaky | **Turncoat Gas Truck**: its gas makes enemies change sides for a while | Sends a **Shade**, an invisible saboteur |
 | **Korrath Dominion** | Slow, costly and very hard to stop | **Colossus Tank**: the heaviest tank on the planet | Launches the **Hammerfall** missile |
 
+## Defence of Ukraine
+
+**The same kind of battle, in the present day.**
+
+Harvest grain instead of crystals, and hold the line with real weapon systems under their real names: Javelin teams, FPV drones, the Bayraktar TB2 and the 2S22 Bohdana against the T-90M, the Lancet and the TOS-1A.
+
+![Infantry and vehicles fight over a bridge across a river, next to a wheat field](docs/images/ukraine-bridge.jpg)
+
+- **Pick a side.** Play Ukraine or Russia, with up to two players on each.
+- **Help is on the way.** Now and then the EU and NATO send Ukraine reinforcements, such as Leopard 2A6 tanks and HIMARS.
+- **Real places.** Five maps: Kherson, Bakhmut, Sudzha, Izium and Robotyne.
+
 ## Ways to play
+
+Both games share the same skirmish, multiplayer and replays.
 
 ![The skirmish screen with four players, their emblems and factions, and a map preview](docs/images/skirmish.jpg)
 
-- **Campaign.** Three stories about who really owns Ossara, each with its own advisor.
-- **Skirmish.** Up to three computer opponents on easy, normal or hard. Free for all or in teams, on five maps.
+- **Campaign** (Sandbreaker). Three stories about who really owns Ossara, each with its own advisor.
+- **Skirmish.** Up to three computer opponents on easy, normal or hard. Sandbreaker is free for all or in teams. In Defence of Ukraine it is Ukraine against Russia. Each game has five maps.
 - **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over.
 - **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
-
-## A second game in the box
-
-![Defence of Ukraine title screen: Ukrainian soldiers and a tank between fields of sunflowers and wheat](docs/images/ukraine.jpg)
-
-**Defence of Ukraine** puts the same kind of battle in the present day, with real weapon systems under their real names: Javelin teams, FPV drones, the Bayraktar TB2 and the 2S22 Bohdana against the T-90M, the Lancet and the TOS-1A. Play Ukraine or Russia, up to two players on each side, on five maps from Kherson to Sudzha. Now and then the EU and NATO send Ukraine reinforcements, such as Leopard 2A6 tanks and HIMARS.
-
-You choose between the two games when you start the program.
-
-![Tanks and infantry attack a blue base while explosions light up its command post](docs/images/ukraine-battle.jpg)
 
 ## Get the game
 
