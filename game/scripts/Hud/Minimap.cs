@@ -1,7 +1,6 @@
 using Godot;
 using Sandbreaker.Net;
 using Sandbreaker.Simulation.Core;
-using Sandbreaker.Simulation.Data;
 using Sandbreaker.Simulation.State;
 
 namespace Sandbreaker.Game.Hud;
@@ -12,19 +11,22 @@ internal partial class Minimap(Hud hud) : Control
     private const double RefreshSeconds = 0.2;
     private const double BeaconSeconds = 6;
 
-    private static readonly Color[] TerrainColors =
-    [
-        new("a8814f"), new("6b564a"), new("b9935c"), new("41332d"), new("a45fd8"), new("8ff0ea"),
-    ];
+    /// <summary>Width of the metal frame around the picture.</summary>
+    private const int FrameWidth = 8;
+
+    private static readonly Color Outline = new(0.04f, 0.03f, 0.02f, 0.8f);
+    private static Texture2D? _disc;
 
     private readonly List<(Beacon Beacon, double Age)> _beacons = [];
+    private readonly Dictionary<int, StyleBoxFlat> _buildingBoxes = [];
+    private readonly StyleBoxFlat _buildingOutline = HudStyle.Box(Outline, corner: 3);
+    private readonly Control _screen = Layer();
     private readonly Control _dots = Layer();
     private readonly Control _overlay = Layer();
+    private readonly Control _frame = Layer();
+    private MinimapTerrain _terrain = null!;
     private readonly TextureRect _emblem = HudStyle.Picture(null, 128, new Color(1, 1, 1, 0.55f));
     private readonly Label _offline = HudStyle.Label("", 18, HudStyle.Muted);
-    private Image _image = null!;
-    private ImageTexture _texture = null!;
-    private byte[] _pixels = [];
     private double _untilRefresh;
     private bool _dragging;
 
@@ -32,21 +34,22 @@ internal partial class Minimap(Hud hud) : Control
     public bool Online { get; private set; }
 
     private World World => hud.World;
-    private float PixelsPerTile => Math.Min(Size.X / World.Width, Size.Y / World.Height);
-    private Vector2 Origin => (Size - new Vector2(World.Width, World.Height) * PixelsPerTile) / 2;
+    private float PixelsPerTile => Math.Min(_screen.Size.X / World.Width, _screen.Size.Y / World.Height);
+    private Vector2 Origin => (_screen.Size - new Vector2(World.Width, World.Height) * PixelsPerTile) / 2;
 
     public override void _Ready()
     {
-        ClipContents = true;
-        TextureFilter = TextureFilterEnum.Nearest;
-        _pixels = new byte[World.CellCount * 3];
-        _image = Image.CreateEmpty(World.Width, World.Height, false, Image.Format.Rgb8);
-        _texture = ImageTexture.CreateFromImage(_image);
-
+        _disc ??= MakeDisc();
+        _screen.ClipContents = true;
+        _terrain = new MinimapTerrain(hud);
         _dots.Draw += DrawDots;
         _overlay.Draw += DrawOverlay;
-        AddChild(_dots);
-        AddChild(_overlay);
+        _frame.Draw += DrawFrame;
+        AddChild(_screen);
+        _screen.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, FrameWidth);
+        _screen.AddChild(_terrain);
+        _screen.AddChild(_dots);
+        _screen.AddChild(_overlay);
 
         var offline = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         _offline.HorizontalAlignment = HorizontalAlignment.Center;
@@ -55,6 +58,7 @@ internal partial class Minimap(Hud hud) : Control
         offline.AddChild(_offline);
         AddChild(offline);
         offline.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(_frame);
     }
 
     public void AddBeacon(Beacon beacon) => _beacons.Add((beacon, 0));
@@ -79,14 +83,8 @@ internal partial class Minimap(Hud hud) : Control
         _overlay.QueueRedraw();
     }
 
-    public override void _Draw()
-    {
-        DrawRect(new Rect2(Vector2.Zero, Size), Colors.Black);
-        if (Online)
-        {
-            DrawTextureRect(_texture, new Rect2(Origin, new Vector2(World.Width, World.Height) * PixelsPerTile), false);
-        }
-    }
+    public override void _Draw() =>
+        DrawRect(new Rect2(Vector2.Zero, Size).Grow(-FrameWidth / 2f), new Color("0d0a08"));
 
     public override void _GuiInput(InputEvent @event)
     {
@@ -125,7 +123,7 @@ internal partial class Minimap(Hud hud) : Control
 
     private Vector2 ToWorld(Vector2 position)
     {
-        Vector2 tile = (position - Origin) / PixelsPerTile;
+        Vector2 tile = (position - _screen.Position - Origin) / PixelsPerTile;
         return tile.Clamp(Vector2.Zero, new Vector2(World.Width - 0.5f, World.Height - 0.5f)) * Hud.TilePixels;
     }
 
@@ -133,10 +131,12 @@ internal partial class Minimap(Hud hud) : Control
     {
         Online = hud.RadarOnline;
         _emblem.GetParent<Control>().Visible = !Online;
-        _dots.Visible = _overlay.Visible = Online;
+        _screen.Visible = Online;
         if (Online)
         {
-            PaintTerrain();
+            _terrain.Position = Origin;
+            _terrain.Size = new Vector2(World.Width, World.Height) * PixelsPerTile;
+            _terrain.Refresh();
             _dots.QueueRedraw();
         }
         else
@@ -145,89 +145,152 @@ internal partial class Minimap(Hud hud) : Control
             _emblem.Texture = HudStyle.Art($"factions/{player.Faction.Id}");
             _offline.Text = App.Loc.T(hud.HasRadar(hud.Seat) ? "hud.radar.no_power" : "hud.radar.missing");
         }
-        QueueRedraw();
-    }
-
-    private void PaintTerrain()
-    {
-        PlayerView? view = hud.Seat >= 0 ? hud.Sim.View(hud.Seat) : null;
-        for (int cell = 0, i = 0; cell < World.CellCount; cell++)
-        {
-            Color color = Colors.Black;
-            if (view is null || view.IsExplored(cell))
-            {
-                Terrain terrain = World.Terrain[cell];
-                bool harvested = terrain is Terrain.Crystal or Terrain.RichCrystal && !hud.Sim.IsCrystal(cell);
-                color = World.Foundation[cell] != 0 ? new Color("8b8b88") : TerrainColors[harvested ? 0 : (int)terrain];
-                if (view is not null && !view.IsVisible(cell))
-                {
-                    color = color.Darkened(0.5f);
-                }
-            }
-            _pixels[i++] = (byte)color.R8;
-            _pixels[i++] = (byte)color.G8;
-            _pixels[i++] = (byte)color.B8;
-        }
-        _image.SetData(World.Width, World.Height, false, Image.Format.Rgb8, _pixels);
-        _texture.Update(_image);
     }
 
     private void DrawDots()
     {
         PlayerView? view = hud.Seat >= 0 ? hud.Sim.View(hud.Seat) : null;
         float scale = PixelsPerTile;
-        foreach (Building building in World.Buildings)
+        float dot = Mathf.Clamp(scale * 1.6f, 5, 6.5f);
+        List<Building> buildings = [.. World.Buildings.Where(building => view is null || view.CanSee(building))];
+        List<Unit> units = [.. World.Units.Where(unit => view is null || view.CanSee(unit))];
+
+        // All outlines come first, so that a base or an army gets one outline around the whole group.
+        foreach (Building building in buildings)
         {
-            if (view is null || view.CanSee(building))
-            {
-                var size = new Vector2(building.Def.Width, building.Def.Height) * scale;
-                Dot(Origin + new Vector2(building.TileX, building.TileY) * scale, size, building.Owner);
-            }
+            _dots.DrawStyleBox(_buildingOutline, Footprint(building).Grow(1.5f));
         }
-        var dot = new Vector2(4, 4);
-        foreach (Unit unit in World.Units)
+        foreach (Building building in buildings)
         {
-            if (view is null || view.CanSee(unit))
-            {
-                Dot(Origin + new Vector2(unit.X, unit.Y) * scale / WorldMath.TileSize - dot / 2, dot, unit.Owner);
-            }
+            _dots.DrawStyleBox(BuildingBox(World.Players[building.Owner].Color), Footprint(building));
+        }
+        foreach (Unit unit in units)
+        {
+            Disc(OnMap(unit.X, unit.Y), dot + 3, Outline);
+        }
+        foreach (Unit unit in units)
+        {
+            Disc(OnMap(unit.X, unit.Y), dot, PlayerColors.ColorOf(World.Players[unit.Owner].Color));
         }
         foreach (SandBeast beast in World.Beasts)
         {
             if (view is null ? beast.IsVisible : view.CanSee(beast))
             {
-                Vector2 center = Origin + new Vector2(beast.X, beast.Y) * scale / WorldMath.TileSize;
-                _dots.DrawArc(center, 6, 0, Mathf.Tau, 16, Colors.Black, 4);
-                _dots.DrawArc(center, 6, 0, Mathf.Tau, 16, HudStyle.Warning, 2);
+                Vector2 center = OnMap(beast.X, beast.Y);
+                _dots.DrawArc(center, 6, 0, Mathf.Tau, 24, Outline, 4.5f, true);
+                _dots.DrawArc(center, 6, 0, Mathf.Tau, 24, HudStyle.Warning, 2, true);
+                Disc(center, 5, HudStyle.Warning);
             }
         }
 
-        void Dot(Vector2 position, Vector2 size, int owner)
+        Rect2 Footprint(Building building) => new(
+            Origin + new Vector2(building.TileX, building.TileY) * scale,
+            new Vector2(building.Def.Width, building.Def.Height) * scale);
+
+        void Disc(Vector2 center, float size, Color color) =>
+            _dots.DrawTextureRect(_disc!, new Rect2(center - Vector2.One * size / 2, Vector2.One * size), false, color);
+    }
+
+    private Vector2 OnMap(int worldX, int worldY) =>
+        Origin + new Vector2(worldX, worldY) * PixelsPerTile / WorldMath.TileSize;
+
+    private StyleBoxFlat BuildingBox(int colorIndex)
+    {
+        if (!_buildingBoxes.TryGetValue(colorIndex, out StyleBoxFlat? box))
         {
-            _dots.DrawRect(new Rect2(position - Vector2.One, size + new Vector2(2, 2)), new Color(0, 0, 0, 0.7f));
-            _dots.DrawRect(new Rect2(position, size), PlayerColors.ColorOf(World.Players[owner].Color));
+            Color color = PlayerColors.ColorOf(colorIndex);
+            box = _buildingBoxes[colorIndex] = HudStyle.Box(color.Darkened(0.12f), color.Lightened(0.3f), 1, PixelsPerTile < 3 ? 1 : 2, 0);
         }
+        return box;
     }
 
     private void DrawOverlay()
     {
         float scale = PixelsPerTile / Hud.TilePixels;
         Rect2 camera = hud.Match.CameraView;
-        _overlay.DrawRect(new Rect2(Origin + camera.Position * scale, camera.Size * scale), Colors.White, false, 2);
+        DrawCamera(new Rect2(Origin + camera.Position * scale, camera.Size * scale));
         foreach ((Beacon beacon, double age) in _beacons)
         {
-            Vector2 center = Origin + new Vector2(beacon.X, beacon.Y) * PixelsPerTile / WorldMath.TileSize;
+            Vector2 center = OnMap(beacon.X, beacon.Y);
             Color color = PlayerColors.OnDark(World.Players[beacon.Seat].Color);
             float phase = (float)(age % 1);
-            _overlay.DrawArc(center, 4 + phase * 18, 0, Mathf.Tau, 24, new Color(color, 1 - phase), 3);
-            _overlay.DrawCircle(center, 4, Colors.Black);
-            _overlay.DrawCircle(center, 3, color);
+            _overlay.DrawArc(center, 4 + phase * 18, 0, Mathf.Tau, 32, new Color(color, 1 - phase), 3, true);
+            _overlay.DrawCircle(center, 4, Outline, antialiased: true);
+            _overlay.DrawCircle(center, 3, color, antialiased: true);
         }
+    }
+
+    /// <summary>Marks what the camera shows with four rounded corners and a faint line between them.</summary>
+    private void DrawCamera(Rect2 view)
+    {
+        const float radius = 5;
+        float arm = radius + Math.Min(view.Size.X, view.Size.Y) * 0.16f;
+        var line = HudStyle.Box(new Color(1, 1, 1, 0.05f), new Color(1, 1, 1, 0.3f), 1, (int)radius, 0);
+        _overlay.DrawStyleBox(line, view);
+
+        Vector2 middle = view.GetCenter();
+        foreach (Vector2 side in new Vector2[] { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) })
+        {
+            Vector2 corner = middle + view.Size / 2 * side;
+            var bend = new Vector2[8];
+            bend[0] = corner - new Vector2(side.X * arm, 0);
+            for (int i = 0; i < 6; i++)
+            {
+                float angle = Mathf.Pi / 2 * i / 5;
+                bend[i + 1] = corner - side * radius + side * radius * new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+            }
+            bend[7] = corner - new Vector2(0, side.Y * arm);
+            _overlay.DrawPolyline(bend, Outline, 4, true);
+            _overlay.DrawPolyline(bend, HudStyle.Text, 2, true);
+        }
+    }
+
+    /// <summary>Worn metal with rounded corners. It also covers the square corners of the picture.</summary>
+    private void DrawFrame()
+    {
+        var all = new Rect2(Vector2.Zero, Size);
+        Ring(all, new Color("0b0806"), FrameWidth + 2, 16);
+        Ring(all.Grow(-1), HudStyle.Border, FrameWidth - 1, 15);
+        Ring(all.Grow(-2), new Color("3a2d22"), FrameWidth - 3, 14);
+        Ring(all.Grow(1 - FrameWidth), new Color(HudStyle.Accent, 0.55f), 1, 9);
+        foreach (Vector2 side in new Vector2[] { new(0, 0), new(1, 0), new(1, 1), new(0, 1) })
+        {
+            Vector2 bolt = new Vector2(8, 8) + (Size - new Vector2(16, 16)) * side;
+            _frame.DrawCircle(bolt, 3.5f, new Color("140e0a"), antialiased: true);
+            _frame.DrawCircle(bolt, 2.5f, HudStyle.Border.Lightened(0.15f), antialiased: true);
+            _frame.DrawCircle(bolt - new Vector2(0.6f, 0.6f), 1, HudStyle.Muted, antialiased: true);
+        }
+
+        void Ring(Rect2 rect, Color color, int width, int corner)
+        {
+            StyleBoxFlat box = HudStyle.Box(color, color, width, corner, 0);
+            box.DrawCenter = false;
+            _frame.DrawStyleBox(box, rect);
+        }
+    }
+
+    /// <summary>A light disc that takes the color it is drawn with. Units are drawn with it because hundreds of circles would be slow.</summary>
+    private static ImageTexture MakeDisc()
+    {
+        const int size = 32;
+        Image image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float distance = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f).Length();
+                // Darker toward the edge, so that the units of a dense army can be told apart
+                float light = Mathf.Lerp(1, 0.55f, Mathf.SmoothStep(size * 0.28f, size * 0.5f, distance));
+                image.SetPixel(x, y, new Color(light, light, light, Mathf.Clamp(size / 2f - distance, 0, 1)));
+            }
+        }
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
     }
 
     private static Control Layer()
     {
-        var layer = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        var layer = new Control { MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
         layer.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         return layer;
     }
