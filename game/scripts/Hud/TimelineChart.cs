@@ -160,7 +160,7 @@ internal partial class TimelineChart(Hud hud) : Control
     }
 
     private void DrawSymbol(Vector2 center, int color) =>
-        DrawTextureRect(PlayerColors.SymbolOf(color), new Rect2(center - new Vector2(8, 8), new Vector2(16, 16)), false, PlayerColors.OnDark(color));
+        DrawTextureRect(PlayerColors.SymbolOf(color), new Rect2(center - new Vector2(10, 10), new Vector2(20, 20)), false, PlayerColors.OnDark(color));
 
     private Vector2 PointOf(StatSample sample, Rect2 plot) => new(
         plot.Position.X + plot.Size.X * sample.Tick / _endTick,

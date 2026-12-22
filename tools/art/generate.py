@@ -71,7 +71,7 @@ def build_ui(out):
                        for key, s in sprites.items()}
 
     group("icons", ui.icons(), "icons")
-    group("symbols", ui.SYMBOLS, "symbols")
+    group("symbols", ui.SYMBOLS, "symbols", 2)
     table["cursors"] = {name: {"image": out.save(s.render()[0], f"ui/cursors/{name}.png"), "hotspot": list(spot)}
                         for name, (s, spot) in ui.cursors().items()}
     table["markers"] = {}

@@ -11,6 +11,7 @@ public partial class OverlayLayer(
     IMatchSession session, Motion motion, Selection selection, OrderPlanner planner, MatchInput input, EffectList markers) : Node2D
 {
     private const float BeaconSeconds = 6;
+    private const float SymbolScale = 0.36f;
     private const float TilePixels = TerrainView.TilePixels;
     private static readonly Color BoxColor = new(1, 1, 1, 0.9f);
     private static readonly Color Dark = new(0, 0, 0, 0.75f);
@@ -120,9 +121,9 @@ public partial class OverlayLayer(
         Vector2 bar = center - new Vector2(0, half.Y + 5);
         DrawBar(bar, half.X * 2, share, share > 0.5f ? new Color(0.35f, 0.9f, 0.35f) : share > 0.25f ? new Color(1, 0.8f, 0.2f) : new Color(1, 0.3f, 0.2f));
         int color = World.Players[owner].Color % _art.PlayerSymbols.Count;
-        Vector2 symbol = bar - new Vector2(half.X + 7, 0);
-        _batch.Add(_art.PlayerSymbols[color], 0, symbol + new Vector2(0.7f, 0.7f), 0, Dark, 0.5f);
-        _batch.Add(_art.PlayerSymbols[color], 0, symbol, 0, _art.PlayerColor(color), 0.5f);
+        Vector2 symbol = bar - new Vector2(half.X + 9, 0);
+        _batch.Add(_art.PlayerSymbols[color], 0, symbol + new Vector2(0.7f, 0.7f), 0, Dark, SymbolScale);
+        _batch.Add(_art.PlayerSymbols[color], 0, symbol, 0, _art.PlayerColor(color), SymbolScale);
     }
 
     private void DrawBar(Vector2 center, float width, float share, Color color)
