@@ -89,9 +89,10 @@ internal sealed class CombatSystem(Simulation sim)
     private static bool InRange(WeaponDef weapon, int distance) => distance <= weapon.Range && distance >= weapon.MinRange;
 
     /// <summary>
-    /// The best enemy in reach: near, dangerous, and one the weapon is good against.
+    /// The best enemy in reach: near, dangerous, and one the weapon is good against. A drone also
+    /// leaves out what other drones will take care of.
     /// </summary>
-    private int FindTarget(int seat, int x, int y, WeaponDef weapon, int reach)
+    private int FindTarget(int seat, int x, int y, WeaponDef weapon, int reach, Unit? drone = null)
     {
         int best = 0;
         long bestScore = long.MaxValue;
@@ -103,7 +104,8 @@ internal sealed class CombatSystem(Simulation sim)
                 continue;
             }
             int distance = WorldMath.Distance(x, y, unit.X, unit.Y);
-            if (distance > reach || distance < weapon.MinRange || !CanAttack(seat, weapon, new Target(unit, null)))
+            if (distance > reach || distance < weapon.MinRange || !CanAttack(seat, weapon, new Target(unit, null))
+                || (drone is not null && IsLeftToOthers(drone, new Target(unit, null))))
             {
                 continue;
             }
@@ -121,7 +123,8 @@ internal sealed class CombatSystem(Simulation sim)
                 continue;
             }
             int distance = Geometry.DistanceTo(building, x, y);
-            if (distance > reach || distance < weapon.MinRange || !CanAttack(seat, weapon, new Target(null, building)))
+            if (distance > reach || distance < weapon.MinRange || !CanAttack(seat, weapon, new Target(null, building))
+                || (drone is not null && IsLeftToOthers(drone, new Target(null, building))))
             {
                 continue;
             }
@@ -156,6 +159,12 @@ internal sealed class CombatSystem(Simulation sim)
             }
             unit.AttackTarget = target.Id;
             Engage(unit, weapon, target, chase: true);
+            return;
+        }
+
+        if (unit.Def.IsDrone)
+        {
+            HuntAsDrone(unit, weapon);
             return;
         }
 
@@ -200,6 +209,36 @@ internal sealed class CombatSystem(Simulation sim)
                 sim.Movement.SetGoal(unit, unit.OrderCell, unit.OrderFlow);
             }
         }
+    }
+
+    /// <summary>A drone goes after anything it sees, unless it has been told to move.</summary>
+    private void HuntAsDrone(Unit unit, WeaponDef weapon)
+    {
+        if (unit.Order is not (UnitOrder.Idle or UnitOrder.AttackMove) || (World.Tick + unit.Id) % ScanInterval != 0)
+        {
+            return;
+        }
+        int found = FindTarget(unit.Owner, unit.X, unit.Y, weapon, unit.Def.SightTiles * WorldMath.TileSize, unit);
+        if (found != 0)
+        {
+            unit.Order = UnitOrder.Attack;
+            unit.OrderTarget = found;
+        }
+    }
+
+    /// <summary>Enough other drones are already on their way to destroy the target.</summary>
+    private bool IsLeftToOthers(Unit drone, Target target)
+    {
+        long left = target.Unit?.Health ?? target.Building!.Health;
+        foreach (Unit other in World.Units)
+        {
+            if (other != drone && other.Owner == drone.Owner && other.Order == UnitOrder.Attack && other.OrderTarget == target.Id
+                && other.Def.IsDrone && !other.IsDead)
+            {
+                left -= WorldMath.Percent(other.Def.WeaponDef!.Damage, other.Def.WeaponDef.DamageVsPercent.For(target.Armor));
+            }
+        }
+        return left <= 0;
     }
 
     private static void EndAttack(Unit unit)

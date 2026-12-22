@@ -94,7 +94,11 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
             {
                 continue;
             }
-            if (unit.Def.WeaponDef is { SelfDestruct: true })
+            if (unit.Def.IsDrone)
+            {
+                SendDrone(unit);
+            }
+            else if (unit.Def.WeaponDef is { SelfDestruct: true })
             {
                 BuildingSighting? target = _memory.Buildings.MaxBy(seen => situation.Data.Buildings[seen.TypeIndex].Cost);
                 if (target is not null && situation.EnemyBuildings.Any(building => building.Id == target.Id))
@@ -118,6 +122,21 @@ internal sealed class ArmyCommander(Situation situation, Orders orders)
                     orders.Send(CommandType.Capture, unit, target: target.Id);
                 }
             }
+        }
+    }
+
+    /// <summary>Drones meet intruders and follow the wave into its fights. They pick their targets themselves.</summary>
+    private void SendDrone(Unit drone)
+    {
+        TilePoint here = situation.TileOf(drone);
+        if (situation.Threats.Count > 0)
+        {
+            orders.Send(CommandType.AttackMove, drone, situation.TileOf(situation.Threats.MinBy(threat => Situation.Distance(here, situation.TileOf(threat)))!));
+        }
+        else if (_memory.WavePhase == WavePhase.Assault && _wave.Count > 0)
+        {
+            Unit front = _wave.MinBy(unit => Situation.Distance(situation.TileOf(_memory.WaveCell), situation.TileOf(unit)))!;
+            orders.Send(CommandType.AttackMove, drone, situation.TileOf(front));
         }
     }
 

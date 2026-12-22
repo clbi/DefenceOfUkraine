@@ -11,6 +11,8 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
     /// <summary>Guards to have while the credits go to the economy.</summary>
     private const int OpeningArmyValue = 600;
     private const int OpeningHarvesters = 3;
+    /// <summary>Drones wait for a wave or an intruder, and count outside the army limit.</summary>
+    private const int MaxDrones = 6;
 
     public void Run(int savings)
     {
@@ -104,12 +106,12 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
         + situation.Player.Deliveries.Count(delivery => delivery.UnitType == def.Index);
 
     private static bool IsFighter(UnitDef def) =>
-        def.WeaponDef is { SelfDestruct: false } && def.Kind != Ids.Scout;
+        def.WeaponDef is { } weapon && (!weapon.SelfDestruct || def.IsDrone) && def.Kind != Ids.Scout;
 
     private UnitDef? ChooseFighter(BuildingDef producer)
     {
         List<UnitDef> choices = [.. situation.Data.Units.Where(def =>
-            IsFighter(def) && def.ProducerDef == producer && situation.CanBuild(def))];
+            IsFighter(def) && def.ProducerDef == producer && situation.CanBuild(def) && (!def.IsDrone || Existing(def) < MaxDrones))];
         long[] weights = [.. choices.Select(Weight)];
         long total = weights.Sum();
         if (total <= 0)
