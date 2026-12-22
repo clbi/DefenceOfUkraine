@@ -17,7 +17,9 @@ python3.13 -m venv .venv
 |---|---|
 | `python build.py battle_tank palace` | Renders those sheets and their build-menu pictures. Under a minute for a building, a few minutes for a unit. |
 | `python build.py` | Renders everything. Half an hour or more on four cores. |
-| `python menu.py` | Renders the menu background. |
+| `python menu.py` | Renders the menu background. About five minutes. |
+| `python title.py FONT.ttf` | Renders the name of the game. The font is Saira Stencil One, free under the SIL Open Font License. |
+| `python frames.py` | Draws the buttons and panels of the menus. |
 
 Afterwards, run `godot --headless --path game --import`.
 
@@ -28,6 +30,7 @@ Afterwards, run `godot --headless --path game --import`.
 - `terrain.py`: the ground pictures. They repeat after 16 tiles. The shader `game/assets/art/terrain/ground.gdshader` blends them and draws the cliffs.
 - `build.py`: sheet sizes, directions and the manifest.
 - `menu.py`: the scene behind the menus.
+- `hero.py`: infantry with human proportions, for close pictures.
 
 ## Adding a model
 

@@ -10,11 +10,9 @@ public static class MenuTheme
     public static readonly Color Accent = new("f5a742");
     public static readonly Color Good = new("9bd66a");
     public static readonly Color Bad = new("ff8a70");
-    private static readonly Color Panel = new(0.105f, 0.066f, 0.066f, 0.93f);
-    private static readonly Color Field = new("38241f");
-    private static readonly Color FieldHover = new("50342a");
-    private static readonly Color FieldDisabled = new(0.17f, 0.115f, 0.105f, 0.8f);
-    private static readonly Color Edge = new("6e4a38");
+    private static readonly Color Popup = new("221a18");
+    private static readonly Color Field = new("2e2421");
+    private static readonly Color FieldHover = new("503c30");
     private static readonly Color Ink = new("25150f");
 
     /// <summary>Theme variations, for <c>Control.ThemeTypeVariation</c>.</summary>
@@ -24,6 +22,12 @@ public static class MenuTheme
     public const string PrimaryButton = "PrimaryButton";
     public const string RowPanel = "RowPanel";
 
+    /// <summary>A line in the main menu, without a box around it.</summary>
+    public const string EntryButton = "EntryButton";
+
+    /// <summary>Soft shadow around the pictures in the frames folder, outside of the control itself.</summary>
+    private const int Halo = 6;
+
     private static Theme? _shared;
 
     public static Theme Shared => _shared ??= Build();
@@ -31,23 +35,25 @@ public static class MenuTheme
     private static Theme Build()
     {
         var theme = new Theme { DefaultFontSize = 24 };
-        var bold = new FontVariation { BaseFont = ThemeDB.FallbackFont, VariationEmbolden = 0.7f };
-        StyleBoxFlat focus = Box(Colors.Transparent, Accent, 2);
-        focus.DrawCenter = false;
+        Font bold = GD.Load<Font>("res://assets/fonts/SairaCondensed-SemiBold.ttf");
+        bold.Fallbacks = [ThemeDB.FallbackFont];
+        StyleBoxFlat focus = Outline(Accent);
 
         theme.SetColor("font_color", "Label", Text);
         AddLabel(TitleLabel, 52, Text, bold);
-        AddLabel(HeadingLabel, 26, Accent, bold);
+        AddLabel(HeadingLabel, 27, Accent, bold);
         AddLabel(MutedLabel, 21, Muted, null);
 
         foreach (string type in new[] { "Button", "OptionButton" })
         {
-            theme.SetStylebox("normal", type, Box(Field, Edge, 2));
-            theme.SetStylebox("hover", type, Box(FieldHover, Accent, 2));
-            theme.SetStylebox("pressed", type, Box(FieldHover, Accent, 2));
-            theme.SetStylebox("hover_pressed", type, Box(FieldHover, Accent, 2));
-            theme.SetStylebox("disabled", type, Box(FieldDisabled, FieldDisabled, 2));
+            theme.SetStylebox("normal", type, Frame("button"));
+            theme.SetStylebox("hover", type, Frame("button_hover"));
+            theme.SetStylebox("pressed", type, Frame("button_pressed"));
+            theme.SetStylebox("hover_pressed", type, Frame("button_pressed"));
+            theme.SetStylebox("disabled", type, Frame("button_disabled"));
             theme.SetStylebox("focus", type, focus);
+            theme.SetFont("font", type, bold);
+            theme.SetFontSize("font_size", type, 25);
             theme.SetColor("font_color", type, Text);
             theme.SetColor("font_hover_color", type, Colors.White);
             theme.SetColor("font_focus_color", type, Text);
@@ -58,30 +64,37 @@ public static class MenuTheme
         theme.SetConstant("arrow_margin", "OptionButton", 12);
 
         theme.SetTypeVariation(PrimaryButton, "Button");
-        theme.SetStylebox("normal", PrimaryButton, Box(Accent, Accent, 2));
-        theme.SetStylebox("hover", PrimaryButton, Box(Accent.Lightened(0.25f), Colors.White, 2));
-        theme.SetStylebox("pressed", PrimaryButton, Box(Accent.Darkened(0.15f), Accent, 2));
-        StyleBoxFlat primaryFocus = Box(Colors.Transparent, Colors.White, 2);
-        primaryFocus.DrawCenter = false;
-        theme.SetStylebox("focus", PrimaryButton, primaryFocus);
-        theme.SetFont("font", PrimaryButton, bold);
+        theme.SetStylebox("normal", PrimaryButton, Frame("primary"));
+        theme.SetStylebox("hover", PrimaryButton, Frame("primary_hover"));
+        theme.SetStylebox("pressed", PrimaryButton, Frame("primary_pressed"));
+        theme.SetStylebox("focus", PrimaryButton, Outline(Colors.White));
         foreach (string color in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color" })
         {
             theme.SetColor(color, PrimaryButton, Ink);
         }
 
-        theme.SetStylebox("normal", "LineEdit", Box(Field, Edge, 2));
+        theme.SetTypeVariation(EntryButton, "Button");
+        theme.SetFontSize("font_size", EntryButton, 38);
+        theme.SetStylebox("normal", EntryButton, Entry("entry"));
+        foreach (string state in new[] { "hover", "pressed", "hover_pressed" })
+        {
+            theme.SetStylebox(state, EntryButton, Entry("entry_hover"));
+        }
+        // The keyboard shows its place in the same way as the pointer.
+        theme.SetStylebox("focus", EntryButton, Entry("entry_hover"));
+
+        theme.SetStylebox("normal", "LineEdit", Frame("field"));
         theme.SetStylebox("focus", "LineEdit", focus);
-        theme.SetStylebox("read_only", "LineEdit", Box(FieldDisabled, FieldDisabled, 2));
+        theme.SetStylebox("read_only", "LineEdit", Frame("button_disabled"));
         theme.SetColor("font_color", "LineEdit", Text);
         theme.SetColor("font_placeholder_color", "LineEdit", Muted);
         theme.SetColor("caret_color", "LineEdit", Accent);
 
-        theme.SetStylebox("panel", "PanelContainer", Box(Panel, Edge, 2, 28));
+        theme.SetStylebox("panel", "PanelContainer", Frame("panel", 28, 34));
         theme.SetTypeVariation(RowPanel, "PanelContainer");
-        theme.SetStylebox("panel", RowPanel, Box(Field with { A = 0.55f }, Colors.Transparent, 0, 12));
+        theme.SetStylebox("panel", RowPanel, Frame("row", 14));
 
-        theme.SetStylebox("panel", "PopupMenu", Box(Panel with { A = 1 }, Accent, 2, 8));
+        theme.SetStylebox("panel", "PopupMenu", Box(Popup, Accent, 1, 8));
         theme.SetStylebox("hover", "PopupMenu", Box(FieldHover, FieldHover, 0));
         theme.SetColor("font_color", "PopupMenu", Text);
         theme.SetColor("font_hover_color", "PopupMenu", Colors.White);
@@ -110,11 +123,37 @@ public static class MenuTheme
         }
     }
 
+    /// <summary>A picture of worn metal that keeps its rounded corners at every size.</summary>
+    private static StyleBoxTexture Frame(string name, int margin = 0, int corner = 23)
+    {
+        var box = new StyleBoxTexture { Texture = MenuUi.Art($"frames/{name}") };
+        box.SetTextureMarginAll(corner);
+        box.SetExpandMarginAll(Halo);
+        box.ContentMarginLeft = box.ContentMarginRight = margin > 0 ? margin : 20;
+        box.ContentMarginTop = box.ContentMarginBottom = margin > 0 ? margin : 4;
+        return box;
+    }
+
+    private static StyleBoxTexture Entry(string name) => new()
+    {
+        Texture = MenuUi.Art($"frames/{name}"),
+        ContentMarginLeft = 28,
+        ContentMarginRight = 28,
+    };
+
+    private static StyleBoxFlat Outline(Color color)
+    {
+        StyleBoxFlat box = Box(Colors.Transparent, color, 2);
+        box.DrawCenter = false;
+        box.SetCornerRadiusAll(15);
+        return box;
+    }
+
     private static StyleBoxFlat Box(Color fill, Color border, int borderWidth, int margin = 0)
     {
         var box = new StyleBoxFlat { BgColor = fill, BorderColor = border };
         box.SetBorderWidthAll(borderWidth);
-        box.SetCornerRadiusAll(3);
+        box.SetCornerRadiusAll(10);
         box.ContentMarginLeft = box.ContentMarginRight = margin > 0 ? margin : 16;
         box.ContentMarginTop = box.ContentMarginBottom = margin > 0 ? margin : 8;
         return box;
