@@ -22,6 +22,9 @@ public interface IMatchControl
     Rect2 CameraView { get; }
     PointerMode Mode { get; }
 
+    /// <summary>Id of the building the player is asked about selling, or 0.</summary>
+    int Selling { get; set; }
+
     /// <param name="building">What to place in <see cref="PointerMode.Place"/>.</param>
     void SetMode(PointerMode mode, BuildingDef? building = null);
     void CenterOn(Vector2 worldPixels);

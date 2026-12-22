@@ -556,11 +556,12 @@ internal sealed class ProductionSystem(Simulation sim)
 
     // ---- Selling and capturing
 
+    public int SellRefund(Building building) =>
+        (int)((long)WorldMath.Percent(building.Def.Cost, Rules.Economy.SellRefundPercent) * building.Health / building.MaxHealth);
+
     public bool Sell(Building building)
     {
-        Player player = World.Players[building.Owner];
-        int refund = (int)((long)WorldMath.Percent(building.Def.Cost, Rules.Economy.SellRefundPercent) * building.Health / building.MaxHealth);
-        EconomySystem.Refund(player, refund);
+        EconomySystem.Refund(World.Players[building.Owner], SellRefund(building));
         building.Health = 0;
         sim.Raise(SimEventType.BuildingSold, building.Owner, building.Id, building.TypeIndex, building.CenterX, building.CenterY);
         return true;

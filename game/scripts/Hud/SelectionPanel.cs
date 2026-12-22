@@ -102,6 +102,7 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         {
             return;
         }
+        int id = building.Id;
         _repair = Action("repair", "hud.action.repair", CommandType.ToggleRepair);
         _repair.ToggleMode = true;
         bool produces = hud.Sim.Data.Units.Any(unit => unit.ProducerDef == building.Def);
@@ -109,11 +110,10 @@ internal partial class SelectionPanel(Hud hud) : PanelContainer
         {
             Action("ready", "hud.action.primary", CommandType.SetPrimary);
         }
-        Action("sell", "hud.action.sell", CommandType.SellBuilding);
+        AddAction(HudStyle.Button(hud, "", () => hud.Match.Selling = id, "sell", Loc.T("hud.action.sell")));
 
         Button Action(string icon, string text, CommandType type)
         {
-            int id = building.Id;
             Button button = HudStyle.Button(
                 hud, "", () => hud.Submit(GameCommand.Building(type, hud.Session.LocalSeat, id)), icon, Loc.T(text));
             return AddAction(button);

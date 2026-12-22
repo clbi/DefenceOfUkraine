@@ -29,6 +29,9 @@ public sealed partial class Simulation
     public bool CanPlace(int seat, BuildingDef building, int tileX, int tileY) =>
         Production.CanPlace(seat, building, tileX, tileY);
 
+    /// <summary>What selling the building gives back right now. Damage lowers it.</summary>
+    public int SellRefund(Building building) => Production.SellRefund(building);
+
     /// <summary>Cloaked units are only seen up close.</summary>
     public bool IsDetected(Unit unit, int seat) => Vision.IsDetected(unit, seat);
 
