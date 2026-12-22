@@ -5,7 +5,7 @@ using Sandbreaker.Simulation.Data;
 namespace Sandbreaker.Game.Hud;
 
 /// <summary>What the next left click on the map does.</summary>
-public enum PointerMode { Select, AttackMove, Place, Sell, Repair, PalaceTarget, Dig }
+public enum PointerMode { Select, AttackMove, Place, Sell, Repair, PalaceTarget, Dig, Rally }
 
 /// <summary>What the HUD needs from the match screen. Positions are world pixels, 32 per tile.</summary>
 public interface IMatchControl
@@ -21,6 +21,9 @@ public interface IMatchControl
     /// <summary>The part of the map on the screen.</summary>
     Rect2 CameraView { get; }
     PointerMode Mode { get; }
+
+    /// <summary>Whether the selected building can be told where its new units go.</summary>
+    bool CanSetRally { get; }
 
     /// <summary>Id of the building the player is asked about selling, or 0.</summary>
     int Selling { get; set; }

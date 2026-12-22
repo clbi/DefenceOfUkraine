@@ -24,6 +24,7 @@ public partial class MatchScreen : Node2D, IMatchControl
     private Sight _sight = null!;
     private Selection _selection = null!;
     private MatchInput _input = null!;
+    private OrderPlanner _planner = null!;
     private EventPlayer _events = null!;
     private MatchAmbience _ambience = null!;
     private EntityLayer _entities = null!;
@@ -58,6 +59,7 @@ public partial class MatchScreen : Node2D, IMatchControl
     public IReadOnlyList<int> Selection => _selection.Ids;
     public Rect2 CameraView => _camera.View;
     public PointerMode Mode => _input.Mode;
+    public bool CanSetRally => _planner.CanSetRally;
 
     public int Selling
     {
@@ -72,8 +74,8 @@ public partial class MatchScreen : Node2D, IMatchControl
         RenderingServer.SetDefaultClearColor(Outside);
         _sight = new Sight(Session);
         _selection = new Selection(Session, _sight, _motion);
-        var planner = new OrderPlanner(Session, _sight, _selection);
-        _input = new MatchInput(Session, _motion, _camera, _selection, planner, _markers);
+        _planner = new OrderPlanner(Session, _sight, _selection);
+        _input = new MatchInput(Session, _motion, _camera, _selection, _planner, _markers);
         _events = new EventPlayer(Session, _sight, _motion, _effects, new Pyrotechnics(_particles));
         _ambience = new MatchAmbience(Session, _sight, _motion);
         _events.Fighting += _ambience.Fighting;
@@ -83,7 +85,7 @@ public partial class MatchScreen : Node2D, IMatchControl
         _ground = new Node2D();
         _fogHolder = new Node2D();
         _entities = new EntityLayer(Session, _sight, _motion, _effects);
-        _overlay = new OverlayLayer(Session, _sight, _motion, _selection, planner, _input, _markers);
+        _overlay = new OverlayLayer(Session, _sight, _motion, _selection, _planner, _input, _markers);
         AddChild(_ground);
         float drift = App.App.Instance.Edition.InDesert ? 1 : 0;
         _shade = new GroundShade(World, 1, drift);

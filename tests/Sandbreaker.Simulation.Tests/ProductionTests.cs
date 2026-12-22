@@ -186,6 +186,29 @@ public class ProductionTests
     }
 
     [Fact]
+    public void BuildingsOfAKindShareTheRallyPoint()
+    {
+        Simulation sim = WithBase();
+        Building first = sim.Building(0, "barracks", 14, 10);
+        Building second = sim.Building(0, "barracks", 18, 10);
+        Building enemy = sim.Building(1, "barracks", 30, 30);
+        Assert.True(first.Primary);
+
+        // The units come out of the first one, but the player sets the point on the second.
+        sim.Do(GameCommand.Building(CommandType.SetRally, 0, second.Id, 25, 25));
+        sim.QueueUnit(0, "trooper");
+        sim.RunUntil(() => sim.World.Units.Any(u => u.Owner == 0 && u.Tile(sim) == (25, 25)), 900);
+
+        Building third = sim.Building(0, "barracks", 14, 16);
+        Assert.Equal(second.RallyCell, third.RallyCell);
+        Assert.Equal(-1, enemy.RallyCell);
+        sim.Production.Capture(enemy, 0);
+        Assert.Equal(second.RallyCell, enemy.RallyCell);
+        sim.Production.Capture(second, 1);
+        Assert.Equal(-1, second.RallyCell);
+    }
+
+    [Fact]
     public void BuildingsWithoutFoundationDecayToALimit()
     {
         Simulation sim = TestActions.Empty();

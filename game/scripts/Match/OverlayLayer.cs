@@ -146,12 +146,18 @@ public partial class OverlayLayer(
 
     private void DrawRally()
     {
-        if (selection.OwnBuilding is not { RallyCell: >= 0 } factory || !planner.HasRally(factory.Def))
+        if (selection.OwnBuilding is not { } factory || !planner.HasRally(factory.Def))
         {
             return;
         }
+        Vector2I? aimed = input.Mode == PointerMode.Rally && input.PointerWorld is { } pointer ? Motion.ToTile(pointer) : null;
+        if (aimed is null && factory.RallyCell < 0)
+        {
+            return;
+        }
+        Vector2I tile = aimed ?? new Vector2I(World.CellX(factory.RallyCell), World.CellY(factory.RallyCell));
         Vector2 from = Motion.ToPixels(factory.CenterX, factory.CenterY);
-        Vector2 to = new Vector2(World.CellX(factory.RallyCell) + 0.5f, World.CellY(factory.RallyCell) + 0.5f) * TilePixels;
+        Vector2 to = (tile + new Vector2(0.5f, 0.5f)) * TilePixels;
         Color color = _art.PlayerColor(World.Players[factory.Owner].Color);
         _batch.AddLine(from, to, 1.5f * _unit, color with { A = 0.7f });
         _batch.AddWithTeam(_art.Markers["rally_flag"], 0, to, 0, Colors.White, color);

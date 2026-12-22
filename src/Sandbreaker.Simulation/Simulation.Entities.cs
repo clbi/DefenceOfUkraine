@@ -71,6 +71,7 @@ public sealed partial class Simulation
             TileY = tileY,
             UnsupportedTiles = def.NeedsFoundation ? unsupported : 0,
             Primary = !World.Buildings.Any(other => other.Owner == seat && other.TypeIndex == def.Index && !other.IsDead),
+            RallyCell = Production.RallyOf(seat, def.Index),
             PlacedTick = World.Tick,
             TurretFacing = WorldMath.FullTurn / 4,
         };

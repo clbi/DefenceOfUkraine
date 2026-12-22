@@ -136,6 +136,9 @@ public sealed class OrderPlanner(IMatchSession session, Sight sight, Selection s
         return new OrderPlan([command], "deploy", "order_move", "voice_engineer_move");
     }
 
+    /// <summary>Whether the selected building can be told where its new units go.</summary>
+    public bool CanSetRally => CanCommand && selection.OwnBuilding is { } building && HasRally(building.Def);
+
     public bool HasRally(BuildingDef building) =>
         building.Role == BuildingRole.Spaceport || Simulation.Data.Units.Any(unit => unit.ProducerDef == building);
 

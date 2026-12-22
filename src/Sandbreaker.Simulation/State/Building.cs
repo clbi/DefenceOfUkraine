@@ -21,6 +21,7 @@ public sealed class Building
     public bool Primary;
 
     /// <summary>Tile new units drive to, or -1.</summary>
+    /// <summary>Where new units go, or -1. The same for all buildings of a kind that a player has.</summary>
     public int RallyCell = -1;
 
     public int TurretFacing;

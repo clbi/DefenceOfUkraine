@@ -579,12 +579,32 @@ internal sealed class ProductionSystem(Simulation sim)
     {
         building.Owner = seat;
         building.Repairing = false;
-        building.RallyCell = -1;
+        building.RallyCell = RallyOf(seat, building.TypeIndex, building);
         building.DockedUnit = 0;
         building.AttackTarget = 0;
         building.Primary = !World.Buildings.Any(other => other != building && other.Owner == seat && other.TypeIndex == building.TypeIndex && other.Primary);
         sim.Raise(SimEventType.BuildingCaptured, seat, building.Id, building.TypeIndex, building.CenterX, building.CenterY);
     }
+
+    /// <summary>
+    /// Units come out of the primary building, whichever one the player has selected. So all buildings
+    /// of a kind share the rally point, and it stays when the primary one changes or is lost.
+    /// </summary>
+    public void SetRally(Building building, int cell)
+    {
+        foreach (Building other in World.Buildings)
+        {
+            if (other.Owner == building.Owner && other.TypeIndex == building.TypeIndex)
+            {
+                other.RallyCell = cell;
+            }
+        }
+    }
+
+    /// <summary>The rally point of the player's buildings of a kind, or -1.</summary>
+    public int RallyOf(int seat, int typeIndex, Building? except = null) =>
+        World.Buildings.FirstOrDefault(other =>
+            other != except && other.Owner == seat && other.TypeIndex == typeIndex && !other.IsDead)?.RallyCell ?? -1;
 
     public void MakePrimary(Building building)
     {
