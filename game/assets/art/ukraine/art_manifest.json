@@ -4359,6 +4359,50 @@
         ]
       },
       "walkFps": 8
+    },
+    "nlaw_team": {
+      "kind": "infantry",
+      "image": "ukraine/units/nlaw_team.png",
+      "team": "ukraine/units/nlaw_team_team.png",
+      "shadow": "ukraine/units/nlaw_team_shadow.png",
+      "frameSize": [
+        80,
+        94
+      ],
+      "anchor": [
+        32.0,
+        56.0
+      ],
+      "scale": 0.5,
+      "directions": 16,
+      "radius": 8,
+      "frames": [
+        "idle",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4",
+        "fire",
+        "dead"
+      ],
+      "animations": {
+        "idle": [
+          0
+        ],
+        "walk": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fire": [
+          5
+        ],
+        "dead": [
+          6
+        ]
+      },
+      "walkFps": 8
     }
   },
   "buildings": {
@@ -6174,6 +6218,10 @@
       "combat_engineer": {
         "image": "ukraine/ui/cameos/combat_engineer.png",
         "team": "ukraine/ui/cameos/combat_engineer_team.png"
+      },
+      "nlaw_team": {
+        "image": "ukraine/ui/cameos/nlaw_team.png",
+        "team": "ukraine/ui/cameos/nlaw_team_team.png"
       }
     },
     "appIcon": "ui/app_icon.png",
