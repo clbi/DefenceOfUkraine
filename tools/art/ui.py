@@ -1,4 +1,4 @@
-"""Interface art: icons, symbols, cursors, markers, emblems, app icon, menu picture."""
+"""Interface art: icons, symbols, cursors, markers, app icon, menu picture."""
 import math
 
 import numpy as np
@@ -376,55 +376,6 @@ def rally_flag():
     return s
 
 
-# Faction emblems ------------------------------------------------------------
-
-def _shield_plate(color):
-    s = Sprite(96, 96, True)
-    outer = [(0, -44), (38, -30), (36, 8), (0, 44), (-36, 8), (-38, -30)]
-    s.poly(outer, darken(color, 0.5))
-    s.poly([(x * 0.92, y * 0.92) for x, y in outer], darken(color, 1.3))
-    s.poly([(x * 0.84, y * 0.84) for x, y in outer], color)
-    return s
-
-
-def halcyon():
-    """Winged sun."""
-    s = _shield_plate((44, 74, 124))
-    gold = (240, 204, 104)
-    for sign in (-1, 1):
-        for k in range(4):
-            s.poly([(sign * 7, 2 + k * 4), (sign * (29 - k * 5), -16 + k * 8), (sign * (25 - k * 5), -6 + k * 8)], gold)
-    s.ellipse(0, -4, 11, color=darken(gold, 0.6))
-    s.ellipse(0, -4, 9.4, color=(255, 238, 178))
-    s.poly([(-3, 9), (3, 9), (0, 30)], gold)
-    return s
-
-
-def sirocco():
-    """Three wind curls around a hidden eye."""
-    s = _shield_plate((40, 96, 88))
-    pale = (226, 236, 206)
-    for k in range(3):
-        a = k * 120 - 90
-        c = polar(0, -4, 13, a)
-        s.ring(*c, 12, 4, pale, start=a - 150, end=a + 80)
-    s.ellipse(0, -4, 6, color=(24, 48, 46))
-    s.ellipse(0, -4, 3, color=P.HAZARD)
-    return s
-
-
-def korrath():
-    """Hammer over a gear."""
-    s = _shield_plate((112, 40, 36))
-    iron = (206, 200, 192)
-    for a in range(0, 360, 45):
-        s.line([polar(0, -4, 17, a), polar(0, -4, 23, a)], 7, darken(iron, 0.6))
-    s.ring(0, -4, 21, 6, darken(iron, 0.6))
-    s.rect(-3, -14, 3, 28, darken(iron, 0.85), r=1)
-    s.plate(-16, -22, 16, -8, iron, r=2)
-    return s
-
-
 # Whole pictures -------------------------------------------------------------
 
 def app_icon():
@@ -446,7 +397,6 @@ def app_icon():
     return s
 
 
-FACTIONS = {"halcyon": halcyon, "sirocco": sirocco, "korrath": korrath}
 SYMBOLS = {symbol: _symbol(symbol) for _, _, symbol in P.PLAYERS}
 
 

@@ -56,6 +56,17 @@ def entry(width, height, strength, lit):
     return picture(color, fade * strength)
 
 
+def seat(width, height):
+    """Row of a player. Pale at the left, so that the game can give it the player color, and fading out."""
+    d = distance(width, height, 18, 4)
+    x = np.linspace(0, 1, width)[None, :]
+    grain = 1 + noise(1.1, 5)[:height, :width] * 0.03 + noise(4, 6)[:height, :width] * 0.05
+    glow = np.exp(-x / 0.22)
+    tone = (62 + 150 * glow) * grain + 60 * np.exp(-(((d - 1.6) / 1.4) ** 2)) * (0.35 + glow)
+    alpha = np.clip(d + 0.5, 0, 1) * (0.30 + 0.55 * np.exp(-x / 0.45))
+    return picture(np.repeat(tone[..., None], 3, 2), alpha)
+
+
 def main():
     dark, deep, rim = (70, 60, 54), (38, 31, 29), (92, 76, 62)
     amber = (205, 128, 52)
@@ -70,6 +81,7 @@ def main():
         "field": metal(96, 64, 13, (24, 19, 18), (36, 29, 27), (56, 46, 38), alpha=0.92, sunken=True),
         "panel": metal(160, 160, 26, (40, 33, 31), (24, 19, 19), (74, 60, 50), alpha=0.90),
         "row": metal(96, 64, 14, (62, 51, 45), (44, 36, 33), (22, 18, 16), alpha=0.62),
+        "seat": seat(320, 80),
         "entry": entry(420, 66, 0.72, False),
         "entry_hover": entry(420, 66, 0.92, True),
     }

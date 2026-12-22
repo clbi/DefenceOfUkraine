@@ -1,4 +1,4 @@
-"""Draw the flat art: icons, cursors, emblems, markers and small effects.
+"""Draw the flat art: icons, cursors, markers and small effects.
 
 Units, buildings, ground, the Maw and build-menu pictures come from tools/art3d. This script
 leaves them and their manifest entries alone.
@@ -72,7 +72,6 @@ def build_ui(out):
 
     group("icons", ui.icons(), "icons")
     group("symbols", ui.SYMBOLS, "symbols")
-    group("factions", {k: f() for k, f in ui.FACTIONS.items()}, "factions")
     table["cursors"] = {name: {"image": out.save(s.render()[0], f"ui/cursors/{name}.png"), "hotspot": list(spot)}
                         for name, (s, spot) in ui.cursors().items()}
     table["markers"] = {}

@@ -19,6 +19,7 @@ python3.13 -m venv .venv
 | `python build.py` | Renders everything. Half an hour or more on four cores. |
 | `python menu.py` | Renders the menu background. About five minutes. |
 | `python title.py FONT.ttf` | Renders the name of the game. The font is Saira Stencil One, free under the SIL Open Font License. |
+| `python emblems.py` | Renders the faction emblems and the badges of the players. Under a minute. |
 | `python frames.py` | Draws the buttons and panels of the menus. |
 
 Afterwards, run `godot --headless --path game --import`.
@@ -36,4 +37,4 @@ Afterwards, run `godot --headless --path game --import`.
 
 Write a function that builds the model at the origin, facing east (+x), with z up. One unit is one map tile. Add it to `VEHICLES`, `INFANTRY` or `BUILDINGS` in `models.py`, then run `build.py` with its name. Use the material `team` for parts that take the player color.
 
-Icons, cursors, emblems and small effects are flat drawings and come from `tools/art`.
+Icons, cursors and small effects are flat drawings and come from `tools/art`.

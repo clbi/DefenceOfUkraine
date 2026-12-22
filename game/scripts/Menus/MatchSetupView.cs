@@ -130,8 +130,8 @@ public partial class MatchSetupView : HBoxContainer
 /// <summary>One seat: who plays it, and its faction, color, team and start position.</summary>
 public partial class SeatRow : PanelContainer
 {
-    private Panel _swatch = null!;
-    private TextureRect _symbol = null!;
+    private TextureRect _badge = null!;
+    private Control _nameIndent = null!;
     private VBoxContainer _nameBox = null!;
     private Label _name = null!;
     private OptionButton _kind = null!;
@@ -142,6 +142,7 @@ public partial class SeatRow : PanelContainer
     private OptionButton _start = null!;
     private Label _status = null!;
     private Button _kick = null!;
+    private const int RowHeight = 64;
     private Control[] _choices = [];
     private IReadOnlyList<SeatKind> _kinds = [];
 
@@ -155,12 +156,12 @@ public partial class SeatRow : PanelContainer
         IReadOnlyList<FactionDef> factions = App.App.Instance.Content.Data.Factions;
         HBoxContainer row = this.Add(new HBoxContainer());
 
-        _swatch = row.Add(new Panel { CustomMinimumSize = new Vector2(48, 48) });
-        _symbol = _swatch.Add(MenuUi.Icon("symbols/ring", 32));
-        _symbol.Position = new Vector2(8, 8);
+        _badge = row.Add(MenuUi.Icon($"badges/{PlayerPalette.Entries[0].Id}", RowHeight));
         // The first column holds either a list of what the seat can be, or a name with a status under it.
         HBoxContainer who = row.Add(new HBoxContainer { ClipContents = true }.Wide(1.3f));
-        who.CustomMinimumSize = new Vector2(0, 50);
+        who.CustomMinimumSize = new Vector2(0, RowHeight);
+        // The name starts where the text of a list does.
+        _nameIndent = who.Add(new Control { CustomMinimumSize = new Vector2(4, 0), MouseFilter = MouseFilterEnum.Ignore });
         _nameBox = who.Add(new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }.Wide());
         _nameBox.AddThemeConstantOverride("separation", -6);
         _name = _nameBox.Add(MenuUi.Label(""));
@@ -175,7 +176,7 @@ public partial class SeatRow : PanelContainer
         _kick.CustomMinimumSize = new Vector2(44, 44);
         _kick.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 
-        _emblem = row.Add(MenuUi.Icon($"factions/{factions[0].Id}", 48));
+        _emblem = row.Add(MenuUi.Icon($"factions/{factions[0].Id}", RowHeight));
         _faction = row.Add(MenuUi.Options(factions.Select(faction => Loc.T($"faction.{faction.Id}.name")), 0,
             index => Setup.SetFaction(Seat, index)).Wide(1.6f));
         _color = row.Add(MenuUi.Options(PlayerPalette.Entries.Select(entry => Loc.T($"menu.color.{entry.Id}")), 0,
@@ -188,11 +189,20 @@ public partial class SeatRow : PanelContainer
         _start.CustomMinimumSize = new Vector2(124, 48);
         // Where the faction decides the team there is nothing to choose.
         _team.Visible = !App.App.Instance.Content.Data.Rules.Teams.ByFaction;
-        _choices = [_swatch, _emblem, _faction, _color, _team, _start];
+        _choices = [_badge, _emblem, _faction, _color, _team, _start];
         foreach (Control choice in _choices)
         {
             choice.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         }
+        foreach (OptionButton list in new[] { _kind, _faction, _color, _team, _start })
+        {
+            list.ThemeTypeVariation = MenuTheme.QuietOption;
+            // Otherwise the columns get different widths, and the lists the full size of their pictures.
+            list.FitToLongestItem = false;
+        }
+        _kind.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        AddPictures(_faction, factions.Select(faction => MenuUi.Art($"factions/{faction.Id}")));
+        AddPictures(_color, PlayerPalette.Entries.Select(entry => entry.Badge));
     }
 
     public void Refresh()
@@ -203,7 +213,7 @@ public partial class SeatRow : PanelContainer
 
         RefreshKind(kind);
         _name.Text = kind is null ? settings.Name : Loc.T(KindKey(kind.Value));
-        _nameBox.Visible = !_kind.Visible;
+        _nameBox.Visible = _nameIndent.Visible = !_kind.Visible;
         _kick.Visible = Setup.CanKick(Seat);
         _name.SelfModulate = used ? Colors.White : MenuTheme.Muted;
 
@@ -213,15 +223,14 @@ public partial class SeatRow : PanelContainer
             choice.Modulate = used ? Colors.White : Colors.Transparent;
         }
         PlayerPalette.Entry look = PlayerPalette.Entries[settings.Color];
-        var swatch = new StyleBoxFlat { BgColor = look.Color };
-        swatch.SetCornerRadiusAll(3);
-        _swatch.AddThemeStyleboxOverride("panel", swatch);
-        _symbol.Texture = look.Symbol;
-        _symbol.SelfModulate = look.Color.Luminance > 0.5f ? Colors.Black : Colors.White;
+        _badge.Texture = look.Badge;
+        AddThemeStyleboxOverride("panel", MenuTheme.SeatFrame(used ? look.Color : MenuTheme.Muted.Darkened(0.5f)));
         _emblem.Texture = MenuUi.Art($"factions/{App.App.Instance.Content.Data.Factions[settings.Faction].Id}");
 
         _faction.Selected = settings.Faction;
         _color.Selected = settings.Color;
+        // The picture of the choice already stands beside the list.
+        _faction.Icon = _color.Icon = null;
         _team.Selected = settings.Team;
         if (_start.ItemCount != Setup.Map.MaxPlayers)
         {
@@ -238,6 +247,16 @@ public partial class SeatRow : PanelContainer
         _status.Text = status;
         _status.AddThemeColorOverride("font_color", color);
         _status.Visible = _status.Text.Length > 0;
+    }
+
+    private static void AddPictures(OptionButton list, IEnumerable<Texture2D> pictures)
+    {
+        int index = 0;
+        foreach (Texture2D picture in pictures)
+        {
+            list.SetItemIcon(index, picture);
+            list.GetPopup().SetItemIconMaxWidth(index++, 40);
+        }
     }
 
     private void RefreshKind(SeatKind? kind)

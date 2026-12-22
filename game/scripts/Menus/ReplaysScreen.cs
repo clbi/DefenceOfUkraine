@@ -58,7 +58,7 @@ public partial class ReplaysScreen : MenuScreen
         foreach (SeatSettings seat in header.Settings.Seats.Where(seat => seat.Controller != Controller.Empty))
         {
             PlayerPalette.Entry look = PlayerPalette.Entries[seat.Color % PlayerPalette.Entries.Count];
-            players.Add(MenuUi.Icon($"symbols/{look.SymbolId}", 20, look.Color));
+            players.Add(MenuUi.Icon($"badges/{look.Id}", 30));
             string name = seat.Name.Length > 0 ? seat.Name : Loc.T(SeatRow.KindKey(seat.Controller switch
             {
                 Controller.AiEasy => SeatKind.AiEasy,
