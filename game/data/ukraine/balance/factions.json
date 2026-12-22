@@ -6,40 +6,88 @@
       "costPercent": 100,
       "buildTimePercent": 100,
       "healthPercent": 100,
-      "speedPercent": 100,
+      "speedPercent": 105,
       "damagePercent": 100,
-      "specialUnit": "resonance_tank",
+      "specialUnit": "bayraktar_tb2",
       "palacePower": {
-        "type": "summonUnits",
-        "unit": "oathguard",
-        "count": 6,
-        "weapon": null,
-        "chargeTicks": 6000
+        "type": "missile",
+        "unit": null,
+        "count": 0,
+        "weapon": "flamingo_warhead",
+        "chargeTicks": 9600
       },
       "reinforcements": {
         "firstTicks": 6000,
         "intervalTicks": 4800,
-        "warningTicks": 600,
+        "warningTicks": 400,
         "packages": [
           {
             "from": "nato",
-            "weight": 1,
+            "weight": 30,
             "notBeforeTicks": 0,
             "units": [
               {
-                "unit": "battle_tank",
+                "unit": "m2a2_bradley",
                 "count": 2
               }
             ]
           },
           {
             "from": "eu",
-            "weight": 1,
+            "weight": 30,
             "notBeforeTicks": 0,
             "units": [
               {
-                "unit": "siege_vehicle",
+                "unit": "cv90",
                 "count": 2
+              }
+            ]
+          },
+          {
+            "from": "eu",
+            "weight": 20,
+            "notBeforeTicks": 0,
+            "units": [
+              {
+                "unit": "gepard",
+                "count": 1
+              },
+              {
+                "unit": "cv90",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "from": "eu",
+            "weight": 25,
+            "notBeforeTicks": 14400,
+            "units": [
+              {
+                "unit": "leopard_2a6",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "from": "eu",
+            "weight": 20,
+            "notBeforeTicks": 14400,
+            "units": [
+              {
+                "unit": "archer",
+                "count": 1
+              }
+            ]
+          },
+          {
+            "from": "nato",
+            "weight": 20,
+            "notBeforeTicks": 19200,
+            "units": [
+              {
+                "unit": "m142_himars",
+                "count": 1
               }
             ]
           }
@@ -48,17 +96,17 @@
     },
     {
       "id": "russia",
-      "costPercent": 105,
-      "buildTimePercent": 105,
-      "healthPercent": 130,
-      "speedPercent": 85,
-      "damagePercent": 112,
-      "specialUnit": "colossus_tank",
+      "costPercent": 84,
+      "buildTimePercent": 95,
+      "healthPercent": 104,
+      "speedPercent": 97,
+      "damagePercent": 100,
+      "specialUnit": "tos1a",
       "palacePower": {
         "type": "missile",
         "unit": null,
         "count": 0,
-        "weapon": "hammerfall_warhead",
+        "weapon": "iskander_warhead",
         "chargeTicks": 9600
       },
       "reinforcements": null
