@@ -14,11 +14,20 @@ public partial class LobbyScreen : MenuScreen
     private MatchSetupView? _view;
     private RichTextLabel _chat = null!;
     private Label _status = null!;
+    private Label? _code;
+    private Button? _copy;
+    private RelayState? _relayShown;
     private Button _ready = null!;
     private int _humans = 1;
     private int _countdownShown = -1;
 
     public required Lobby Lobby { get; init; }
+
+    /// <summary>The way in for players elsewhere, when this computer is the host.</summary>
+    public RelayHost? Relay { get; init; }
+
+    /// <summary>Tries again with the other game in the program, when the host plays that one.</summary>
+    public Action? JoinOtherGame { get; init; }
 
     protected override string Title => Loc.T("menu.lobby.title");
     protected override string Music => "music_war_table";
@@ -34,6 +43,10 @@ public partial class LobbyScreen : MenuScreen
         Footer.Add(_status);
         _ready = Footer.Add(MenuUi.Button(Loc.T("menu.lobby.ready"), ToggleReady, primary: true, sound: "ui_ready"));
         _ready.Disabled = true;
+        if (Relay is not null)
+        {
+            BuildCode(Relay);
+        }
 
         Lobby.Changed += OnChanged;
         Lobby.ChatReceived += OnChat;
@@ -49,6 +62,7 @@ public partial class LobbyScreen : MenuScreen
     {
         Lobby.Update(delta);
         ShowCountdown();
+        ShowCode();
     }
 
     public override void _ExitTree()
@@ -121,6 +135,38 @@ public partial class LobbyScreen : MenuScreen
             : (ping + Loc.T("menu.lobby.is_not_ready"), MenuTheme.Muted);
     }
 
+    /// <summary>The code sits next to the leave button, where it takes no room from the chat.</summary>
+    private void BuildCode(RelayHost relay)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 16);
+        Footer.Add(row);
+        Footer.MoveChild(row, 1);
+        row.Add(new Control { CustomMinimumSize = new Vector2(8, 0) });
+        row.Add(MenuUi.Label(Loc.T("menu.lobby.room_code"), MenuTheme.HeadingLabel));
+        _code = row.Add(MenuUi.Label(""));
+        _copy = row.Add(MenuUi.Button(Loc.T("menu.lobby.copy_code"), () => DisplayServer.ClipboardSet(relay.Code)));
+        _copy.CustomMinimumSize = new Vector2(110, 48);
+        _copy.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+    }
+
+    private void ShowCode()
+    {
+        if (Relay is null || _code is null || Relay.State == _relayShown)
+        {
+            return;
+        }
+        _relayShown = Relay.State;
+        bool open = Relay.State == RelayState.Open;
+        _copy!.Visible = open;
+        _code.Text = open ? Relay.Code : Loc.T(Relay.State == RelayState.Connecting ? "menu.lobby.code_wait" : "menu.lobby.code_none");
+        _code.ThemeTypeVariation = open ? MenuTheme.TitleLabel : MenuTheme.MutedLabel;
+        if (Relay.State != RelayState.Connecting)
+        {
+            AddSystemLine(open ? Loc.T("menu.lobby.code_help", Relay.Code) : Loc.T("menu.lobby.code_unavailable"));
+        }
+    }
+
     private void BuildChat(VBoxContainer parent)
     {
         var panel = parent.Add(new PanelContainer().Wide().Tall()).Add(new VBoxContainer());
@@ -189,8 +235,15 @@ public partial class LobbyScreen : MenuScreen
         }
     }
 
-    private void OnClosed(NetError error) =>
+    private void OnClosed(NetError error)
+    {
+        if (error == NetError.OtherGame && JoinOtherGame is not null)
+        {
+            JoinOtherGame();
+            return;
+        }
         App.App.Instance.Show(new MultiplayerScreen { Message = Loc.T(ErrorKey(error)) });
+    }
 
     private void OnMatchStarted(IMatchSession session)
     {
@@ -211,6 +264,9 @@ public partial class LobbyScreen : MenuScreen
         NetError.HostLeft => "menu.error.host_left",
         NetError.ConnectionFailed => "menu.error.no_answer",
         NetError.ConnectionLost => "menu.error.lost",
+        NetError.RoomNotFound => "menu.error.no_room",
+        NetError.HostAway => "menu.error.host_away",
+        NetError.RelayUnavailable => "menu.error.relay",
         _ => "menu.error.protocol",
     };
 }
