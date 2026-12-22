@@ -94,16 +94,20 @@ CREW_CAST = {
 }
 
 
+def prepare(rate, data, speed):
+    """Bring a synthesised line to our sample rate and cut the silence around it."""
+    x = data / 32768.0
+    x = resample_poly(x, SR // 100, int(round(rate * speed)) // 100)
+    loud = np.nonzero(np.abs(x) > 0.02 * np.abs(x).max())[0]
+    return x[max(0, loud[0] - 600):loud[-1] + 2500]
+
+
 def speak(text, voice, speed, stretch):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "line.wav"
         subprocess.run(["flite", "-voice", voice, "--setf", f"duration_stretch={stretch}", "-t", text, "-o", str(path)],
                        check=True, capture_output=True)
-        rate, data = wavfile.read(path)
-    x = data / 32768.0
-    x = resample_poly(x, SR // 100, int(round(rate * speed)) // 100)
-    loud = np.nonzero(np.abs(x) > 0.02 * np.abs(x).max())[0]
-    return x[max(0, loud[0] - 600):loud[-1] + 2500]
+        return prepare(*wavfile.read(path), speed)
 
 
 def compress(x, strength=0.5):
@@ -111,24 +115,32 @@ def compress(x, strength=0.5):
     return x * (envelope / envelope.max() + 0.04) ** -strength
 
 
-def announcer(text):
-    rng = rng_for("announcer" + text)
-    x = highpass(compress(speak(text, *ANNOUNCER_CAST)), 170)
+def finish_announcer(x, seed):
+    """Clear and close, with a little of the command room around it."""
+    x = highpass(compress(x), 170)
     x = x / np.abs(x).max()
     presence = bandpass(x, 2200, 5200) * 0.7
-    delay = 0.011
-    doubled = mix(x + presence, (delay, x * 0.28))
-    return room(doubled, rng, 0.45, 0.10, 3500)
+    doubled = mix(x + presence, (0.011, x * 0.28))
+    return room(doubled, rng_for(seed), 0.45, 0.10, 3500)
 
 
-def radio(text, crew):
-    rng = rng_for(crew + text)
-    x = compress(speak(text, *CREW_CAST[crew]), 0.6)
+def finish_radio(x, seed):
+    """Narrow and driven, between two clicks of the transmit key."""
+    rng = rng_for(seed)
+    x = compress(x, 0.6)
     x = bandpass(x / np.abs(x).max(), 330, 3600, 2)
     x = drive(x / np.abs(x).max(), 1.8)
     hiss = bandpass(noise(rng, len(x) / SR + 0.1), 900, 4200) * hump(len(x) / SR + 0.1, 0.01, 0.03) * 0.035
     click = bandpass(noise(rng, 0.03), 900, 4000) * decay(0.03, 0.006) * 0.35
     return mix(click, hiss, (0.05, x), (len(x) / SR + 0.08, click * 0.7))
+
+
+def announcer(text):
+    return finish_announcer(speak(text, *ANNOUNCER_CAST), "announcer" + text)
+
+
+def radio(text, crew):
+    return finish_radio(speak(text, *CREW_CAST[crew]), crew + text)
 
 
 def lines():

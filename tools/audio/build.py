@@ -18,6 +18,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import numpy as np
 
+import accents
 import music
 import voices
 from effects import EFFECTS
@@ -60,6 +61,8 @@ def render(job):
         text, role = detail
         x = voices.announcer(text) if role == "announcer" else voices.radio(text, role)
         write_ogg(path, level(trim(x), -15.0), 4)
+    elif kind == "accent":
+        write_ogg(path, level(trim(accents.record(*detail)), -15.0), 4)
     elif kind == "music":
         write_ogg(path, music.TRACKS[name][0]().render(), 4)
     elif kind == "ambience":
@@ -90,6 +93,16 @@ def plan():
         jobs += [("voice", file, name, recording) for file, recording in zip(files, recordings)]
         announcer = recordings[0][1] == "announcer"
         entry(name, files, "Voice", 0 if announcer else -5, cooldown=4000 if announcer else 700)
+
+    accented = defaultdict(list)
+    for faction, name, _, spelling, role in accents.lines():
+        accented[faction, name].append((spelling, faction, role))
+    for (faction, name), recordings in accented.items():
+        stem = f"voice/en-{faction}/{name}"
+        files = [f"{stem}.ogg"] if len(recordings) == 1 else [f"{stem}_{i + 1}.ogg" for i in range(len(recordings))]
+        jobs += [("accent", file, f"voice_{faction}_{name}", recording) for file, recording in zip(files, recordings)]
+        announcer = recordings[0][2] == "announcer"
+        entry(f"voice_{faction}_{name}", files, "Voice", 0 if announcer else -5, cooldown=4000 if announcer else 700)
 
     for name, (_, volume) in music.TRACKS.items():
         file = f"music/{name.removeprefix('music_')}.ogg"

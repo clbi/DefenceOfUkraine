@@ -5,7 +5,8 @@ Nothing is sampled from other games or sound libraries.
 
 ## Regenerate
 
-Needs Python 3.11 or later, `ffmpeg` and `flite` on the path.
+Needs Python 3.11 or later, `ffmpeg`, `flite` and RHVoice on the path
+(on Debian or Ubuntu: `apt install ffmpeg flite rhvoice rhvoice-ukrainian rhvoice-russian`).
 
 ```
 pip install -r tools/audio/requirements.txt
@@ -19,6 +20,7 @@ python3 tools/audio/check.py                 # verify files against the manifest
 | `synth.py` | Oscillators, filters, envelopes, levelling |
 | `effects.py` | Sound effects and alert stings |
 | `voices.py` | Announcer and unit lines |
+| `accents.py` | The same lines with Ukrainian and Russian accents |
 | `music.py` | Score, instruments and desert wind |
 
 ## Using the sounds
@@ -46,3 +48,11 @@ The lines are read by the CMU ARCTIC voices `slt`, `rms` and `awb` in
 [Flite](https://github.com/festvox/flite), which are free for any use, and then processed
 in `voices.py`. To use recorded actors, or to add a language, put files with the same names
 in `game/audio/voice/<language>/`.
+
+### Accents in Defence of Ukraine
+
+Lines named `voice_<faction>_<line>` replace `voice_<line>` when the player leads that faction;
+`GameAudio` picks them by itself. The Ukrainian and Russian ones are in `accents.py`: native
+[RHVoice](https://github.com/RHVoice/RHVoice) voices read English words spelled the way their
+own language sounds them out. Only voices under LGPL-2.1+ are used (`anatol` and `natalia`;
+`aleksandr`, `elena` and `irina`). Many other RHVoice voices do not allow commercial use or changes.

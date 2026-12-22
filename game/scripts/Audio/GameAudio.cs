@@ -26,6 +26,12 @@ public partial class GameAudio : Node
     /// <summary>Id of the music that is playing, or empty.</summary>
     public string CurrentMusic { get; private set; } = "";
 
+    /// <summary>
+    /// Faction whose people speak. Voices use the faction's own recordings, named
+    /// voice_&lt;faction&gt;_&lt;line&gt; in audio.json, and the shared ones where it has none.
+    /// </summary>
+    public string VoiceFaction { get; set; } = "";
+
     /// <summary>A player node and the sound it plays now.</summary>
     private sealed class Voice
     {
@@ -81,7 +87,7 @@ public partial class GameAudio : Node
     /// </summary>
     public void Play(string id, Vector2? worldPixels = null)
     {
-        if (!_sounds.TryGetValue(id, out SoundDef? sound))
+        if (Find(id) is not { } sound)
         {
             GD.PushWarning($"Unknown sound: {id}");
             return;
@@ -191,7 +197,7 @@ public partial class GameAudio : Node
         if (_announcements.Count > 0 && _announcer is not { Playing: true })
         {
             string id = _announcements.Dequeue();
-            SoundDef sound = _sounds[id];
+            SoundDef sound = Find(id)!;
             if (_announcer is null)
             {
                 _announcer = new AudioStreamPlayer { Bus = sound.Bus };
@@ -201,6 +207,14 @@ public partial class GameAudio : Node
             _announcer.VolumeDb = sound.VolumeDb;
             _announcer.Play();
         }
+    }
+
+    private SoundDef? Find(string id)
+    {
+        const string voice = "voice_";
+        return VoiceFaction != "" && id.StartsWith(voice, StringComparison.Ordinal)
+            && _sounds.TryGetValue($"{voice}{VoiceFaction}_{id[voice.Length..]}", out SoundDef? own)
+            ? own : _sounds.GetValueOrDefault(id);
     }
 
     /// <summary>Announcer lines wait for each other instead of talking at the same time.</summary>

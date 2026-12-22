@@ -98,7 +98,7 @@ internal sealed class Alerts
                 ShowReinforcements("reinforcements_coming", HudStyle.Text, null, null, e);
                 break;
             case SimEventType.ReinforcementsArrived when mine:
-                ShowReinforcements("reinforcements_here", HudStyle.Good, "alert_info", "voice_spaceport_delivery", e);
+                ShowReinforcements("reinforcements_here", HudStyle.Good, "alert_info", "voice_reinforcements_arrived", e);
                 break;
             case SimEventType.PalaceReady when mine:
                 Show("palace_ready", HudStyle.Good, "ready", "alert_info", "voice_palace_ready", e);
