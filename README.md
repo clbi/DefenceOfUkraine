@@ -32,7 +32,7 @@ Ukraine against Russia. Harvest grain to pay for your army, and fight with real 
 <td><img src="docs/images/skirmish.jpg" alt="The skirmish screen with two players for Ukraine and two for Russia, and a map preview of Bakhmut"></td>
 </tr>
 <tr>
-<td><b>Fight over real places.</b> Five maps: Kherson, Bakhmut, Sudzha, Izium and Robotyne.</td>
+<td><b>Fight over real places.</b> Eleven maps, from Kherson and Bakhmut to the woods of Kreminna and the fields outside Belgorod.</td>
 <td><b>Bring a friend.</b> Up to two players on each side, people or computer.</td>
 </tr>
 </table>
