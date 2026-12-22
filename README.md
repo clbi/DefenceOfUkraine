@@ -51,6 +51,8 @@ Sandbreaker and Defence of Ukraine share all code. `GameEdition.cs` lists them. 
 | `game/locale/ukraine/en.json` | Only the texts that differ from `game/locale/en.json`. |
 | `game/assets/art/ukraine` | A complete `art_manifest.json`, whose paths start in `game/assets/art`. Pictures in `ui/` and `terrain/` replace the shared ones with the same name. |
 
+The player chooses between them on the first screen, `GameSelectScreen.cs`. Its pictures are `game/assets/art/ui/games/<game id>.png`, 4:3. `--game sandbreaker` or `--game ukraine` skips the choice.
+
 Balance data decides the differences in the rules:
 
 - `standsFor` on a unit, building or weapon is the Sandbreaker id whose part it plays. The computer opponent and the sounds go by it, and so do the pictures until the item has its own.

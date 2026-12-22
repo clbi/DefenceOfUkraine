@@ -11,7 +11,8 @@ public partial class Main : Node
     private static void Start()
     {
         string[] args = OS.GetCmdlineUserArgs();
-        if (Skirmish.Option(args, "--game") is { } game)
+        string? game = Skirmish.Option(args, "--game");
+        if (game is not null)
         {
             App.Instance.ChooseGame(GameEdition.Find(game) ?? throw new ArgumentException($"Unknown game '{game}'."));
         }
@@ -20,9 +21,13 @@ public partial class Main : Node
             App.Instance.StartMatch(Skirmish.Create(App.Instance.Content, args));
             GD.Print("Skirmish started");
         }
-        else
+        else if (game is not null)
         {
             App.Instance.ShowMainMenu();
+        }
+        else
+        {
+            App.Instance.ShowGameSelect();
         }
     }
 }

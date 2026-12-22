@@ -60,8 +60,8 @@ internal sealed class TestTable
     public static GameContext Context(Dictionary<string, byte[]>? files = null, string version = "1.0", params MapData[] maps) =>
         new(version, Data, maps.Length > 0 ? maps : [BigMap, SmallMap], (path, content) => (files ?? [])[path] = content);
 
-    public static GameContext UkraineContext(Dictionary<string, byte[]>? files = null) =>
-        new("1.0", UkraineData, [BigMap, SmallMap], (path, content) => (files ?? [])[path] = content) { Game = "ukraine" };
+    public static GameContext UkraineContext(Dictionary<string, byte[]>? files = null, params MapData[] maps) =>
+        new("1.0", UkraineData, maps.Length > 0 ? maps : [BigMap, SmallMap], (path, content) => (files ?? [])[path] = content) { Game = "ukraine" };
 
     public static TestTable WithPlayers(int count, bool ukraine = false)
     {
