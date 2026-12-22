@@ -83,9 +83,10 @@ public sealed record TerrainSpeeds
 
     public int For(Terrain terrain) => terrain switch
     {
-        Terrain.Rock => Rock,
+        Terrain.Rock or Terrain.Bridge => Rock,
         Terrain.Dunes => Dunes,
-        Terrain.Mountain => Mountain,
+        Terrain.Mountain or Terrain.Forest or Terrain.Town => Mountain,
+        Terrain.Water => 0,
         _ => Sand,
     };
 }

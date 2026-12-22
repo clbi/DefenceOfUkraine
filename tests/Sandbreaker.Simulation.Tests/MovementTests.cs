@@ -51,6 +51,42 @@ public class MovementTests
         Assert.True(trooperArrived);
     }
 
+    [Theory]
+    [InlineData('w', false, false)]
+    [InlineData('=', true, true)]
+    [InlineData('f', true, false)]
+    [InlineData('t', true, false)]
+    public void TerrainDecidesWhoCanEnter(char symbol, bool infantry, bool vehicles)
+    {
+        Simulation sim = TestActions.Empty(TestWorld.FlatMap(paint: rows => rows[20][20] = symbol));
+        Assert.Equal(infantry, sim.CanEnter(sim.Unit(0, "trooper", 10, 10).Def, 20, 20));
+        Assert.Equal(vehicles, sim.CanEnter(sim.Unit(0, "battle_tank", 12, 10).Def, 20, 20));
+    }
+
+    [Fact]
+    public void VehicleCrossesWaterOnTheBridge()
+    {
+        MapData map = TestWorld.FlatMap(paint: rows =>
+        {
+            for (int y = 0; y < rows.Length; y++)
+            {
+                Array.Fill(rows[y], y is >= 30 and < 35 ? '=' : 'w', 22, 6);
+            }
+        });
+        Simulation sim = TestActions.Empty(map);
+        Unit tank = sim.Unit(0, "battle_tank", 18, 24);
+        sim.Order(CommandType.Move, tank, 32, 24);
+        bool crossed = false;
+        for (int i = 0; i < 900 && tank.Order != UnitOrder.Idle; i++)
+        {
+            sim.Step([]);
+            Assert.NotEqual(Terrain.Water, sim.World.Terrain[tank.Cell]);
+            crossed |= sim.World.Terrain[tank.Cell] == Terrain.Bridge;
+        }
+        Assert.True(crossed);
+        Assert.Equal((32, 24), tank.Tile(sim));
+    }
+
     [Fact]
     public void UnreachableGoalEndsAtTheClosestPlace()
     {

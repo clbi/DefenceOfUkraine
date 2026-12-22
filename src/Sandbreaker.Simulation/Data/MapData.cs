@@ -2,7 +2,13 @@ using System.Text.Json;
 
 namespace Sandbreaker.Simulation.Data;
 
-public enum Terrain : byte { Sand, Rock, Dunes, Mountain, Crystal, RichCrystal }
+public enum Terrain : byte { Sand, Rock, Dunes, Mountain, Crystal, RichCrystal, Water, Bridge, Forest, Town }
+
+public static class TerrainExtensions
+{
+    public static bool IsSand(this Terrain terrain) =>
+        terrain is Terrain.Sand or Terrain.Dunes or Terrain.Crystal or Terrain.RichCrystal;
+}
 
 public readonly record struct TilePoint(int X, int Y);
 
@@ -19,7 +25,8 @@ public sealed record MapData
     public required int Height { get; init; }
     public required int MaxPlayers { get; init; }
 
-    /// <summary>One string per row, top row first. '.' sand, '#' rock, '~' dunes, '^' mountain, 'c' and 'C' crystal.</summary>
+    /// <summary>One string per row, top row first. '.' sand, '#' rock, '~' dunes, '^' mountain, 'c' and 'C' crystal,
+    /// 'w' water, '=' bridge, 'f' forest, 't' town.</summary>
     public required IReadOnlyList<string> Terrain { get; init; }
     public required IReadOnlyList<TilePoint> StartPositions { get; init; }
     public required IReadOnlyList<TilePoint> MawSpawns { get; init; }
@@ -51,6 +58,10 @@ public sealed record MapData
         '^' => Data.Terrain.Mountain,
         'c' => Data.Terrain.Crystal,
         'C' => Data.Terrain.RichCrystal,
+        'w' => Data.Terrain.Water,
+        '=' => Data.Terrain.Bridge,
+        'f' => Data.Terrain.Forest,
+        't' => Data.Terrain.Town,
         _ => Data.Terrain.Sand,
     };
 
@@ -59,7 +70,7 @@ public sealed record MapData
         Check(FormatVersion == 1, "unsupported formatVersion");
         Check(Width is >= 16 and <= MaxSize && Height is >= 16 and <= MaxSize, "size must be 16 to 256 tiles");
         Check(Terrain.Count == Height && Terrain.All(row => row.Length == Width), "terrain does not match width and height");
-        Check(Terrain.All(row => row.All(c => ".#~^cC".Contains(c))), "unknown terrain character");
+        Check(Terrain.All(row => row.All(c => ".#~^cCw=ft".Contains(c))), "unknown terrain character");
         Check(MaxPlayers is >= 1 and <= 4 && StartPositions.Count >= MaxPlayers, "too few start positions");
         Check(StartPositions.Concat(MawSpawns).All(p => p.X >= 0 && p.Y >= 0 && p.X < Width && p.Y < Height),
             "a position is outside the map");

@@ -43,7 +43,7 @@ internal sealed class BeastSystem(Simulation sim)
         }
     }
 
-    private bool IsSand(int cell) => World.Terrain[cell] is not (Terrain.Rock or Terrain.Mountain);
+    private bool IsSand(int cell) => World.Terrain[cell].IsSand();
 
     private bool CanFeel(Unit unit) =>
         unit.Def.IsVehicle && !unit.IsDead && !unit.IsCarried && IsSand(unit.Cell)
