@@ -120,7 +120,8 @@ internal sealed class UnitProducer(Situation situation, Orders orders)
             }
             else if (def.Kind == Ids.Engineer)
             {
-                limit = profile.Experienced && situation.Memory.WaveCount >= 2 ? 1 : 0;
+                bool canCapture = profile.Experienced && situation.Memory.WaveCount >= 2;
+                limit = canCapture || (!IsOpening() && new Entrenchment(situation).HasWork) ? 1 : 0;
             }
             if (Existing(def) < limit)
             {

@@ -236,4 +236,25 @@ public class TrenchTests
         Assert.Equal(sim.Checksum(), loaded.Checksum());
         Assert.True(loaded.IsTrench(loaded.World.CellOf(25, 20)));
     }
+
+    [Fact]
+    public void AComputerOpponentDigsInAndMansTheTrench()
+    {
+        MatchSettings settings = Settings();
+        settings.Seats[0].Controller = Controller.AiNormal;
+        var sim = new Simulation(Data, TestWorld.FlatMap(64), settings);
+        sim.World.Units.ForEach(Simulation.Consume);
+        sim.World.RemoveDead();
+        sim.Movement.Rebuild();
+        sim.Unit(1, "command_vehicle", 57, 57);
+        sim.Building(0, "command_post", 10, 10);
+        sim.Unit(0, "combat_engineer", 13, 14);
+        Unit[] soldiers = [.. Enumerable.Range(0, 6).Select(_ => sim.Unit(0, "ua_rifleman", 14, 14))];
+        sim.RunUntil(() => soldiers.All(sim.IsInTrench), 3000);
+
+        // An enemy in front of the trench is met from inside it.
+        Unit enemy = sim.Unit(1, "ru_rifleman", sim.World.CellX(soldiers[0].Cell) + 3, sim.World.CellY(soldiers[0].Cell) + 3);
+        sim.RunUntil(() => enemy.IsDead, 600);
+        Assert.Contains(soldiers, sim.IsInTrench);
+    }
 }

@@ -17,6 +17,9 @@ internal sealed record AiProfile
     /// <summary>Lays foundations first, so that buildings do not decay.</summary>
     public required bool LaysFoundations { get; init; }
 
+    /// <summary>Has an engineer dig a trench in front of the base, in a game with trenches.</summary>
+    public required bool DigsTrenches { get; init; }
+
     /// <summary>Repairs buildings below this health.</summary>
     public required int RepairBelowPercent { get; init; }
     public required int Harvesters { get; init; }
@@ -89,6 +92,7 @@ internal sealed record AiProfile
             "power_plant", "refinery", "barracks", "refinery", "light_factory", "cannon_turret", "radar", "heavy_factory",
             "cannon_turret", "research_center",
         ],
+        DigsTrenches = false,
         LaysFoundations = false,
         RepairBelowPercent = 0,
         Harvesters = 2,
@@ -117,6 +121,7 @@ internal sealed record AiProfile
             "cannon_turret", "repair_pad", "rocket_turret", "research_center", "cannon_turret", "palace", "refinery",
             "rocket_turret", "spaceport",
         ],
+        DigsTrenches = true,
         LaysFoundations = true,
         RepairBelowPercent = 60,
         Harvesters = 3,
@@ -145,6 +150,7 @@ internal sealed record AiProfile
             "cannon_turret", "refinery", "research_center", "rocket_turret", "heavy_factory", "repair_pad", "cannon_turret",
             "rocket_turret", "palace", "barracks", "cannon_turret", "refinery", "spaceport", "rocket_turret",
         ],
+        DigsTrenches = true,
         LaysFoundations = true,
         RepairBelowPercent = 80,
         Harvesters = 7,
