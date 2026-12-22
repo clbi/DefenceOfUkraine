@@ -47,6 +47,13 @@ public partial class OverlayLayer(
         {
             DrawFrame(id, true);
         }
+        if (World.FindBuilding(input.Selling) is { } sold)
+        {
+            Vector2 size = new Vector2(sold.Def.Width, sold.Def.Height) * TilePixels;
+            var ground = new Rect2(Motion.ToPixels(sold.CenterX, sold.CenterY) - size / 2, size);
+            _batch.AddRect(ground, HudStyle.Danger with { A = 0.2f });
+            _batch.AddOutline(ground, 2 * _unit, HudStyle.Danger);
+        }
         if (input.Hovered != 0 && !selection.Contains(input.Hovered))
         {
             DrawFrame(input.Hovered, false);

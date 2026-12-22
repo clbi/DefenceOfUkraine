@@ -257,4 +257,18 @@ public class ProductionTests
         Assert.Null(sim.World.FindBuilding(barracks.Id));
         Assert.Equal(0, sim.World.Players[0].Stats.BuildingsLost);
     }
+
+    [Fact]
+    public void ThePromisedRefundIsWhatSellingADamagedBuildingGives()
+    {
+        Simulation sim = TestActions.Empty();
+        Building barracks = sim.Building(0, "barracks", 10, 10);
+        int undamaged = sim.SellRefund(barracks);
+        barracks.Health /= 2;
+        int promised = sim.SellRefund(barracks);
+        int before = sim.World.Players[0].Credits;
+        sim.Do(GameCommand.Building(CommandType.SellBuilding, 0, barracks.Id));
+        Assert.InRange(promised, 1, undamaged - 1);
+        Assert.Equal(before + promised, sim.World.Players[0].Credits);
+    }
 }

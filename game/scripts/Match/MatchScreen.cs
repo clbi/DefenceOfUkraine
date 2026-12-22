@@ -59,6 +59,12 @@ public partial class MatchScreen : Node2D, IMatchControl
     public Rect2 CameraView => _camera.View;
     public PointerMode Mode => _input.Mode;
 
+    public int Selling
+    {
+        get => _input.Selling;
+        set => _input.Selling = value;
+    }
+
     private World World => Session.Simulation.World;
 
     public override void _Ready()
