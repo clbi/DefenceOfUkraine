@@ -14,44 +14,56 @@ public sealed class MapFairness
     private const int DiagonalCost = 14;
 
     private readonly MapData _map;
+    private readonly bool _teams;
     private readonly int _width;
     private readonly int _height;
     private readonly char[] _tiles;
     private readonly bool[] _wide;
 
-    private MapFairness(MapData map)
+    private MapFairness(MapData map, bool teams)
     {
         _map = map;
+        _teams = teams;
         _width = map.Width;
         _height = map.Height;
         _tiles = string.Concat(map.Terrain).ToCharArray();
         _wide = new bool[_tiles.Length];
         for (var tile = 0; tile < _tiles.Length; tile++)
         {
-            _wide[tile] = Square(tile, 1).Count(near => _tiles[near] != '^') == 9;
+            _wide[tile] = Square(tile, 1).Count(near => IsOpenToVehicles(_tiles[near])) == 9;
         }
     }
 
     /// <summary>Returns one message for every broken rule, so an empty list means a fair map.</summary>
-    public static List<string> Check(MapData map)
+    /// <param name="teams">The first half of the starts plays against the second half, and there is no Maw.</param>
+    public static List<string> Check(MapData map, bool teams = false)
     {
-        var problems = CheckHeader(map);
+        var problems = CheckHeader(map, teams);
         if (problems.Count == 0)
         {
-            new MapFairness(map).CheckRules(problems);
+            new MapFairness(map, teams).CheckRules(problems);
         }
 
         return problems;
     }
 
-    private static List<string> CheckHeader(MapData map)
+    private static List<string> CheckHeader(MapData map, bool teams)
     {
         var problems = new List<string>();
         Require(problems, map.NameKey == $"map.{map.Id}.name", "nameKey must be map.<id>.name");
         Require(problems, map.DescriptionKey == $"map.{map.Id}.description", "descriptionKey must be map.<id>.description");
         Require(problems, map.StartPositions.Count is >= 2 and <= 4, "a map needs two to four start positions");
         Require(problems, map.MaxPlayers == map.StartPositions.Count, "maxPlayers must equal the number of start positions");
-        Require(problems, map.StartPositions.Count != 4 || map.MawSpawns.Count == 2, "a four-player map needs two Maw spawns");
+        if (teams)
+        {
+            Require(problems, map.StartPositions.Count % 2 == 0, "both sides need equally many start positions");
+            Require(problems, map.MawSpawns.Count == 0, "there is no Maw in this game");
+        }
+        else
+        {
+            Require(problems, map.StartPositions.Count != 4 || map.MawSpawns.Count == 2, "a four-player map needs two Maw spawns");
+        }
+
         Require(
             problems,
             map.StartPositions.Concat(map.MawSpawns).All(spot => spot.X >= 1 && spot.Y >= 1 && spot.X < map.Width - 1 && spot.Y < map.Height - 1),
@@ -108,10 +120,18 @@ public sealed class MapFairness
 
         for (var slot = 0; slot < bases.Length; slot++)
         {
-            var others = bases.Where((_, other) => other != slot).SelectMany(plateau => plateau).ToHashSet();
+            var others = bases.Where((_, other) => _teams ? !SameSide(slot, other) : other != slot).SelectMany(plateau => plateau).ToHashSet();
             Require(problems, HasTwoWaysIn(bases[slot], others), $"start {slot + 1} needs at least two ways in");
+            if (_teams)
+            {
+                var toAllies = starts.Where((_, other) => SameSide(slot, other)).Max(tile => distances[slot][tile]);
+                var toEnemies = starts.Where((_, other) => !SameSide(slot, other)).Min(tile => distances[slot][tile]);
+                Require(problems, toAllies < toEnemies, $"start {slot + 1} must be closer to its ally than to an enemy");
+            }
         }
     }
+
+    private bool SameSide(int slot, int other) => slot < _map.StartPositions.Count / 2 == other < _map.StartPositions.Count / 2;
 
     private static void RequireEqual(List<string> problems, string what, IEnumerable<int> values)
     {
@@ -190,10 +210,10 @@ public sealed class MapFairness
                 continue;
             }
 
-            foreach (var next in Square(tile, 1).Where(next => next != tile && _tiles[next] != '^'))
+            foreach (var next in Square(tile, 1).Where(next => next != tile && IsOpenToVehicles(_tiles[next])))
             {
                 var diagonal = X(next) != X(tile) && Y(next) != Y(tile);
-                if (diagonal && (_tiles[At(X(next), Y(tile))] == '^' || _tiles[At(X(tile), Y(next))] == '^'))
+                if (diagonal && !(IsOpenToVehicles(_tiles[At(X(next), Y(tile))]) && IsOpenToVehicles(_tiles[At(X(tile), Y(next))])))
                 {
                     continue;
                 }
@@ -243,6 +263,8 @@ public sealed class MapFairness
 
     private List<int> Tiles(Func<char, bool> matches) =>
         Enumerable.Range(0, _tiles.Length).Where(tile => matches(_tiles[tile])).ToList();
+
+    private static bool IsOpenToVehicles(char symbol) => symbol is not ('^' or 'w' or 'f' or 't');
 
     private static bool IsSand(char symbol) => symbol is '.' or '~' or 'c' or 'C';
 
