@@ -270,6 +270,25 @@ public class ProductionTests
         Assert.Equal(1, sim.World.Foundation[sim.World.CellOf(13, 13)]);
     }
 
+    [Theory]
+    [InlineData("data/balance", "fabrication_hub", "foundation_slab", "power_plant")]
+    [InlineData("data/ukraine/balance", "command_post", "foundation", "generator_station")]
+    public void FoundationsReachFourTilesAndBuildingsKeepTheirDistance(string folder, string hubId, string slabId, string plantId)
+    {
+        GameData data = GameData.LoadFromDirectory(Path.Combine(TestWorld.GameDirectory, folder));
+        MatchSettings settings = TestWorld.Settings();
+        var sim = new Simulation(data, TestWorld.FlatMap(), settings);
+        sim.Building(0, hubId, 20, 20);
+        sim.Run(5);
+        BuildingDef slab = sim.Data.Building(slabId), plant = sim.Data.Building(plantId);
+        // The hub covers columns 20 to 22, so two slabs side by side fill 23 to 26.
+        Assert.True(sim.CanPlace(0, slab, 23, 21));
+        Assert.True(sim.CanPlace(0, slab, 25, 21));
+        Assert.False(sim.CanPlace(0, slab, 26, 21));
+        Assert.True(sim.CanPlace(0, plant, 24, 21));
+        Assert.False(sim.CanPlace(0, plant, 25, 21));
+    }
+
     [Fact]
     public void SellingReturnsPartOfThePrice()
     {

@@ -319,7 +319,9 @@ internal sealed class ProductionSystem(Simulation sim)
 
     private bool IsNearBase(int seat, BuildingDef def, int tileX, int tileY)
     {
-        int radius = Rules.Construction.BuildRadiusTiles;
+        int radius = def.Role == BuildingRole.Foundation
+            ? Rules.Construction.FoundationRadiusTiles
+            : Rules.Construction.BuildRadiusTiles;
         foreach (Building building in World.Buildings)
         {
             if (building.Owner != seat || !building.Def.CountsForSurvival || building.IsDead)

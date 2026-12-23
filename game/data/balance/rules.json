@@ -24,6 +24,7 @@
   },
   "construction": {
     "buildRadiusTiles": 2,
+    "foundationRadiusTiles": 3,
     "extraFactorySpeedPercent": 50,
     "queueLimit": 10,
     "repairPermillePerTick": 2,
