@@ -43,7 +43,10 @@ public sealed record FoundationRules
 
 public sealed record ConstructionRules
 {
+    /// <summary>A building must stand less than this many tiles from another of the player's.</summary>
     public required int BuildRadiusTiles { get; init; }
+    /// <summary>The same for foundations. One tile more lets two slabs fit side by side, out to four tiles.</summary>
+    public required int FoundationRadiusTiles { get; init; }
     public required int ExtraFactorySpeedPercent { get; init; }
     /// <summary>Places in the queue for each producing building of the same type.</summary>
     public required int QueueLimit { get; init; }
