@@ -48,7 +48,7 @@ Ukraine against Russia. Harvest grain to pay for your army, and fight with real 
 
 - **Campaign.** Nine missions for Ukraine, from the first days of the invasion to the coast of the Sea of Azov. The places are real, but the brigade, the people and the battles are made up.
 - **Skirmish.** Up to three computer opponents on easy, normal or hard. Play for Ukraine or Russia, with or without a computer ally.
-- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over. To help improve the games, the server counts matches played with a room code: the map, the sides, the units, the result and the countries of the players, never names or addresses.
+- **Multiplayer.** Up to four players, on the same network or each at home. The host gets a room code, the others type it, and nobody has to touch a router. If someone loses the connection, the match waits up to 60 seconds for them, and then a computer opponent takes over. To help improve the games, the server counts matches played with a room code: the map, the sides, the units, the result and the countries of the players, never names. Whoever runs the server can also see the IP addresses of the players, and they are deleted after 30 days.
 - **Replays.** Watch any skirmish or multiplayer match again, at up to 16 times the speed.
 
 The side game Sandbreaker has all of this too.

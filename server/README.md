@@ -52,7 +52,7 @@ Proxmox can make a container straight from the image `ghcr.io/clbi/sandbreaker-r
 
 ## The admin page
 
-`https://dou.tootit.se/dou-admin` shows the state of the server and the open rooms, can close a room, and has [statistics](#statistics).
+`https://dou.tootit.se/dou-admin` shows the state of the server and the open rooms with the country and IP address of each player, can close a room, and has [statistics](#statistics).
 
 **Log in right after the first start.** Type the password from `.env`, then register a passkey. The password opens nothing else, and it stops working as soon as the passkey exists. After that the passkey is the only way in. Add a second one on another device from the page, in case you lose the first.
 
@@ -74,9 +74,9 @@ The passkeys are in the volume `relay`. Deleting it has the same effect, so do t
 
 The page shows how many matches were played with a room code, on which maps, with which sides and units, how long they took, how they ended, and which countries the players were in. The game of the host reports this; `matches.go` has the details. Matches against the computer only, and on a local network without a player from outside, are not reported.
 
-Names and addresses are never saved. The country is looked up in a list inside the image ([user-country](https://github.com/sapics/ip-location-db), public domain), so no address is sent anywhere. It is a good guess, and wrong for players with a VPN. Players in the same home as the server may show up as "Unknown".
+The latest matches also show the IP address of each player who used the server. Addresses are personal data, so they are only shown to the admin, and the server deletes them from its file 30 days after the match. Of an IPv6 address it keeps only the part that belongs to the home (`/64`). Names are never saved. The country is looked up in a list inside the image ([user-country](https://github.com/sapics/ip-location-db), public domain), so no address is sent to anybody for that. It is a good guess, and wrong for players with a VPN. Players in the same home as the server may show up as "Unknown".
 
-The newest 10,000 matches are kept in `matches.jsonl` in the volume `relay`, one line of JSON each. `docker compose cp relay:/data/matches.jsonl .` gets a copy. Without Docker, copy it from `/data`.
+The newest 10,000 matches are kept in `matches.jsonl` in the volume `relay`, one line of JSON each. `docker compose cp relay:/data/matches.jsonl .` gets a copy, with the addresses of the last 30 days in it. Without Docker, copy it from `/data`.
 
 ## Update it
 
@@ -108,7 +108,7 @@ The server is open: the game is public, so a password in it would not be a secre
 - Reports for the statistics are checked and limited per address. Somebody who tries can still add made-up matches.
 - Wrong room codes are limited per address, and there are 17 million codes.
 - A room closes when its host leaves, and after 12 hours at the latest.
-- Web pages cannot connect to rooms, and no name, address or chat is stored, only the [statistics](#statistics). The log only says when rooms open and close, and when somebody logs in as admin.
+- Web pages cannot connect to rooms, and no name or chat is stored, only the [statistics](#statistics), with IP addresses for 30 days. The log only says when rooms open and close, and when somebody logs in as admin.
 
 The server can read what passes through it, such as chat. Between the players and the server it is encrypted by HTTPS.
 

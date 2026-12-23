@@ -49,6 +49,7 @@ func main() {
 		log.Printf("no admin page: %v", err)
 	}
 	if relay.matches != nil {
+		go relay.matches.keepForgetting(relay.context)
 		if relay.countries, err = openCountries(env("RELAY_COUNTRIES", "/countries.mmdb")); err != nil {
 			log.Printf("the statistics will not know countries: %v", err)
 		}

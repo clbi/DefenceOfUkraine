@@ -27,6 +27,8 @@ type roomStatus struct {
 	Code   string `json:"code"`
 	Age    int64  `json:"ageSeconds"`
 	Guests int    `json:"guests"`
+	// Who is connected right now.
+	Participants []participant `json:"participants"`
 	// False while the host has lost the connection and may come back.
 	HostHere bool  `json:"hostHere"`
 	Bytes    int64 `json:"bytes"`
@@ -45,7 +47,8 @@ func (r *relay) status() relayStatus {
 	for _, room := range r.rooms {
 		status.Rooms = append(status.Rooms, roomStatus{
 			Code: room.code, Age: seconds(time.Since(room.opened)), Guests: len(room.guests),
-			HostHere: room.host != nil, Bytes: room.bytes.Load(),
+			Participants: r.participants(room),
+			HostHere:     room.host != nil, Bytes: room.bytes.Load(),
 		})
 	}
 	slices.SortFunc(status.Rooms, func(a, b roomStatus) int { return strings.Compare(a.Code, b.Code) })

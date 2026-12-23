@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -30,7 +31,7 @@ func waitForMatches(t *testing.T, r *relay, want int) []match {
 	return nil
 }
 
-func TestAMatchIsCountedOnceWithoutAddresses(t *testing.T) {
+func TestAMatchIsCountedOnceWithItsPlayers(t *testing.T) {
 	r, url, folder, _ := startAdmin(t)
 	h, code, _ := host(t, url, "1.1.1.1")
 	guest, number := join(t, url, code, h)
@@ -47,13 +48,37 @@ func TestAMatchIsCountedOnceWithoutAddresses(t *testing.T) {
 	if all = r.matches.all(); len(all) != 1 || all[0].End != endWon || len(all[0].Countries) != 2 || all[0].Seats[0].Units["rifle"] != 12 {
 		t.Fatalf("got %+v", all)
 	}
-	content, err := os.ReadFile(filepath.Join(folder, "matches.jsonl"))
-	if err != nil || strings.Contains(string(content), "1.1.1.1") || strings.Contains(string(content), "2.2.2.2") {
-		t.Fatalf("%s, %v", content, err)
+	if want := []participant{{true, "", "1.1.1.1"}, {false, "", "2.2.2.2"}}; !slices.Equal(all[0].Participants, want) {
+		t.Fatalf("got %+v", all[0].Participants)
 	}
 	again, err := openMatches(folder)
 	if err != nil || len(again.all()) != 1 {
 		t.Fatal("a restart lost the match")
+	}
+}
+
+func TestAddressesAreDeletedAfterAMonth(t *testing.T) {
+	folder := t.TempDir()
+	s, err := openMatches(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	for _, days := range []int{31, 29} {
+		m := match{Started: now.AddDate(0, 0, -days), Countries: []string{"SE"}, Participants: []participant{{true, "SE", "1.1.1." + strconv.Itoa(days)}}}
+		if err := s.add(m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.forgetAddresses(now); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(folder, "matches.jsonl"))
+	if err != nil || strings.Contains(string(content), "1.1.1.31") || !strings.Contains(string(content), "1.1.1.29") {
+		t.Fatalf("%s, %v", content, err)
+	}
+	if all := s.all(); len(all) != 2 || all[0].Participants != nil || all[0].Countries[0] != "SE" {
+		t.Fatalf("got %+v", all)
 	}
 }
 
@@ -67,6 +92,13 @@ func TestAHostThatDisappearsLeavesACutMatch(t *testing.T) {
 	_ = h.conn.CloseNow()
 	if all := waitForMatches(t, r, 1); all[0].End != endCut {
 		t.Fatalf("got %+v", all)
+	}
+}
+
+func TestTheGameCannotMakeUpAddresses(t *testing.T) {
+	m, err := parseReport([]byte(strings.Replace(reportEnd, "{", `{"participants":[{"ip":"6.6.6.6"}],`, 1)))
+	if err != nil || m.Participants != nil {
+		t.Fatalf("got %+v, %v", m, err)
 	}
 }
 

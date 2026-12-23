@@ -3,10 +3,12 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"io/fs"
 	"log"
+	"maps"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -20,7 +22,7 @@ import (
 
 // Statistics about the matches that were played through the relay, for improving the games. The
 // computer of the host reports what was played, because the relay does not look at the packets.
-// Names and addresses are never saved, only the country that an address belongs to.
+// Names are never saved. Addresses are for the admin only, and are deleted after keepAddresses.
 
 const (
 	maxMatches     = 10000 // the oldest are forgotten
@@ -29,6 +31,7 @@ const (
 	seatsInMatch   = 4
 	longestMatch   = 24 * 60 * 60
 	unknownCountry = ""
+	keepAddresses  = 30 * 24 * time.Hour
 )
 
 // How a match ended. The first four come from the game.
@@ -40,8 +43,8 @@ const (
 	endCut    = "cut"    // the host disappeared
 )
 
-// match is one line in the file. The game sends the same without started and countries, once when
-// the match starts, without an end, and once when it is over.
+// match is one line in the file. The game sends the same without started, countries and
+// participants, once when the match starts, without an end, and once when it is over.
 type match struct {
 	Started   time.Time   `json:"started"`
 	Seconds   int         `json:"seconds"`
@@ -52,6 +55,15 @@ type match struct {
 	End       string      `json:"end"`
 	Seats     []matchSeat `json:"seats"`
 	Countries []string    `json:"countries"` // of the players who used the relay, in any order
+	// The same players with their addresses, the host first. Empty when keepAddresses has passed.
+	Participants []participant `json:"participants,omitempty"`
+}
+
+// participant is a player who uses the relay.
+type participant struct {
+	Host    bool   `json:"host"`
+	Country string `json:"country"`
+	IP      string `json:"ip"`
 }
 
 type matchSeat struct {
@@ -76,7 +88,7 @@ func parseReport(data []byte) (*match, error) {
 	if err := json.Unmarshal(data, &m); err != nil {
 		return nil, err
 	}
-	m.Started, m.Countries = time.Time{}, nil
+	m.Started, m.Countries, m.Participants = time.Time{}, nil, nil
 	if !idPattern.MatchString(m.Game) || !idPattern.MatchString(m.Map) || !versionPattern.MatchString(m.Version) ||
 		m.Seconds < 0 || m.Seconds > longestMatch || m.Speed < 1 || m.Speed > 1000 ||
 		!slices.Contains([]string{"", endWon, endDraw, endLeft, endDesync}, m.End) ||
@@ -112,22 +124,34 @@ func (r *relay) report(room *room, p *peer, data []byte) {
 	if room.reported || room.host != p {
 		return
 	}
-	// The countries are those at the start. After a restart of the relay the guests are not back
+	// The players are those at the start. After a restart of the relay the guests are not back
 	// yet when the host reports, so look again at the end and keep the most.
-	countries := []string{r.countries.of(p.ip)}
-	for _, guest := range room.guests {
-		countries = append(countries, r.countries.of(guest.ip))
+	m.Participants = r.participants(room)
+	if room.match != nil && len(room.match.Participants) >= len(m.Participants) {
+		m.Participants = room.match.Participants
 	}
-	slices.Sort(countries)
-	if room.match != nil && len(room.match.Countries) >= len(countries) {
-		countries = room.match.Countries
+	for _, player := range m.Participants {
+		m.Countries = append(m.Countries, player.Country)
 	}
-	m.Countries = countries
+	slices.Sort(m.Countries)
 	m.Started = time.Now().Add(-time.Duration(m.Seconds) * time.Second).UTC().Truncate(time.Second)
 	room.match = m
 	if m.End != "" {
 		r.saveMatch(room)
 	}
+}
+
+// participants needs relay.mu. It lists who is connected to a room, in the order they came.
+func (r *relay) participants(room *room) []participant {
+	list := []participant{}
+	if room.host != nil {
+		list = append(list, participant{true, r.countries.of(room.host.ip), room.host.ip})
+	}
+	for _, number := range slices.Sorted(maps.Keys(room.guests)) {
+		ip := room.guests[number].ip
+		list = append(list, participant{false, r.countries.of(ip), ip})
+	}
+	return list
 }
 
 // saveMatch needs relay.mu.
@@ -221,6 +245,41 @@ func (s *matchStore) rewrite() error {
 		return err
 	}
 	return os.Rename(temporary, s.path)
+}
+
+// forgetAddresses deletes the addresses of matches that are older than keepAddresses.
+func (s *matchStore) forgetAddresses(now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	kept := slices.Clone(s.matches)
+	found := false
+	for i, m := range kept {
+		if len(m.Participants) > 0 && now.Sub(m.Started) > keepAddresses {
+			kept[i].Participants = nil
+			found = true
+		}
+	}
+	if !found {
+		return nil
+	}
+	s.matches = kept
+	return s.rewrite()
+}
+
+// keepForgetting deletes old addresses now and then every hour. A failure is tried again.
+func (s *matchStore) keepForgetting(ctx context.Context) {
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for {
+		if err := s.forgetAddresses(time.Now()); err != nil {
+			log.Printf("statistics: old addresses are still in the file: %v", err)
+		}
+		select {
+		case <-ticker.C:
+		case <-ctx.Done():
+			return
+		}
+	}
 }
 
 // all returns the matches, oldest first. They are never changed.
