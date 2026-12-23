@@ -416,12 +416,51 @@ public sealed class MatchInput(
             case Key.G when planner.CanSetRally:
                 SetMode(PointerMode.Rally, null);
                 return true;
+            case Key.Q when planner.CanCommand:
+                SelectArmy();
+                return true;
+            case Key.R when planner.CanCommand:
+                ToggleMode(PointerMode.Repair);
+                return true;
+            case Key.Delete when planner.CanCommand:
+                Sell();
+                return true;
             case Key.H:
                 GoHome();
                 return true;
             default:
                 return false;
         }
+    }
+
+    private void SelectArmy()
+    {
+        List<int> army = selection.Army();
+        if (army.Count > 0)
+        {
+            selection.Set(army);
+            AnswerSelection();
+        }
+    }
+
+    /// <summary>Asks about the selected building. Without one, the next click picks what to sell.</summary>
+    private void Sell()
+    {
+        if (selection.OwnBuilding is { } building)
+        {
+            Selling = building.Id;
+            GameAudio.Instance.Play("ui_click");
+        }
+        else
+        {
+            ToggleMode(PointerMode.Sell);
+        }
+    }
+
+    private void ToggleMode(PointerMode mode)
+    {
+        SetMode(Mode == mode ? PointerMode.Select : mode, null);
+        GameAudio.Instance.Play("ui_click");
     }
 
     private void UseGroup(int number, InputEventKey key)

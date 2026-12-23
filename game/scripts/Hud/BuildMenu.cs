@@ -11,6 +11,9 @@ internal partial class BuildMenu(Hud hud) : VBoxContainer
 {
     private const int Columns = 3;
 
+    /// <summary>The keys that open the tabs, from left to right.</summary>
+    private static readonly Key[] TabKeys = [Key.Z, Key.X, Key.C, Key.V, Key.B];
+
     private sealed record Tab(string Id, string Cameo, Func<IEnumerable<BuildCard>> Cards);
 
     private readonly List<(Tab Tab, Button Button, Badge Badge)> _tabs = [];
@@ -30,7 +33,7 @@ internal partial class BuildMenu(Hud hud) : VBoxContainer
         foreach (Tab tab in MakeTabs())
         {
             int index = _tabs.Count;
-            Button button = HudStyle.Button(hud, "", () => Open(index), tooltip: Loc.T($"hud.tab.{tab.Id}"));
+            Button button = HudStyle.Button(hud, "", () => Open(index), tooltip: $"{Loc.T($"hud.tab.{tab.Id}")} ({TabKeys[index]})");
             button.ToggleMode = true;
             button.Icon = MenuUi.Cameo(CameoOf(tab));
             button.ExpandIcon = true;
@@ -79,6 +82,38 @@ internal partial class BuildMenu(Hud hud) : VBoxContainer
 
     /// <summary>Opens the tab with a building that has just been finished.</summary>
     public void OpenFor(BuildingDef building) => Open(IsDefense(building) ? 1 : 0);
+
+    /// <summary>Opens a tab, or picks up the finished building. Returns true when the key was used.</summary>
+    public bool HandleKey(Key key)
+    {
+        int tab = Array.IndexOf(TabKeys, key);
+        if (tab >= 0 && hud.Seat >= 0)
+        {
+            hud.Match.Play("ui_click");
+            Open(tab);
+            return true;
+        }
+        if (key == Key.F && hud.CanCommand)
+        {
+            PlaceFinished();
+            return true;
+        }
+        return false;
+    }
+
+    private void PlaceFinished()
+    {
+        ProductionQueue queue = hud.Sim.QueueOf(hud.Seat, hud.HubDef);
+        if (queue.Items.Count == 0 || !queue.Ready)
+        {
+            hud.Match.Play("ui_error");
+            return;
+        }
+        BuildingDef building = hud.Sim.Data.Buildings[queue.Items[0]];
+        hud.Match.Play("ui_click");
+        OpenFor(building);
+        hud.Match.SetMode(PointerMode.Place, building);
+    }
 
     private void Open(int index)
     {

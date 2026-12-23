@@ -57,6 +57,11 @@ internal partial class MatchMenu(Hud hud) : ColorRect
         }
         Show(Loc.T("hud.menu.title"), "");
         Add("hud.menu.continue", () => Visible = false);
+        Add("hud.menu.guide", () =>
+        {
+            Visible = false;
+            hud.ShowGuide();
+        });
         if (hud.CanCommand)
         {
             int left = hud.World.Players[hud.Session.LocalSeat].PausesLeft;

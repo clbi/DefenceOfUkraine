@@ -24,6 +24,7 @@ public partial class MainMenu : Control
         AddEntry("menu.main.skirmish", () => App.App.Instance.Show(new SkirmishScreen()));
         AddEntry("menu.main.multiplayer", () => App.App.Instance.Show(new MultiplayerScreen()));
         AddEntry("menu.main.replays", () => App.App.Instance.Show(new ReplaysScreen()));
+        AddEntry("menu.main.guide", () => App.App.Instance.Show(new GuideScreen()));
         AddEntry("menu.main.settings", () => App.App.Instance.Show(new SettingsScreen()));
         foreach (GameEdition other in GameEdition.All.Where(edition => edition != App.App.Instance.Edition))
         {

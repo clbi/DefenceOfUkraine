@@ -119,6 +119,11 @@ public sealed class Selection(IMatchSession session, Sight sight, Motion motion)
             && (session.Simulation.IsInTrench(other) ? trench.Contains(other.Cell) : trench.Count == 0)).Select(other => other.Id)];
     }
 
+    /// <summary>All own units with a weapon, wherever they are. Soldiers in a trench are left at their post.</summary>
+    public List<int> Army() =>
+        [.. World.Units.Where(unit => unit.Owner == session.LocalSeat && !unit.IsCarried
+            && unit.Def.WeaponDef is not null && !session.Simulation.IsInTrench(unit)).Select(unit => unit.Id)];
+
     public void SaveGroup(int number)
     {
         List<int> own = [.. OwnUnits.Select(unit => unit.Id)];

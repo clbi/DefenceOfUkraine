@@ -58,6 +58,8 @@ The side game Sandbreaker has all of this too.
 1. Download [DefenceOfUkraine-windows.zip](https://github.com/clbi/DefenceOfUkraine/releases/latest/download/DefenceOfUkraine-windows.zip) and unzip it. Both games are in it.
 2. Run `DefenceOfUkraine.exe`. There is nothing to install. If Windows warns about an unknown publisher, choose *More info* and then *Run anyway*.
 
+New to this? **How to play** in the main menu is a one-page guide with all the keys. Press **F1** to see it during a match.
+
 After that, the game keeps itself up to date. It downloads new versions while you are in the menus, never during a match, and puts them in place when you quit. In a hurry before a match with friends? Press **Restart now** in the corner. Everyone in a match needs the same version.
 
 The game is under active development, so expect rough edges. Found one? [Tell us about it](https://github.com/clbi/DefenceOfUkraine/issues). What is new is on the [releases page](https://github.com/clbi/DefenceOfUkraine/releases).
