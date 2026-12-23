@@ -20,6 +20,7 @@ public partial class Hud : CanvasLayer
     private ChatPanel _chat = null!;
     private PlayerList _players = null!;
     private MatchMenu _menu = null!;
+    private GuideOverlay _guide = null!;
     private Alerts _alerts = null!;
     private ReplayBar? _replayBar;
     private ResultsScreen? _results;
@@ -35,8 +36,8 @@ public partial class Hud : CanvasLayer
     /// <summary>The player is writing a chat message. Ignore map hotkeys.</summary>
     public bool IsTyping => _chat?.IsOpen ?? false;
 
-    /// <summary>A menu or the results cover the map. Ignore map hotkeys and edge scrolling.</summary>
-    public bool IsModal => _menu?.Visible == true || _results?.Visible == true;
+    /// <summary>A menu, the guide or the results cover the map. Ignore map hotkeys and edge scrolling.</summary>
+    public bool IsModal => _menu?.Visible == true || _guide?.Visible == true || _results?.Visible == true;
 
     internal IMatchSession Session => Match.Session;
     internal Simulation.Simulation Sim => Session.Simulation;
@@ -76,6 +77,8 @@ public partial class Hud : CanvasLayer
         _sidebar = new Sidebar(this);
         _root.AddChild(_sidebar);
         _root.AddChild(Tooltip);
+        _guide = new GuideOverlay(this);
+        _root.AddChild(_guide);
         _menu = new MatchMenu(this);
         _root.AddChild(_menu);
 
@@ -123,6 +126,10 @@ public partial class Hud : CanvasLayer
         {
             OnEscape();
         }
+        else if (key.Keycode == Key.F1 && (_guide.Visible || !IsModal))
+        {
+            _guide.Visible = !_guide.Visible;
+        }
         else if (IsModal)
         {
             // Nothing below may react, for example unit hotkeys behind the menu.
@@ -143,7 +150,7 @@ public partial class Hud : CanvasLayer
         {
             Match.CenterOn(place);
         }
-        else if (key.Keycode != Key.Tab)
+        else if (key.Keycode != Key.Tab && (key.GetModifiersMask() != 0 || !_sidebar.Menu.HandleKey(key.Keycode)))
         {
             return;
         }
@@ -157,6 +164,7 @@ public partial class Hud : CanvasLayer
     internal void TogglePause() => Submit(GameCommand.Simple(CommandType.TogglePause, Session.LocalSeat));
     internal void Leave() => Match.Leave();
     internal void ToggleMenu() => _menu.Toggle();
+    internal void ShowGuide() => _guide.Visible = true;
     internal void OpenBuildMenuFor(BuildingDef building) => _sidebar.Menu.OpenFor(building);
 
     /// <summary>The name of a player. Without one, a mission shows the faction and other matches the seat.</summary>
@@ -250,6 +258,10 @@ public partial class Hud : CanvasLayer
         if (_results?.Visible == true)
         {
             _results.Visible = false;
+        }
+        else if (!_menu.Visible && _guide.Visible)
+        {
+            _guide.Visible = false;
         }
         else if (!_menu.Visible && Match.Selling != 0)
         {
