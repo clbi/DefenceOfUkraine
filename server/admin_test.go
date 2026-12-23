@@ -251,7 +251,7 @@ func TestAdminClosesARoomForGood(t *testing.T) {
 	h, code, secret := host(t, url, "1.1.1.1")
 	guest, _ := join(t, url, code, h)
 	response, err := b.client.Get(b.url + "state")
-	if body := b.check(response, err, http.StatusOK); !strings.Contains(body, `"code":"`+code+`"`) || !strings.Contains(body, `"guests":1`) || strings.Contains(body, secret) {
+	if body := b.check(response, err, http.StatusOK); !strings.Contains(body, `"code":"`+code+`"`) || !strings.Contains(body, `"guests":1`) || !strings.Contains(body, `"ip":"2.2.2.2"`) || strings.Contains(body, secret) {
 		t.Fatalf("got %s", body)
 	}
 	b.post("rooms/"+code+"/close", "", http.StatusOK)

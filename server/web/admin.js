@@ -126,6 +126,12 @@ function tiles(numbers) {
   });
 }
 
+// One line per player. The server knows an IPv6 address only as the network of the home.
+function participantLines(participants) {
+  return participants.map((player) =>
+    element("div", `${player.host ? "Host" : "Guest"}: ${countryName(player.country)}, ${player.ip}`));
+}
+
 function showStatus(status, passkeys) {
   byId("numbers").replaceChildren(...tiles([
     ["Running for", duration(status.uptimeSeconds)],
@@ -147,7 +153,7 @@ function showStatus(status, passkeys) {
       row.lastChild.append(closeButton(room.code));
     }
     row.cells[1].textContent = duration(room.ageSeconds);
-    row.cells[2].textContent = room.hostHere ? room.guests + 1 : "Host is away";
+    row.cells[2].replaceChildren(...(room.hostHere ? [] : [element("div", "Host is away")]), ...participantLines(room.participants));
     row.cells[3].textContent = size(room.bytes);
     return row;
   }));
@@ -262,16 +268,23 @@ function overTime(periods) {
   return card("Matches over time", readout, columns, ends, details);
 }
 
+function whereFrom(match) {
+  const cell = document.createElement("td");
+  cell.append(...(match.participants?.length > 0 ? participantLines(match.participants)
+    : [[...new Set(match.countries)].map(countryName).join(", ")]));
+  return cell;
+}
+
 function recentTable(matches) {
   const holder = document.createElement("div");
   holder.className = "table";
-  holder.append(table(["Started", "Map", "Players", "Length", "Ended", "Countries"], matches.map((match) => [
+  holder.append(table(["Started", "Map", "From", "Sides", "Length", "Ended"], matches.map((match) => [
     new Date(match.started).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }),
     pretty(match.map),
+    whereFrom(match),
     match.seats.map((seat) => seat.who === "human" ? pretty(seat.faction) : `${pretty(seat.faction)} (${seat.who} computer)`).join(", "),
     duration(match.seconds),
     endings[match.end] ?? match.end,
-    [...new Set(match.countries)].map(countryName).join(", "),
   ])));
   return holder;
 }
