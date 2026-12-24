@@ -245,7 +245,7 @@ public partial class EntityLayer(IMatchSession session, Sight sight, Motion moti
                 _batch.AddWithTeam(_art.Units[passenger.Def.Id], 0, position, facing, Colors.White, ColorOf(passenger.Owner));
             }
         }
-        _batch.AddWithTeam(sprite, frame, position, facing, color, team);
+        _batch.AddWithTeam(sprite, frame, position, facing, color, team, motion.SunkOf(unit));
         if (unit.Def.Cloaked)
         {
             Sprite shimmer = _art.Effects["shade_shimmer"];
