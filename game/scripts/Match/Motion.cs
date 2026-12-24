@@ -33,8 +33,14 @@ public sealed class Motion
     public const float WorldToPixels = (float)TerrainView.TilePixels / WorldMath.TileSize;
     private const float ClimbPerStep = 0.2f;
 
-    /// <summary>The floor of a trench lies lower than the ground, so soldiers in it are drawn further down.</summary>
-    private const float TrenchDrop = 4.5f;
+    /// <summary>How much of a soldier is below the edge of a trench, in world pixels. About up to the waist.</summary>
+    private const float TrenchDepth = 8.5f;
+
+    /// <summary>From the middle line of a trench to the edge nearest the camera, where soldiers are cut off.</summary>
+    private const float TrenchEdge = 4.5f;
+
+    /// <summary>How far a trench goes on past the middle of its last tile.</summary>
+    private const float TrenchEnd = 2;
 
     /// <summary>How much of the distance to the middle line of a trench is left.</summary>
     private const float TrenchWidth = 0.3f;
@@ -66,6 +72,11 @@ public sealed class Motion
         return depth > 0 ? place.Lerp(InTrench(unit, place), depth) : place;
     }
 
+    /// <summary>How much of a unit is hidden below the ground, in world pixels. 0 unless it is a soldier in a trench.</summary>
+    public float SunkOf(Unit unit) => unit.Def.IsInfantry && _tracks.TryGetValue(unit.Id, out MotionTrack? track)
+        ? Mathf.Lerp(track.PreviousDepth, track.Depth, Blend) * TrenchDepth
+        : 0;
+
     /// <summary>Lines soldiers up along the narrow trench instead of in the four corners of the tile.</summary>
     private Vector2 InTrench(Unit unit, Vector2 place)
     {
@@ -73,21 +84,25 @@ public sealed class Motion
         int x = world.CellX(unit.Cell), y = world.CellY(unit.Cell);
         Vector2 center = new Vector2(x + 0.5f, y + 0.5f) * TerrainView.TilePixels;
         Vector2 offset = place - center;
-        bool alongX = IsTrench(x - 1, y) || IsTrench(x + 1, y);
-        bool alongY = IsTrench(x, y - 1) || IsTrench(x, y + 1);
+        bool west = IsTrench(x - 1, y), east = IsTrench(x + 1, y), north = IsTrench(x, y - 1), south = IsTrench(x, y + 1);
+        bool alongX = west || east, alongY = north || south;
         if (alongX)
         {
-            offset = new Vector2(offset.X + Math.Sign(offset.Y) * TrenchStagger, offset.Y * TrenchWidth);
+            offset = new Vector2(Within(offset.X + Math.Sign(offset.Y) * TrenchStagger, west, east), offset.Y * TrenchWidth);
         }
         else if (alongY)
         {
-            offset = new Vector2(offset.X * TrenchWidth, offset.Y + Math.Sign(offset.X) * TrenchStagger);
+            offset = new Vector2(offset.X * TrenchWidth, Within(offset.Y + Math.Sign(offset.X) * TrenchStagger, north, south));
         }
         else
         {
             offset *= 0.5f;
         }
-        return center + offset + new Vector2(0, TrenchDrop);
+        return center + offset + new Vector2(0, TrenchEdge);
+
+        // Nobody stands beyond the end of the trench.
+        static float Within(float along, bool openBefore, bool openAfter) =>
+            Math.Clamp(along, openBefore ? float.MinValue : -TrenchEnd, openAfter ? float.MaxValue : TrenchEnd);
 
         bool IsTrench(int tileX, int tileY) => world.InBounds(tileX, tileY) && _simulation.IsTrench(world.CellOf(tileX, tileY));
     }

@@ -95,7 +95,7 @@ public partial class OverlayLayer(
             if (!unit.IsCarried)
             {
                 float radius = Selection.RadiusOf(unit.Def);
-                DrawFrame(motion.PositionOf(unit), new Vector2(radius, radius), Math.Max(radius, _art.Units[unit.Def.Id].Height), unit.Health, unit.MaxHealth, unit.Owner, selected);
+                DrawFrame(motion.PositionOf(unit), new Vector2(radius, radius), Math.Max(radius, _art.Units[unit.Def.Id].Height - motion.SunkOf(unit)), unit.Health, unit.MaxHealth, unit.Owner, selected);
                 if (unit.Def.IsHarvester && unit.Owner == session.LocalSeat)
                 {
                     DrawBar(motion.PositionOf(unit) + new Vector2(0, radius + 5), radius * 2, (float)unit.Cargo / unit.Def.CargoCapacity, new Color(0.72f, 0.45f, 1));

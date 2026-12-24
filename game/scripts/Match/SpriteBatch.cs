@@ -9,6 +9,9 @@ namespace Sandbreaker.Game.Match;
 /// </summary>
 public sealed class SpriteBatch(ArtLibrary art)
 {
+    /// <summary>Height of the band where a sunk sprite fades into the dark, in world pixels.</summary>
+    private const float SunkFade = 4;
+
     private readonly List<Vector2> _points = [];
     private readonly List<Vector2> _uvs = [];
     private readonly List<Color> _colors = [];
@@ -36,7 +39,8 @@ public sealed class SpriteBatch(ArtLibrary art)
     /// <summary>Adds one frame that stands on a place on the map.</summary>
     /// <param name="angle">Radians. 0 faces east. Picks the drawn direction, or turns the picture if there are none.</param>
     /// <param name="light">Adds light to what is behind instead of covering it.</param>
-    public void Add(Sprite sprite, int frame, Vector2 place, float angle, Color color, float scale = 1, bool light = false)
+    /// <param name="sunk">How far the sprite stands below the ground, in world pixels. Only what is above the place is drawn. For sprites with drawn directions.</param>
+    public void Add(Sprite sprite, int frame, Vector2 place, float angle, Color color, float scale = 1, bool light = false, float sunk = 0)
     {
         int index = sprite.Directions > 0 ? frame * sprite.Directions + sprite.DirectionOf(angle) : frame;
         if (index >= sprite.Cells.Length)
@@ -52,6 +56,11 @@ public sealed class SpriteBatch(ArtLibrary art)
         if (reach == 0 || center.X + reach < Area.Position.X || center.Y + reach < Area.Position.Y
             || center.X - reach > Area.End.X || center.Y - reach > Area.End.Y)
         {
+            return;
+        }
+        if (sunk > 0)
+        {
+            AddSunk(new Rect2(center - half + new Vector2(0, sunk), half * 2), place.Y, cell, color, light);
             return;
         }
         Vector2 right, down;
@@ -71,16 +80,16 @@ public sealed class SpriteBatch(ArtLibrary art)
     }
 
     /// <summary>Adds a sprite with its team and glow layers.</summary>
-    public void AddWithTeam(Sprite sprite, int frame, Vector2 center, float rotation, Color color, Color team)
+    public void AddWithTeam(Sprite sprite, int frame, Vector2 center, float rotation, Color color, Color team, float sunk = 0)
     {
-        Add(sprite, frame, center, rotation, color);
+        Add(sprite, frame, center, rotation, color, sunk: sunk);
         if (sprite.Team is not null)
         {
-            Add(sprite.Team, frame, center, rotation, team);
+            Add(sprite.Team, frame, center, rotation, team, sunk: sunk);
         }
         if (sprite.Glow is not null)
         {
-            Add(sprite.Glow, frame, center, rotation, color, light: true);
+            Add(sprite.Glow, frame, center, rotation, color, light: true, sunk: sunk);
         }
     }
 
@@ -131,9 +140,29 @@ public sealed class SpriteBatch(ArtLibrary art)
             ReadOnlySpan<int>.Empty, ReadOnlySpan<float>.Empty, art.Atlas.GetRid(), -1);
     }
 
-    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 origin, Vector2 size, Color color, bool light = false)
+    /// <summary>The part of a picture above a line, fading out just before it.</summary>
+    private void AddSunk(Rect2 rect, float ground, AtlasCell cell, Color color, bool light)
     {
-        color = new Color(color.R * color.A, color.G * color.A, color.B * color.A, light ? 0 : color.A);
+        float solid = Math.Clamp(ground - SunkFade, rect.Position.Y, rect.End.Y), end = Math.Clamp(ground, rect.Position.Y, rect.End.Y);
+        AddBand(rect.Position.Y, solid, color);
+        AddBand(solid, end, color with { A = 0 });
+
+        void AddBand(float top, float bottom, Color last)
+        {
+            if (bottom <= top)
+            {
+                return;
+            }
+            float from = (top - rect.Position.Y) / rect.Size.Y, to = (bottom - rect.Position.Y) / rect.Size.Y;
+            AddQuad(new Vector2(rect.Position.X, top), new Vector2(rect.End.X, top), new Vector2(rect.End.X, bottom), new Vector2(rect.Position.X, bottom),
+                cell.Origin + new Vector2(0, cell.Size.Y * from), new Vector2(cell.Size.X, cell.Size.Y * (to - from)), color, light, last);
+        }
+    }
+
+    /// <param name="last">Color at the lower corners c and d, if it differs.</param>
+    private void AddQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 origin, Vector2 size, Color color, bool light = false, Color? last = null)
+    {
+        Color upper = Multiplied(color), lower = last is { } other ? Multiplied(other) : upper;
         int first = _points.Count;
         _points.Add(a);
         _points.Add(b);
@@ -146,7 +175,7 @@ public sealed class SpriteBatch(ArtLibrary art)
         _uvs.Add(new Vector2(topLeft.X, bottomRight.Y));
         for (int i = 0; i < 4; i++)
         {
-            _colors.Add(color);
+            _colors.Add(i < 2 ? upper : lower);
         }
         _indices.Add(first);
         _indices.Add(first + 1);
@@ -154,5 +183,7 @@ public sealed class SpriteBatch(ArtLibrary art)
         _indices.Add(first);
         _indices.Add(first + 2);
         _indices.Add(first + 3);
+
+        Color Multiplied(Color c) => new(c.R * c.A, c.G * c.A, c.B * c.A, light ? 0 : c.A);
     }
 }
